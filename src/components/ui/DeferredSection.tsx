@@ -7,11 +7,20 @@ export interface DeferredSectionProps {
   minHeight?: number | string
   /** Preload buffer ahead of the viewport so content is ready before scrolling arrives. */
   rootMargin?: string
+  /** On mobile viewports (< 768px), wait until the user scrolls before observing/mounting. */
+  waitForScrollOnMobile?: boolean
   /** Optional hook triggered once when the section approaches or enters the viewport. */
   onVisible?: () => void
   /** Render immediately without waiting for IntersectionObserver. */
   immediate?: boolean
   className?: string
+}
+
+function isMobileViewport(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+  return window.matchMedia('(max-width: 767px)').matches
 }
 
 /**
@@ -23,6 +32,7 @@ export function DeferredSection({
   children,
   minHeight = 180,
   rootMargin = '240px 0px',
+  waitForScrollOnMobile = false,
   onVisible,
   immediate = false,
   className,
@@ -32,6 +42,25 @@ export function DeferredSection({
   const [revealed, setRevealed] = useState<boolean>(
     () => immediate || typeof IntersectionObserver === 'undefined',
   )
+  const [scrollUnlocked, setScrollUnlocked] = useState<boolean>(
+    () => !waitForScrollOnMobile || !isMobileViewport() || (typeof window !== 'undefined' && window.scrollY > 12),
+  )
+
+  // Gate mobile below-the-fold API sections until the user actually scrolls.
+  useEffect(() => {
+    if (immediate || revealed || scrollUnlocked) return
+
+    function handleScroll() {
+      if (window.scrollY > 12) {
+        setScrollUnlocked(true)
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [immediate, revealed, scrollUnlocked])
 
   useEffect(() => {
     if (immediate || revealed) {
@@ -41,6 +70,8 @@ export function DeferredSection({
       }
       return
     }
+
+    if (!scrollUnlocked) return
 
     const node = sentinelRef.current
     if (!node || typeof IntersectionObserver === 'undefined') return
@@ -61,7 +92,7 @@ export function DeferredSection({
 
     observer.observe(node)
     return () => observer.disconnect()
-  }, [immediate, revealed, rootMargin, onVisible])
+  }, [immediate, revealed, scrollUnlocked, rootMargin, onVisible])
 
   if (revealed) {
     return (
@@ -79,6 +110,7 @@ export function DeferredSection({
       }
       style={{ minHeight }}
       aria-busy="true"
+      onClick={!scrollUnlocked ? () => setScrollUnlocked(true) : undefined}
     >
       <div className="defer-skeleton-card">
         <div className="defer-skeleton-line defer-skeleton-line--title" />

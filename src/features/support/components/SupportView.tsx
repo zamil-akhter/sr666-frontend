@@ -216,7 +216,11 @@ export function SupportView({ onNavigate }: SupportViewProps) {
       {activeTab === 'support' ? (
         <div className="support-grid">
           <OtherSupportCard onContact={handleContact} onCopy={handleCopy} />
-          <DeferredSection minHeight={340} rootMargin="240px 0px">
+          <DeferredSection
+            minHeight={340}
+            rootMargin="120px 0px"
+            waitForScrollOnMobile
+          >
             <HelpCenterCard />
           </DeferredSection>
         </div>
