@@ -179,6 +179,13 @@
   justify-content: center;
 }
 
+.app-desktop-label-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .app-nav-dot {
   position: absolute;
   top: -1px;
@@ -189,6 +196,15 @@
   background-color: var(--color-danger);
   box-shadow: 0 0 0 2px var(--color-surface);
   pointer-events: none;
+}
+
+.app-nav-dot--desktop-text {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
 }
 
 .app-nav-dot::after {

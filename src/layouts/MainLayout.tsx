@@ -132,14 +132,16 @@ export function MainLayout({
                     filled={isActive}
                     className="app-nav-icon"
                   />
+                </span>
+                <span className="app-desktop-label-wrap">
+                  <span>{label}</span>
                   {showDot ? (
                     <span
-                      className="app-nav-dot"
+                      className="app-nav-dot app-nav-dot--desktop-text"
                       aria-label="Unread notifications"
                     />
                   ) : null}
                 </span>
-                <span>{label}</span>
                 {badge ? <span className="app-nav-badge">{badge}</span> : null}
               </a>
             )
