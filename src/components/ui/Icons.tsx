@@ -855,6 +855,23 @@ export function TrashIcon(props: IconProps) {
   )
 }
 
+export function MailOpenIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} strokeWidth={1.8} {...props}>
+      <path d="M21 9.5v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8" />
+      <path d="M3 9.5l8.1-5.15a1.7 1.7 0 0 1 1.8 0L21 9.5l-9 5.5-9-5.5z" />
+    </svg>
+  )
+}
+
+export function PinIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} fill="currentColor" stroke="none" {...props}>
+      <path d="M16.12 3.24a1 1 0 0 0-1.41 0l-1.55 1.55 6.05 6.05 1.55-1.55a1 1 0 0 0 0-1.41l-4.64-4.64zM12.1 5.85L7.9 10.05l-2.6-.47a1 1 0 0 0-.89.28l-.71.71a.8.8 0 0 0 0 1.13l4.1 4.1-4.15 4.15a.85.85 0 0 0 1.2 1.2L9 17l4.1 4.1a.8.8 0 0 0 1.13 0l.71-.71a1 1 0 0 0 .28-.89l-.47-2.6 4.2-4.2-6.85-6.85z" />
+    </svg>
+  )
+}
+
 export function GoogleAuthenticatorIcon(props: IconProps) {
   return (
     <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden="true" {...props}>

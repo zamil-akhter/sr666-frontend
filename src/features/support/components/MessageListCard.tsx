@@ -8,8 +8,10 @@ import {
   CopyIcon,
   InboxIcon,
   MailIcon,
+  MailOpenIcon,
   MegaphoneIcon,
   MoreVerticalIcon,
+  PinIcon,
   TrashIcon,
   UnarchiveIcon,
 } from '@/components/ui'
@@ -33,20 +35,25 @@ type FeedViewMode = 'inbox' | 'archived'
 
 const RIGHT_TRAY_WIDTH = 152
 const LEFT_TRAY_WIDTH = 136
+const LEFT_TRAY_COMPACT_WIDTH = 72
 const OPEN_THRESHOLD = 46
 const MAX_OVERDRAG = 18
 const LONG_PRESS_MS = 550
 const MOVE_CANCEL_PX = 8
 
-function applyBidirectionalRubberBand(value: number, allowLeft: boolean): number {
+function applyBidirectionalRubberBand(
+  value: number,
+  allowLeft: boolean,
+  leftMaxWidth: number,
+): number {
   if (value > 0) {
     if (value <= RIGHT_TRAY_WIDTH) return value
     return RIGHT_TRAY_WIDTH + Math.min(MAX_OVERDRAG, (value - RIGHT_TRAY_WIDTH) * 0.25)
   }
   if (!allowLeft) return 0
   const abs = Math.abs(value)
-  if (abs <= LEFT_TRAY_WIDTH) return value
-  return -(LEFT_TRAY_WIDTH + Math.min(MAX_OVERDRAG, (abs - LEFT_TRAY_WIDTH) * 0.25))
+  if (abs <= leftMaxWidth) return value
+  return -(leftMaxWidth + Math.min(MAX_OVERDRAG, (abs - leftMaxWidth) * 0.25))
 }
 
 function formatMessageDate(iso?: string): string {
@@ -93,11 +100,88 @@ function extractErrorMessage(err: unknown, fallback: string): string {
   return fallback
 }
 
-function MessageTypeIcon({ type }: { type: MessageCenterTypeEnum }) {
-  if (type === MessageCenterTypeEnum.MARQUEE) {
-    return <MegaphoneIcon width={18} height={18} filled />
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+}
+
+/**
+ * Gently scrolls the window so `element` sits comfortably in view,
+ * using a controlled cubic easing curve rather than a fast native jump.
+ */
+function smoothScrollToElement(element: HTMLElement): () => void {
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+  const rect = element.getBoundingClientRect()
+  const headerOffset = 96
+  const maxScroll = Math.max(
+    0,
+    document.documentElement.scrollHeight - window.innerHeight,
+  )
+  const targetY = Math.min(maxScroll, Math.max(0, window.scrollY + rect.top - headerOffset))
+  const startY = window.scrollY
+  const delta = targetY - startY
+
+  if (prefersReduced || Math.abs(delta) < 6) {
+    window.scrollTo(0, targetY)
+    return () => undefined
   }
-  return <MailIcon width={18} height={18} filled />
+
+  // Visible, unhurried scroll duration scaled by distance (700ms–1900ms).
+  const duration = Math.min(1900, Math.max(700, Math.abs(delta) * 0.95))
+  const startTime = performance.now()
+  let rafId = 0
+  let cancelled = false
+
+  function cancel() {
+    cancelled = true
+    if (rafId) window.cancelAnimationFrame(rafId)
+    cleanupListeners()
+  }
+
+  function cleanupListeners() {
+    window.removeEventListener('wheel', cancel)
+    window.removeEventListener('touchstart', cancel)
+    window.removeEventListener('keydown', cancel)
+  }
+
+  window.addEventListener('wheel', cancel, { passive: true, once: true })
+  window.addEventListener('touchstart', cancel, { passive: true, once: true })
+  window.addEventListener('keydown', cancel, { passive: true, once: true })
+
+  function step(now: number) {
+    if (cancelled) return
+    const elapsed = now - startTime
+    const progress = Math.min(1, elapsed / duration)
+    const eased = easeInOutCubic(progress)
+    window.scrollTo(0, startY + delta * eased)
+    if (progress < 1) {
+      rafId = window.requestAnimationFrame(step)
+    } else {
+      cleanupListeners()
+    }
+  }
+
+  rafId = window.requestAnimationFrame(step)
+  return cancel
+}
+
+function MessageTypeIcon({
+  type,
+  isRead = false,
+}: {
+  type: MessageCenterTypeEnum
+  isRead?: boolean
+}) {
+  if (type === MessageCenterTypeEnum.MARQUEE) {
+    return <MegaphoneIcon width={18} height={18} filled={!isRead} />
+  }
+  return isRead ? (
+    <MailOpenIcon width={18} height={18} />
+  ) : (
+    <MailIcon width={18} height={18} filled />
+  )
 }
 
 interface SwipeableMessageRowProps {
@@ -106,6 +190,7 @@ interface SwipeableMessageRowProps {
   nowMs: number
   isAuthenticated: boolean
   isArchivedView: boolean
+  isHighlighted: boolean
   openSide: 'left' | 'right' | null
   onOpenChange: (id: string | null, side: 'left' | 'right' | null) => void
   onOpenDetail: (item: MessageCenterItem) => void
@@ -121,6 +206,7 @@ function SwipeableMessageRow({
   nowMs,
   isAuthenticated,
   isArchivedView,
+  isHighlighted,
   openSide,
   onOpenChange,
   onOpenDetail,
@@ -151,11 +237,15 @@ function SwipeableMessageRow({
     setIsPressing(false)
   }, [])
 
+  const canDelete = !item.isPinned
+  const leftTrayWidth = canDelete ? LEFT_TRAY_WIDTH : LEFT_TRAY_COMPACT_WIDTH
+
   // Keep latest props in refs so native non-passive touch listeners never go stale.
   const latestRef = useRef({
     item,
     openSide,
     isAuthenticated,
+    leftTrayWidth,
     onOpenChange,
     onRequestDelete,
     clearLongPress,
@@ -165,6 +255,7 @@ function SwipeableMessageRow({
       item,
       openSide,
       isAuthenticated,
+      leftTrayWidth,
       onOpenChange,
       onRequestDelete,
       clearLongPress,
@@ -177,7 +268,7 @@ function SwipeableMessageRow({
 
     function getBaseOffset(side: 'left' | 'right' | null): number {
       if (side === 'right') return RIGHT_TRAY_WIDTH
-      if (side === 'left') return -LEFT_TRAY_WIDTH
+      if (side === 'left') return -latestRef.current.leftTrayWidth
       return 0
     }
 
@@ -188,7 +279,7 @@ function SwipeableMessageRow({
         onRequestDelete: openDelete,
         clearLongPress: cancel,
       } = latestRef.current
-      if (!authed) return
+      if (!authed || currItem.isPinned) return
       cancel()
       setIsPressing(true)
       longPressFiredRef.current = false
@@ -249,6 +340,7 @@ function SwipeableMessageRow({
       const next = applyBidirectionalRubberBand(
         g.baseOffset + dx,
         latestRef.current.isAuthenticated,
+        latestRef.current.leftTrayWidth,
       )
       g.currentOffset = next
       setDragOffset(next)
@@ -314,11 +406,11 @@ function SwipeableMessageRow({
     const startX = event.clientX
     const startY = event.clientY
     const baseOffset =
-      openSide === 'right' ? RIGHT_TRAY_WIDTH : openSide === 'left' ? -LEFT_TRAY_WIDTH : 0
+      openSide === 'right' ? RIGHT_TRAY_WIDTH : openSide === 'left' ? -leftTrayWidth : 0
     let axis: 'undecided' | 'x' | 'y' = 'undecided'
     let currentOffset = baseOffset
 
-    if (isAuthenticated) {
+    if (isAuthenticated && !item.isPinned) {
       clearLongPress()
       setIsPressing(true)
       longPressFiredRef.current = false
@@ -348,7 +440,11 @@ function SwipeableMessageRow({
       }
 
       if (axis !== 'x') return
-      currentOffset = applyBidirectionalRubberBand(baseOffset + dx, isAuthenticated)
+      currentOffset = applyBidirectionalRubberBand(
+        baseOffset + dx,
+        isAuthenticated,
+        leftTrayWidth,
+      )
       setDragOffset(currentOffset)
     }
 
@@ -383,9 +479,11 @@ function SwipeableMessageRow({
 
   const showUnread = Boolean(isAuthenticated && !item.isRead)
   const settledOffset =
-    openSide === 'right' ? RIGHT_TRAY_WIDTH : openSide === 'left' ? -LEFT_TRAY_WIDTH : 0
+    openSide === 'right' ? RIGHT_TRAY_WIDTH : openSide === 'left' ? -leftTrayWidth : 0
   const translateX = dragOffset !== null ? dragOffset : settledOffset
   const isDragging = dragOffset !== null
+  const showLeftTray = translateX > 0.5
+  const showRightTray = translateX < -0.5
   const archiveLabel = isArchivedView ? 'Unarchive' : 'Archive'
 
   function handleCardClick() {
@@ -402,9 +500,18 @@ function SwipeableMessageRow({
   }
 
   return (
-    <div className="msg-swipe-container">
+    <div
+      className={cn(
+        'msg-swipe-container',
+        showUnread ? 'msg-swipe-container--unread' : isAuthenticated && 'msg-swipe-container--read',
+      )}
+      data-message-id={item.id}
+    >
       {/* Revealed left tray on right-swipe: Read/Unread + Copy */}
-      <div className="msg-swipe-actions" aria-hidden={translateX <= 0}>
+      <div
+        className={cn('msg-swipe-actions', showLeftTray && 'msg-swipe-actions--visible')}
+        aria-hidden={!showLeftTray}
+      >
         {isAuthenticated ? (
           <button
             type="button"
@@ -450,11 +557,15 @@ function SwipeableMessageRow({
         </button>
       </div>
 
-      {/* Revealed right tray on left-swipe: Archive/Unarchive + Instagram-style red Delete */}
+      {/* Revealed right tray on left-swipe: Archive/Unarchive always available; Delete hidden for pinned items */}
       {isAuthenticated ? (
         <div
-          className="msg-swipe-actions msg-swipe-actions--right"
-          aria-hidden={translateX >= 0}
+          className={cn(
+            'msg-swipe-actions msg-swipe-actions--right',
+            !canDelete && 'msg-swipe-actions--single',
+            showRightTray && 'msg-swipe-actions--visible',
+          )}
+          aria-hidden={!showRightTray}
         >
           <button
             type="button"
@@ -477,19 +588,21 @@ function SwipeableMessageRow({
             )}
           </button>
 
-          <button
-            type="button"
-            className="msg-swipe-btn msg-swipe-btn--icon msg-swipe-btn--delete"
-            aria-label="Delete message"
-            title="Delete message"
-            onClick={(event) => {
-              event.stopPropagation()
-              onOpenChange(null, null)
-              onRequestDelete(item)
-            }}
-          >
-            <TrashIcon width={20} height={20} />
-          </button>
+          {canDelete ? (
+            <button
+              type="button"
+              className="msg-swipe-btn msg-swipe-btn--icon msg-swipe-btn--delete"
+              aria-label="Delete message"
+              title="Delete message"
+              onClick={(event) => {
+                event.stopPropagation()
+                onOpenChange(null, null)
+                onRequestDelete(item)
+              }}
+            >
+              <TrashIcon width={20} height={20} />
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -500,9 +613,10 @@ function SwipeableMessageRow({
         tabIndex={0}
         className={cn(
           'msg-card',
-          showUnread && 'msg-card--unread',
+          showUnread ? 'msg-card--unread' : isAuthenticated && 'msg-card--read',
           isDragging && 'msg-card--dragging',
           isPressing && 'msg-card--pressing',
+          isHighlighted && 'msg-card--jump-highlight',
         )}
         style={{ transform: `translate3d(${translateX}px, 0, 0)` }}
         onMouseDown={handleMouseDown}
@@ -520,35 +634,48 @@ function SwipeableMessageRow({
         <div
           className={cn(
             'msg-card-icon',
-            item.isPinned && 'msg-card-icon--pinned',
-            showUnread && !item.isPinned && 'msg-card-icon--unread',
+            showUnread ? 'msg-card-icon--unread' : isAuthenticated && 'msg-card-icon--read',
+            item.isPinned && showUnread && 'msg-card-icon--pinned',
           )}
         >
-          <MessageTypeIcon type={type} />
+          <MessageTypeIcon type={type} isRead={Boolean(isAuthenticated && item.isRead)} />
         </div>
 
         <div className="msg-card-content">
           <div className="msg-card-head">
             <div className="msg-card-title-row">
-              {showUnread ? <span className="message-dot" aria-label="Unread" /> : null}
-              {item.isPinned ? <span className="message-pin-pill">Pinned</span> : null}
               {isArchivedView ? <span className="message-archived-pill">Archived</span> : null}
-              <h3 className="message-title-text">{item.title}</h3>
+              <h3
+                className={cn(
+                  'message-title-text',
+                  showUnread ? 'message-title-text--unread' : isAuthenticated && 'message-title-text--read',
+                )}
+              >
+                {item.title}
+              </h3>
             </div>
-            <span className="message-time">{formatRelativeTime(nowMs, item.createdAt)}</span>
+            <div className="msg-card-meta-right">
+              {item.isPinned ? (
+                <span className="msg-pin-icon" aria-label="Pinned" title="Pinned">
+                  <PinIcon width={13} height={13} />
+                </span>
+              ) : null}
+              <span className={cn('message-time', showUnread && 'message-time--unread')}>
+                {formatRelativeTime(nowMs, item.createdAt)}
+              </span>
+            </div>
           </div>
 
-          <p className="message-summary">{item.body}</p>
+          <p
+            className={cn(
+              'message-summary',
+              showUnread ? 'message-summary--unread' : isAuthenticated && 'message-summary--read',
+            )}
+          >
+            {item.body}
+          </p>
 
-          <div className="msg-card-foot">
-            <span className={cn('msg-card-status', showUnread && 'msg-card-status--unread')}>
-              {isAuthenticated
-                ? isArchivedView
-                  ? 'Swipe left for actions · Hold to delete'
-                  : 'Swipe right/left · Hold to delete'
-                : 'Tap to view details'}
-            </span>
-
+          <div className="msg-card-foot msg-card-foot--actions-only">
             <div className="msg-quick-actions" onClick={(event) => event.stopPropagation()}>
               {isAuthenticated ? (
                 <>
@@ -578,15 +705,17 @@ function SwipeableMessageRow({
                     )}
                     <span>{archiveLabel}</span>
                   </button>
-                  <button
-                    type="button"
-                    className="msg-mini-btn msg-mini-btn--danger"
-                    title="Delete message"
-                    onClick={() => onRequestDelete(item)}
-                  >
-                    <TrashIcon width={12} height={12} />
-                    <span>Delete</span>
-                  </button>
+                  {canDelete ? (
+                    <button
+                      type="button"
+                      className="msg-mini-btn msg-mini-btn--danger"
+                      title="Delete message"
+                      onClick={() => onRequestDelete(item)}
+                    >
+                      <TrashIcon width={12} height={12} />
+                      <span>Delete</span>
+                    </button>
+                  ) : null}
                 </>
               ) : null}
               <button
@@ -638,11 +767,14 @@ export function MessageListCard({
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<MessageCenterItem | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [highlightedId, setHighlightedId] = useState<string | null>(null)
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
   const menuWrapRef = useRef<HTMLDivElement | null>(null)
   const isLoadingMoreRef = useRef(false)
   const requestIdRef = useRef(0)
+  const cancelScrollRef = useRef<(() => void) | null>(null)
+  const highlightTimerRef = useRef<number | null>(null)
 
   const isArchivedView = isAuthenticated && viewMode === 'archived'
 
@@ -769,10 +901,108 @@ export function MessageListCard({
     }
   }, [selected, deleteTarget, isDeleting])
 
+  const scrollToUnreadCard = useCallback((id: string) => {
+    const node = document.querySelector<HTMLElement>(
+      `[data-message-id="${CSS.escape(id)}"]`,
+    )
+    if (!node) return false
+
+    cancelScrollRef.current?.()
+    cancelScrollRef.current = smoothScrollToElement(node)
+
+    setHighlightedId(id)
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current)
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedId(null)
+      highlightTimerRef.current = null
+    }, 2100)
+    return true
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      cancelScrollRef.current?.()
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current)
+      }
+    }
+  }, [])
+
+  async function handleJumpToFirstUnread() {
+    if (!isAuthenticated || isArchivedView || isLoading) return
+    setOpenSwipe(null)
+    const existingUnread = items.find((row) => !row.isRead)
+    if (existingUnread) {
+      scrollToUnreadCard(existingUnread.id)
+      return
+    }
+
+    if (!hasNextPage || !nextCursor || isLoadingMoreRef.current) {
+      toast.info('All messages are already read.')
+      return
+    }
+
+    // Sequentially load remaining pages until an unread message appears.
+    const reqId = requestIdRef.current
+    isLoadingMoreRef.current = true
+    setIsLoadingMore(true)
+    toast.info('Finding your first unread message...')
+    let cursor: string | null = nextCursor
+    let more: boolean = hasNextPage
+    let foundId: string | null = null
+
+    try {
+      while (cursor && more && !foundId) {
+        const res = await messageCenterApi.listMessages(
+          { type, cursor, limit: 20 },
+          accessToken ?? undefined,
+        )
+        if (requestIdRef.current !== reqId) return
+        const incoming = res.data?.items ?? []
+        cursor = res.data?.pagination.nextCursor ?? null
+        more = Boolean(res.data?.pagination.hasNextPage)
+        setItems((prev) => {
+          const seen = new Set(prev.map((row) => row.id))
+          const unique = incoming.filter((row) => !seen.has(row.id))
+          return [...prev, ...unique]
+        })
+        setNextCursor(cursor)
+        setHasNextPage(more)
+        const match = incoming.find((row) => !row.isRead)
+        if (match) {
+          foundId = match.id
+        }
+      }
+
+      if (foundId) {
+        const targetId = foundId
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            scrollToUnreadCard(targetId)
+          })
+        })
+      } else {
+        toast.info('No unread messages found.')
+      }
+    } catch (err) {
+      if (requestIdRef.current === reqId) {
+        toast.error(extractErrorMessage(err, 'Failed to locate unread message.'))
+      }
+    } finally {
+      if (requestIdRef.current === reqId) {
+        setIsLoadingMore(false)
+      }
+      isLoadingMoreRef.current = false
+    }
+  }
+
   function handleViewModeChange(nextMode: FeedViewMode) {
     if (nextMode === viewMode) return
     setIsMenuOpen(false)
     setOpenSwipe(null)
+    setHighlightedId(null)
     setItems([])
     setNextCursor(null)
     setHasNextPage(false)
@@ -952,17 +1182,22 @@ export function MessageListCard({
   return (
     <>
       <section className="support-card support-card--messages" aria-label={title}>
-        <div className="support-card-head message-card-head">
-          <div className="message-head-left">
-            <span className="support-section-tab">{title}</span>
-            {isAuthenticated && !isArchivedView && unreadCount > 0 ? (
-              <span className="message-unread-meta message-unread-meta--animate">
-                {unreadCount} unread
-              </span>
-            ) : null}
-          </div>
+        {isAuthenticated ? (
+          <div className="support-card-head message-card-head">
+            <div className="message-head-left">
+              {!isArchivedView && unreadCount > 0 ? (
+                <button
+                  type="button"
+                  className="message-unread-meta message-unread-meta--animate message-unread-meta--btn"
+                  title="Jump to first unread message"
+                  aria-label={`${unreadCount} unread — jump to first unread message`}
+                  onClick={() => void handleJumpToFirstUnread()}
+                >
+                  {unreadCount} unread
+                </button>
+              ) : null}
+            </div>
 
-          {isAuthenticated ? (
             <div className="message-head-right">
               <div
                 className={cn(
@@ -1038,8 +1273,8 @@ export function MessageListCard({
                 ) : null}
               </div>
             </div>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
 
         {isLoading ? (
           <div className="message-list" aria-label="Loading messages">
@@ -1077,6 +1312,7 @@ export function MessageListCard({
                 nowMs={nowMs}
                 isAuthenticated={isAuthenticated}
                 isArchivedView={isArchivedView}
+                isHighlighted={highlightedId === item.id}
                 openSide={openSwipe?.id === item.id ? openSwipe.side : null}
                 onOpenChange={handleOpenChange}
                 onOpenDetail={(target) => void handleOpenMessage(target)}
@@ -1128,24 +1364,32 @@ export function MessageListCard({
             <div className="message-modal-accent" aria-hidden="true" />
 
             <div className="message-modal-head">
-              <div className="message-modal-hero-row">
-                <span className="message-modal-icon" aria-hidden="true">
-                  <MessageTypeIcon type={selected.type} />
-                </span>
+              <div className="message-modal-top-row">
+                <div className="message-modal-top-left">
+                  <span className="message-modal-icon" aria-hidden="true">
+                    <MessageTypeIcon
+                      type={selected.type}
+                      isRead={Boolean(isAuthenticated && selected.isRead)}
+                    />
+                  </span>
 
-                <div className="message-modal-meta">
                   <div className="message-modal-badges">
-                    <span className="message-type-pill">{title}</span>
+                    <span className="message-modal-pill message-type-pill">{title}</span>
                     {selected.isPinned ? (
-                      <span className="message-pin-pill">Pinned</span>
+                      <span className="message-modal-pill message-pin-pill">
+                        <PinIcon width={11} height={11} />
+                        <span>Pinned</span>
+                      </span>
                     ) : null}
                     {isArchivedView ? (
-                      <span className="message-archived-pill">Archived</span>
+                      <span className="message-modal-pill message-archived-pill">
+                        Archived
+                      </span>
                     ) : null}
                     {isAuthenticated ? (
                       <span
                         className={cn(
-                          'message-read-pill',
+                          'message-modal-pill message-read-pill',
                           !selected.isRead && 'message-read-pill--unread',
                         )}
                       >
@@ -1153,23 +1397,26 @@ export function MessageListCard({
                       </span>
                     ) : null}
                   </div>
-                  <h3 id="message-detail-title" className="message-modal-title">
-                    {selected.title}
-                  </h3>
-                  <span className="message-time">
-                    Published {formatMessageDate(selected.createdAt)}
-                  </span>
                 </div>
+
+                <button
+                  type="button"
+                  className="message-modal-close"
+                  aria-label="Close message details"
+                  onClick={() => setSelected(null)}
+                >
+                  <CloseIcon width={16} height={16} />
+                </button>
               </div>
 
-              <button
-                type="button"
-                className="message-modal-close"
-                aria-label="Close message details"
-                onClick={() => setSelected(null)}
-              >
-                <CloseIcon width={16} height={16} />
-              </button>
+              <div className="message-modal-heading-block">
+                <h3 id="message-detail-title" className="message-modal-title">
+                  {selected.title}
+                </h3>
+                <span className="message-time">
+                  Published {formatMessageDate(selected.createdAt)}
+                </span>
+              </div>
             </div>
 
             <div className="message-modal-body">
@@ -1189,58 +1436,70 @@ export function MessageListCard({
               ) : null}
             </div>
 
-            <div className="message-modal-foot message-modal-foot--split">
-              <div className="message-modal-foot-left">
-                {isAuthenticated ? (
-                  <>
-                    <Button
-                      variant="secondary"
-                      onClick={() => handleToggleRead(selected)}
-                    >
-                      {selected.isRead ? (
-                        <>
-                          <MailIcon width={14} height={14} />
-                          Unread
-                        </>
-                      ) : (
-                        <>
-                          <CheckIcon width={14} height={14} />
-                          Read
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => void handleToggleArchive(selected)}
-                    >
-                      {isArchivedView ? (
-                        <UnarchiveIcon width={14} height={14} />
-                      ) : (
-                        <ArchiveIcon width={14} height={14} />
-                      )}
-                      {isArchivedView ? 'Unarchive' : 'Archive'}
-                    </Button>
-                    <button
-                      type="button"
-                      className="message-modal-danger-btn"
-                      aria-label="Delete message"
-                      title="Delete message"
-                      onClick={() => setDeleteTarget(selected)}
-                    >
-                      <TrashIcon width={15} height={15} />
-                    </button>
-                  </>
-                ) : null}
-                <Button
-                  variant="secondary"
-                  onClick={() => void handleCopyMessage(selected)}
-                >
-                  <CopyIcon width={14} height={14} />
-                  Copy
-                </Button>
-              </div>
+            <div className="message-modal-foot message-modal-actions">
+              {isAuthenticated ? (
+                <>
+                  <button
+                    type="button"
+                    className={cn(
+                      'message-action-btn',
+                      !selected.isRead && 'message-action-btn--primary',
+                    )}
+                    onClick={() => handleToggleRead(selected)}
+                  >
+                    {selected.isRead ? (
+                      <>
+                        <MailIcon width={15} height={15} />
+                        <span>Unread</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckIcon width={15} height={15} />
+                        <span>Read</span>
+                      </>
+                    )}
+                  </button>
 
-              <Button onClick={() => setSelected(null)}>Done</Button>
+                  <button
+                    type="button"
+                    className={cn(
+                      'message-action-btn',
+                      isArchivedView
+                        ? 'message-action-btn--success'
+                        : 'message-action-btn--info',
+                    )}
+                    onClick={() => void handleToggleArchive(selected)}
+                  >
+                    {isArchivedView ? (
+                      <UnarchiveIcon width={15} height={15} />
+                    ) : (
+                      <ArchiveIcon width={15} height={15} />
+                    )}
+                    <span>{isArchivedView ? 'Unarchive' : 'Archive'}</span>
+                  </button>
+                </>
+              ) : null}
+
+              <button
+                type="button"
+                className="message-action-btn"
+                onClick={() => void handleCopyMessage(selected)}
+              >
+                <CopyIcon width={15} height={15} />
+                <span>Copy</span>
+              </button>
+
+              {isAuthenticated && !selected.isPinned ? (
+                <button
+                  type="button"
+                  className="message-modal-danger-btn"
+                  aria-label="Delete message"
+                  title="Delete message"
+                  onClick={() => setDeleteTarget(selected)}
+                >
+                  <TrashIcon width={16} height={16} />
+                </button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -1269,8 +1528,7 @@ export function MessageListCard({
               </h3>
               <p className="message-confirm-text">
                 <strong>{deleteTarget.title}</strong> will be removed from your{' '}
-                {isArchivedView ? 'archived list' : 'inbox'}. This only affects your
-                account.
+                {isArchivedView ? 'archived list' : 'inbox'}.
               </p>
             </div>
 
