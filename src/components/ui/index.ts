@@ -2,6 +2,8 @@ export { Button } from './Button'
 export type { ButtonProps, ButtonVariant } from './Button'
 export { DeferredSection } from './DeferredSection'
 export type { DeferredSectionProps } from './DeferredSection'
+export { PageSkeleton } from './PageSkeleton'
+export type { PageSkeletonProps } from './PageSkeleton'
 export {
   ArchiveIcon,
   BlockchainIcon,

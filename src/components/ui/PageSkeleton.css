@@ -1,0 +1,370 @@
+/* Route-aware structural skeletons built on centralized .sk shimmer tokens. */
+
+.psk-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.psk-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+}
+
+.psk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.psk-col-tight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.psk-inline-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.psk-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.psk-mobile-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.psk-mobile-bar--center {
+  justify-content: center;
+}
+
+.psk-mobile-back {
+  position: absolute;
+  left: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.psk-mobile-right {
+  position: absolute;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.psk-deposit-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.psk-deposit-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.psk-deposit-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.psk-desktop-only {
+  display: none;
+}
+
+/* Profile hero skeleton */
+.psk-profile-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.psk-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.psk-profile-avatar {
+  width: 56px;
+  height: 56px;
+}
+
+.psk-profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.psk-profile-btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.psk-btn-sm {
+  height: 38px;
+  width: 100%;
+}
+
+/* Quick actions 4-column grid */
+.psk-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.psk-quick-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: var(--space-2) 0;
+}
+
+/* Menu card rows */
+.psk-section-title {
+  width: 120px;
+  margin-bottom: var(--space-3);
+}
+
+.psk-menu-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.psk-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.78rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.psk-menu-row:last-child {
+  border-bottom: 0;
+}
+
+.psk-menu-left,
+.psk-menu-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.psk-menu-icon {
+  width: 34px;
+  height: 34px;
+}
+
+/* Multi-column layouts */
+.psk-two-col,
+.psk-two-col-even {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.psk-completion-sk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.psk-actions-card {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.psk-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.psk-channel-sk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0.85rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.psk-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+/* Promo exact left filter rail + right cards grid */
+.psk-promo-layout {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.psk-promo-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.psk-promo-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 58px;
+  padding: var(--space-2) 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.psk-promo-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.psk-promo-card {
+  width: 100%;
+  height: 120px;
+  border-radius: var(--radius-lg);
+}
+
+.psk-quick-strip {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.psk-game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .psk-page {
+    gap: var(--space-5);
+  }
+
+  .psk-mobile-only {
+    display: none;
+  }
+
+  .psk-desktop-only {
+    display: flex;
+  }
+
+  .psk-profile-hero {
+    padding: var(--space-6);
+  }
+
+  .psk-profile-actions {
+    width: auto;
+    align-items: flex-end;
+  }
+
+  .psk-profile-btn-row {
+    width: 240px;
+  }
+
+  .psk-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .psk-two-col-even {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .psk-deposit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .psk-promo-layout {
+    grid-template-columns: 164px minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .psk-promo-cat {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .psk-promo-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .psk-promo-card {
+    height: 142px;
+  }
+
+  .psk-completion-sk {
+    width: 240px;
+    flex-shrink: 0;
+  }
+
+  .psk-game-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1120px) {
+  .psk-promo-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

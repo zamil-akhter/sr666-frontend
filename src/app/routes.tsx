@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { PageSkeleton } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { AuthModal, AuthSuccessModal, useAuth } from '@/features/auth'
@@ -21,18 +22,6 @@ const SecurityQuestionPage = lazy(() => import('@/pages/SecurityQuestionPage').t
 const LoginDevicePage = lazy(() => import('@/pages/LoginDevicePage').then((m) => ({ default: m.LoginDevicePage })))
 const InvitePage = lazy(() => import('@/pages/InvitePage').then((m) => ({ default: m.InvitePage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
-
-function RouteLoader() {
-  return (
-    <div className="defer-placeholder" style={{ minHeight: 320 }} aria-busy="true" aria-label="Loading page">
-      <div className="defer-skeleton-card">
-        <div className="defer-skeleton-line defer-skeleton-line--title" />
-        <div className="defer-skeleton-line defer-skeleton-line--sub" />
-        <div className="defer-skeleton-block" />
-      </div>
-    </div>
-  )
-}
 
 function resolveRoutePath(pathname: string): AppRoutePath {
   switch (pathname) {
@@ -269,7 +258,9 @@ export function AppRoutes() {
           effectiveBackgroundPath === ROUTES.SUPPORT
         }
       >
-        <Suspense fallback={<RouteLoader />}>{renderPage()}</Suspense>
+        <Suspense fallback={<PageSkeleton path={effectiveBackgroundPath} />}>
+          {renderPage()}
+        </Suspense>
       </MainLayout>
 
       {effectiveAuthModalTab ? (
