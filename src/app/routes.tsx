@@ -252,22 +252,7 @@ export function AppRoutes() {
       <MainLayout
         currentPath={effectiveBackgroundPath}
         onNavigate={navigate}
-        hideMobileHeader={
-          effectiveBackgroundPath === ROUTES.HOME ||
-          effectiveBackgroundPath === ROUTES.PROMO ||
-          effectiveBackgroundPath === ROUTES.DEPOSIT ||
-          effectiveBackgroundPath === ROUTES.PROFILE ||
-          effectiveBackgroundPath === ROUTES.PROFILE_EDIT ||
-          effectiveBackgroundPath === ROUTES.SECURITY ||
-          effectiveBackgroundPath === ROUTES.LOGIN_PASSWORD ||
-          effectiveBackgroundPath === ROUTES.WITHDRAWAL_PASSWORD ||
-          effectiveBackgroundPath === ROUTES.GOOGLE_AUTH ||
-          effectiveBackgroundPath === ROUTES.THIRD_PARTY ||
-          effectiveBackgroundPath === ROUTES.SECURITY_QUESTION ||
-          effectiveBackgroundPath === ROUTES.LOGIN_DEVICE ||
-          effectiveBackgroundPath === ROUTES.INVITE ||
-          effectiveBackgroundPath === ROUTES.SUPPORT
-        }
+        hideMobileHeader={effectiveBackgroundPath === ROUTES.HOME}
       >
         <Suspense fallback={<RouteLoader />}>{renderPage()}</Suspense>
       </MainLayout>

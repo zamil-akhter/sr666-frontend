@@ -104,9 +104,23 @@ export function MainLayout({
         <a
           href={ROUTES.HOME}
           className="app-brand"
+          aria-label={`${env.appName} Home`}
           onClick={handleNavClick(ROUTES.HOME)}
         >
-          {env.appName}
+          <span className="app-brand-mark" aria-hidden="true">
+            {env.appName}
+          </span>
+          <span className="app-brand-text">{env.appName}</span>
+        </a>
+
+        <a
+          href={ROUTES.HOME}
+          className="app-mobile-home-pill"
+          aria-label="Go to Home"
+          onClick={handleNavClick(ROUTES.HOME)}
+        >
+          <HomeIcon width={15} height={15} filled />
+          <span>Home</span>
         </a>
 
         <nav className="app-desktop-nav" aria-label="Primary">

@@ -5,7 +5,7 @@
   background-color: var(--color-bg);
 }
 
-/* Desktop top header */
+/* Desktop top header (compact SR666 home bar on mobile sub-pages) */
 .app-topbar {
   position: sticky;
   top: 0;
@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-6);
+  padding: 0.55rem var(--space-4);
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-surface);
   backdrop-filter: blur(8px);
@@ -25,14 +25,52 @@
 }
 
 .app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 700;
   font-size: 1.125rem;
   color: var(--color-text);
   letter-spacing: 0.02em;
 }
 
+.app-brand-text {
+  display: none;
+}
+
+.app-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 48px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.app-mobile-home-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg);
+  color: var(--color-primary-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .app-brand:hover {
+  .app-brand:hover,
+  .app-mobile-home-pill:hover {
     text-decoration: none;
     color: var(--color-primary-text);
   }
@@ -243,12 +281,30 @@
 
 /* Desktop breakpoint */
 @media (min-width: 768px) {
+  .app-topbar {
+    padding: var(--space-3) var(--space-6);
+  }
+
   .app-topbar--hide-mobile {
     display: flex;
   }
 
+  .app-brand-mark,
+  .app-mobile-home-pill {
+    display: none;
+  }
+
+  .app-brand-text {
+    display: inline;
+  }
+
   .app-desktop-nav {
     display: flex;
+  }
+
+  .app-desktop-link--active {
+    background-color: var(--color-primary-soft);
+    box-shadow: inset 0 0 0 1px var(--color-accent-border);
   }
 
   .app-main,

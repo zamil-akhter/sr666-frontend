@@ -126,6 +126,14 @@
   font-size: 1.2rem;
   font-weight: 800;
   color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-mobile-brand:hover {
+    text-decoration: none;
+    color: var(--color-primary-text);
+  }
 }
 
 .home-brand-mark {

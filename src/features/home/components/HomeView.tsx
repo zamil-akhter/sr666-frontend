@@ -155,12 +155,20 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       ) : null}
 
       <div className="home-mobile-header">
-        <span className="home-mobile-brand">
+        <a
+          href={ROUTES.HOME}
+          className="home-mobile-brand"
+          aria-label={`${env.appName} Home`}
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigate(ROUTES.HOME);
+          }}
+        >
           <span className="home-brand-mark" aria-hidden="true">
             SR666
           </span>
           <span>{env.appName}</span>
-        </span>
+        </a>
 
         {isAuthenticated && user ? (
           <Button variant="secondary" className="home-auth-btn" onClick={() => onNavigate(ROUTES.PROFILE)}>
