@@ -20,6 +20,7 @@ const GoogleAuthPage = lazy(() => import('@/pages/GoogleAuthPage').then((m) => (
 const ThirdPartyPage = lazy(() => import('@/pages/ThirdPartyPage').then((m) => ({ default: m.ThirdPartyPage })))
 const SecurityQuestionPage = lazy(() => import('@/pages/SecurityQuestionPage').then((m) => ({ default: m.SecurityQuestionPage })))
 const LoginDevicePage = lazy(() => import('@/pages/LoginDevicePage').then((m) => ({ default: m.LoginDevicePage })))
+const RecordsPage = lazy(() => import('@/pages/RecordsPage').then((m) => ({ default: m.RecordsPage })))
 const InvitePage = lazy(() => import('@/pages/InvitePage').then((m) => ({ default: m.InvitePage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 
@@ -51,6 +52,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.SECURITY_QUESTION
     case ROUTES.LOGIN_DEVICE:
       return ROUTES.LOGIN_DEVICE
+    case ROUTES.RECORDS:
+      return ROUTES.RECORDS
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -227,6 +230,8 @@ export function AppRoutes() {
         return <SecurityQuestionPage onNavigate={navigate} />
       case ROUTES.LOGIN_DEVICE:
         return <LoginDevicePage onNavigate={navigate} />
+      case ROUTES.RECORDS:
+        return <RecordsPage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -254,6 +259,7 @@ export function AppRoutes() {
           effectiveBackgroundPath === ROUTES.THIRD_PARTY ||
           effectiveBackgroundPath === ROUTES.SECURITY_QUESTION ||
           effectiveBackgroundPath === ROUTES.LOGIN_DEVICE ||
+          effectiveBackgroundPath === ROUTES.RECORDS ||
           effectiveBackgroundPath === ROUTES.INVITE ||
           effectiveBackgroundPath === ROUTES.SUPPORT
         }

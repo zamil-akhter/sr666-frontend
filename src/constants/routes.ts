@@ -16,6 +16,7 @@ export const ROUTES = {
   THIRD_PARTY: '/profile/security/third-party',
   SECURITY_QUESTION: '/profile/security/question',
   LOGIN_DEVICE: '/profile/devices',
+  RECORDS: '/profile/records',
   INVITE: '/invite',
   LOGIN: '/login',
   REGISTER: '/register',

@@ -19,6 +19,7 @@ export const PROFILE_ACCOUNT_ITEMS: readonly ProfileMenuItem[] = [
     id: 'records',
     label: 'My Records',
     subtitle: 'Details, records, reports, recover balance',
+    targetRoute: ROUTES.RECORDS,
   },
   {
     id: 'manage-withdrawal',

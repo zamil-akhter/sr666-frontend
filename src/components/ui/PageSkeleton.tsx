@@ -344,6 +344,39 @@ function HomeRouteSkeleton() {
   )
 }
 
+function RecordsRouteSkeleton() {
+  return (
+    <div className="psk-page" aria-label="Loading records" aria-busy="true">
+      <div className="psk-tabs-row">
+        <span className="sk sk-circle psk-mobile-only" style={{ width: 34, height: 34 }} />
+        {[82, 86, 60, 124, 118, 132].map((w, i) => (
+          <span key={i} className="sk sk-pill" style={{ width: w, height: 22 }} />
+        ))}
+      </div>
+      <div className="psk-desktop-only psk-col-tight">
+        <span className="sk sk-line sk-line--lg" style={{ width: 140 }} />
+        <span className="sk sk-line sk-line--sm" style={{ width: 340 }} />
+      </div>
+      <div className="psk-card psk-stack">
+        <div className="psk-between">
+          <div className="psk-col-tight">
+            <span className="sk sk-line sk-line--xs" style={{ width: 96 }} />
+            <span className="sk sk-line sk-line--lg" style={{ width: 88 }} />
+          </div>
+          <span className="sk sk-pill" style={{ width: 152, height: 34 }} />
+        </div>
+        <span className="sk sk-box" style={{ height: 48, width: '100%' }} />
+      </div>
+      <div className="psk-inline-row">
+        {[86, 126, 112].map((w, i) => (
+          <span key={i} className="sk sk-pill" style={{ width: w, height: 34 }} />
+        ))}
+      </div>
+      <span className="sk sk-box" style={{ height: 220, width: '100%', borderRadius: 'var(--radius-lg)' }} />
+    </div>
+  )
+}
+
 function GenericRouteSkeleton() {
   return (
     <div className="psk-page" aria-label="Loading page" aria-busy="true">
@@ -378,6 +411,8 @@ export function PageSkeleton({ path }: PageSkeletonProps) {
       return <PromoRouteSkeleton />
     case ROUTES.HOME:
       return <HomeRouteSkeleton />
+    case ROUTES.RECORDS:
+      return <RecordsRouteSkeleton />
     default:
       return <GenericRouteSkeleton />
   }
