@@ -11,6 +11,8 @@ import {
   DeviceIcon,
   FacebookIcon,
   GiftIcon,
+  GlobeIcon,
+  LockIcon,
   ProfileEditIcon,
   RecordsIcon,
   TelegramIcon,
@@ -173,7 +175,31 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       default:
         return nicknameValue || fallback
     }
-  }, [details.displayNamePreference, details.nickname, details.phone, memberId, user?.accountId, user?.name])
+  }, [
+    details.displayNamePreference,
+    details.nickname,
+    details.phone,
+    memberId,
+    user?.accountId,
+    user?.name,
+  ])
+
+  const completionStats = useMemo(() => {
+    const checks = [
+      Boolean(details.nickname.trim()),
+      Boolean(details.phone.trim()),
+      Boolean(details.dateOfBirth.trim()),
+      Boolean(details.whatsapp.trim()),
+      Boolean(details.facebook.trim()),
+      Boolean(details.telegram.trim()),
+    ]
+    const done = checks.filter(Boolean).length
+    return {
+      done,
+      total: checks.length,
+      percent: Math.round((done / checks.length) * 100),
+    }
+  }, [details])
 
   const displayName = selectedDisplayName
 
@@ -244,9 +270,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       })
       .catch((err: unknown) => {
         if (isCancelled) return
-        toast.error(
-          extractErrorMessage(err, 'Failed to load profile details.'),
-        )
+        toast.error(extractErrorMessage(err, 'Failed to load profile details.'))
       })
       .finally(() => {
         if (!isCancelled) {
@@ -358,9 +382,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         onNavigate(ROUTES.PROFILE)
       }
     } catch (err) {
-      toast.error(
-        extractErrorMessage(err, 'Failed to save profile details.'),
-      )
+      toast.error(extractErrorMessage(err, 'Failed to save profile details.'))
     } finally {
       setIsSaving(false)
     }
@@ -377,12 +399,21 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         >
           <ChevronLeftIcon width={20} height={20} />
         </button>
-        <h1 className="pdetails-mobile-title">Profile</h1>
+        <h1 className="pdetails-mobile-title">Profile Details</h1>
       </div>
 
-      <h1 className="pdetails-desktop-title">Profile Details</h1>
+      <div className="pdetails-desktop-head">
+        <div>
+          <h1 className="pdetails-desktop-title">Profile Details</h1>
+          <p className="pdetails-desktop-sub">
+            Manage your account identity, contact details, and connected social profiles.
+          </p>
+        </div>
+      </div>
 
-      <section className="pdetails-card" aria-label="Account identity">
+      {/* Identity Hero Card */}
+      <section className="pdetails-card pdetails-hero-card" aria-label="Account identity">
+        <div className="pdetails-hero-accent" aria-hidden="true" />
         <div className="pdetails-hero">
           <div className="pdetails-avatar-wrap">
             <div
@@ -399,6 +430,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
               type="button"
               className="pdetails-avatar-edit"
               aria-label="Change avatar color"
+              title="Change avatar color"
               onClick={handleCycleAvatar}
             >
               <ProfileEditIcon width={13} height={13} />
@@ -411,47 +443,82 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                 <CrownIcon width={11} height={11} filled />
                 VIP 0
               </span>
-              <span className="pdetails-id-text">ID: {memberId}</span>
-              <button
-                type="button"
-                className={cn(
-                  'pdetails-inline-copy',
-                  copiedKey === 'id' && 'pdetails-inline-copy--copied',
-                )}
-                aria-label="Copy member ID"
-                onClick={() => void handleCopy('id', memberId, 'member ID')}
-              >
-                {copiedKey === 'id' ? (
-                  <CheckIcon width={14} height={14} />
-                ) : (
-                  <CopyIcon width={14} height={14} />
-                )}
-              </button>
+              <span className="pdetails-id-pill">
+                <span className="pdetails-id-text">ID: {memberId}</span>
+                <button
+                  type="button"
+                  className={cn(
+                    'pdetails-inline-copy',
+                    copiedKey === 'id' && 'pdetails-inline-copy--copied',
+                  )}
+                  aria-label="Copy member ID"
+                  title="Copy member ID"
+                  onClick={() => void handleCopy('id', memberId, 'member ID')}
+                >
+                  {copiedKey === 'id' ? (
+                    <CheckIcon width={13} height={13} />
+                  ) : (
+                    <CopyIcon width={13} height={13} />
+                  )}
+                </button>
+              </span>
             </div>
 
-            <div className="pdetails-nickname-row">
-              <label htmlFor="profile-nickname">Nickname:</label>
+            <div className="pdetails-nickname-field">
+              <label htmlFor="profile-nickname" className="pdetails-nickname-label">
+                Nickname
+              </label>
               <input
                 id="profile-nickname"
                 type="text"
                 className="pdetails-nickname-input"
-                placeholder="Please enter a nickname"
+                placeholder="Enter your nickname"
                 value={details.nickname}
                 onChange={(event) => updateField('nickname', event.target.value)}
               />
             </div>
+          </div>
+
+          <div className="pdetails-completion-box" aria-label="Profile completion">
+            <div className="pdetails-completion-head">
+              <span className="pdetails-completion-label">Profile Completion</span>
+              <span className="pdetails-completion-pct">{completionStats.percent}%</span>
+            </div>
+            <div className="pdetails-completion-track">
+              <div
+                className="pdetails-completion-fill"
+                style={{ width: `${completionStats.percent}%` }}
+              />
+            </div>
+            <span className="pdetails-completion-meta">
+              {completionStats.done} of {completionStats.total} details completed
+            </span>
           </div>
         </div>
       </section>
 
       {isFetching ? (
         <p className="pdetails-status" role="status">
-          Loading profile details...
+          <span className="pdetails-status-spinner" aria-hidden="true" />
+          <span>Syncing latest profile details...</span>
         </p>
       ) : null}
 
       <div className="pdetails-grid">
-        <section className="pdetails-card" aria-label="Basic information">
+        {/* Basic Information Card */}
+        <section className="pdetails-card pdetails-section-card" aria-label="Basic information">
+          <div className="pdetails-card-head">
+            <span className="pdetails-card-icon" aria-hidden="true">
+              <UserIcon width={18} height={18} filled />
+            </span>
+            <div>
+              <h2 className="pdetails-card-title">Basic Information</h2>
+              <p className="pdetails-card-sub">
+                Choose how your profile name appears across SR666.
+              </p>
+            </div>
+          </div>
+
           <div ref={displayDropdownRef}>
             <span className="pdetails-section-label">Display Name</span>
             <div className="pdetails-select-wrap">
@@ -463,25 +530,13 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
               >
                 <button
                   type="button"
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-2)',
-                    border: 0,
-                    background: 'transparent',
-                    padding: '0.65rem 0',
-                    textAlign: 'left',
-                    color: 'inherit',
-                    cursor: 'pointer',
-                  }}
+                  className="pdetails-select-main"
                   aria-haspopup="listbox"
                   aria-expanded={isDisplayMenuOpen}
                   onClick={() => setIsDisplayMenuOpen((prev) => !prev)}
                 >
                   <span className="pdetails-field-icon">
-                    <UserIcon width={18} height={18} filled />
+                    <UserIcon width={17} height={17} filled />
                   </span>
                   <span className="pdetails-select-value">{displayName}</span>
                   <ChevronRightIcon
@@ -500,6 +555,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                     copiedKey === 'name' && 'pdetails-inline-copy--copied',
                   )}
                   aria-label="Copy display name"
+                  title="Copy display name"
                   onClick={() =>
                     void handleCopy('name', displayName, 'display name')
                   }
@@ -568,7 +624,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
               </span>
               <div className="pdetails-field">
                 <span className="pdetails-field-icon">
-                  <DeviceIcon width={18} height={18} />
+                  <DeviceIcon width={17} height={17} />
                 </span>
                 <input
                   id="profile-phone"
@@ -584,14 +640,21 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
 
           <div>
             <label htmlFor="profile-dob" className="pdetails-section-label">
-              <span>Date of birth</span>
-              <span className="pdetails-label-hint">
-                (Unchangeable once set)
-              </span>
+              <span>Date of Birth</span>
+              {details.dobLocked ? (
+                <span className="pdetails-locked-pill">
+                  <LockIcon width={11} height={11} />
+                  Locked
+                </span>
+              ) : (
+                <span className="pdetails-label-hint">
+                  (Unchangeable once set)
+                </span>
+              )}
             </label>
-            <div className="pdetails-field">
+            <div className={cn('pdetails-field', details.dobLocked && 'pdetails-field--readonly')}>
               <span className="pdetails-field-icon">
-                <RecordsIcon width={18} height={18} />
+                <RecordsIcon width={17} height={17} />
               </span>
               <input
                 id="profile-dob"
@@ -612,95 +675,124 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
           </div>
         </section>
 
-        <section className="pdetails-card" aria-label="Third-Party Accounts">
-          <p className="pdetails-section-label" style={{ marginBottom: 0 }}>
-            Third-Party Accounts
-          </p>
+        {/* Third-Party Accounts Card */}
+        <section className="pdetails-card pdetails-section-card" aria-label="Third-Party Accounts">
+          <div className="pdetails-card-head">
+            <span className="pdetails-card-icon" aria-hidden="true">
+              <GlobeIcon width={18} height={18} />
+            </span>
+            <div>
+              <h2 className="pdetails-card-title">Third-Party Accounts</h2>
+              <p className="pdetails-card-sub">
+                Link your social accounts to stay connected with support and offers.
+              </p>
+            </div>
+          </div>
 
           <div className="pdetails-group-stack">
-            <div className="pdetails-field-wrap">
-              <span className="pdetails-reward-badge">
-                <GiftIcon width={10} height={10} />
-                10-1,000
-              </span>
-              <div className="pdetails-field">
-                <WhatsAppIcon width={24} height={24} />
-                <input
-                  type="text"
-                  className="pdetails-input"
-                  placeholder="Enter your WhatsApp ID"
-                  aria-label="WhatsApp ID"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={details.whatsapp}
-                  onChange={(event) =>
-                    updateField('whatsapp', event.target.value.toLowerCase())
-                  }
-                />
+            <div className="pdetails-social-item">
+              <label htmlFor="profile-whatsapp" className="pdetails-section-label">
+                WhatsApp
+              </label>
+              <div className="pdetails-field-wrap">
+                <span className="pdetails-reward-badge">
+                  <GiftIcon width={10} height={10} />
+                  10-1,000
+                </span>
+                <div className="pdetails-field">
+                  <WhatsAppIcon width={24} height={24} />
+                  <input
+                    id="profile-whatsapp"
+                    type="text"
+                    className="pdetails-input"
+                    placeholder="Enter your WhatsApp ID"
+                    aria-label="WhatsApp ID"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={details.whatsapp}
+                    onChange={(event) =>
+                      updateField('whatsapp', event.target.value.toLowerCase())
+                    }
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="pdetails-field-wrap">
-              <span className="pdetails-reward-badge">
-                <GiftIcon width={10} height={10} />
-                10-1,000
-              </span>
-              <div className="pdetails-field">
-                <FacebookIcon width={24} height={24} />
-                <input
-                  type="text"
-                  className="pdetails-input"
-                  placeholder="Please enter Facebook account"
-                  aria-label="Facebook account"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={details.facebook}
-                  onChange={(event) =>
-                    updateField('facebook', event.target.value.toLowerCase())
-                  }
-                />
+            <div className="pdetails-social-item">
+              <label htmlFor="profile-facebook" className="pdetails-section-label">
+                Facebook
+              </label>
+              <div className="pdetails-field-wrap">
+                <span className="pdetails-reward-badge">
+                  <GiftIcon width={10} height={10} />
+                  10-1,000
+                </span>
+                <div className="pdetails-field">
+                  <FacebookIcon width={24} height={24} />
+                  <input
+                    id="profile-facebook"
+                    type="text"
+                    className="pdetails-input"
+                    placeholder="Please enter Facebook account"
+                    aria-label="Facebook account"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={details.facebook}
+                    onChange={(event) =>
+                      updateField('facebook', event.target.value.toLowerCase())
+                    }
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="pdetails-field-wrap">
-              <span className="pdetails-reward-badge">
-                <GiftIcon width={10} height={10} />
-                10-1,000
-              </span>
-              <div className="pdetails-field">
-                <TelegramIcon width={24} height={24} />
-                <input
-                  type="text"
-                  className="pdetails-input"
-                  placeholder="Enter Telegram account, e.g. @xxxx"
-                  aria-label="Telegram account"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={details.telegram}
-                  onChange={(event) =>
-                    updateField('telegram', event.target.value.toLowerCase())
-                  }
-                />
+            <div className="pdetails-social-item">
+              <label htmlFor="profile-telegram" className="pdetails-section-label">
+                Telegram
+              </label>
+              <div className="pdetails-field-wrap">
+                <span className="pdetails-reward-badge">
+                  <GiftIcon width={10} height={10} />
+                  10-1,000
+                </span>
+                <div className="pdetails-field">
+                  <TelegramIcon width={24} height={24} />
+                  <input
+                    id="profile-telegram"
+                    type="text"
+                    className="pdetails-input"
+                    placeholder="Enter Telegram account, e.g. @xxxx"
+                    aria-label="Telegram account"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={details.telegram}
+                    onChange={(event) =>
+                      updateField('telegram', event.target.value.toLowerCase())
+                    }
+                  />
+                </div>
               </div>
             </div>
           </div>
         </section>
       </div>
 
-      <div className="pdetails-actions">
-        <Button
-          variant="secondary"
-          className="pdetails-action-btn"
-          onClick={() => onNavigate(ROUTES.PROFILE)}
-        >
-          Back
-        </Button>
-        <Button type="submit" className="pdetails-action-btn" disabled={isSaving}>
-          {isSaving ? 'Saving...' : 'Save'}
-        </Button>
+      <div className="pdetails-actions-bar">
+        <div className="pdetails-actions">
+          <Button
+            variant="secondary"
+            className="pdetails-action-btn"
+            onClick={() => onNavigate(ROUTES.PROFILE)}
+          >
+            Back
+          </Button>
+          <Button type="submit" className="pdetails-action-btn" disabled={isSaving}>
+            {isSaving ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
       </div>
     </form>
   )
