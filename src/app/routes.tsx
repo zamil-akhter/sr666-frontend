@@ -21,6 +21,7 @@ const ThirdPartyPage = lazy(() => import('@/pages/ThirdPartyPage').then((m) => (
 const SecurityQuestionPage = lazy(() => import('@/pages/SecurityQuestionPage').then((m) => ({ default: m.SecurityQuestionPage })))
 const LoginDevicePage = lazy(() => import('@/pages/LoginDevicePage').then((m) => ({ default: m.LoginDevicePage })))
 const RecordsPage = lazy(() => import('@/pages/RecordsPage').then((m) => ({ default: m.RecordsPage })))
+const WithdrawalPage = lazy(() => import('@/pages/WithdrawalPage').then((m) => ({ default: m.WithdrawalPage })))
 const InvitePage = lazy(() => import('@/pages/InvitePage').then((m) => ({ default: m.InvitePage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 
@@ -54,6 +55,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.LOGIN_DEVICE
     case ROUTES.RECORDS:
       return ROUTES.RECORDS
+    case ROUTES.WITHDRAWAL:
+      return ROUTES.WITHDRAWAL
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -232,6 +235,8 @@ export function AppRoutes() {
         return <LoginDevicePage onNavigate={navigate} />
       case ROUTES.RECORDS:
         return <RecordsPage onNavigate={navigate} />
+      case ROUTES.WITHDRAWAL:
+        return <WithdrawalPage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -260,6 +265,7 @@ export function AppRoutes() {
           effectiveBackgroundPath === ROUTES.SECURITY_QUESTION ||
           effectiveBackgroundPath === ROUTES.LOGIN_DEVICE ||
           effectiveBackgroundPath === ROUTES.RECORDS ||
+          effectiveBackgroundPath === ROUTES.WITHDRAWAL ||
           effectiveBackgroundPath === ROUTES.INVITE ||
           effectiveBackgroundPath === ROUTES.SUPPORT
         }

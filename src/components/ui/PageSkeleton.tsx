@@ -377,6 +377,37 @@ function RecordsRouteSkeleton() {
   )
 }
 
+function WithdrawalRouteSkeleton() {
+  return (
+    <div className="psk-page" aria-label="Loading withdrawal page" aria-busy="true">
+      <div className="psk-tabs-row">
+        <span className="sk sk-circle psk-mobile-only" style={{ width: 34, height: 34 }} />
+        {[128, 126, 134].map((w, i) => (
+          <span key={i} className="sk sk-pill" style={{ width: w, height: 22 }} />
+        ))}
+      </div>
+      <div className="psk-card psk-between">
+        <span className="sk sk-line sk-line--md" style={{ width: 168 }} />
+        <span className="sk sk-circle" style={{ width: 24, height: 24 }} />
+      </div>
+      <div className="psk-card psk-stack">
+        <div className="psk-two-col-even">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div key={n} className="psk-inline-row" style={{ padding: '10px 0' }}>
+              <span className="sk sk-box" style={{ width: 38, height: 38 }} />
+              <div className="psk-col-tight" style={{ flex: 1 }}>
+                <span className="sk sk-line sk-line--md" style={{ width: n % 2 === 0 ? '68%' : '54%' }} />
+                {n <= 3 ? <span className="sk sk-line sk-line--xs" style={{ width: '82%' }} /> : null}
+              </div>
+              <span className="sk sk-pill" style={{ width: 56, height: 20 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function GenericRouteSkeleton() {
   return (
     <div className="psk-page" aria-label="Loading page" aria-busy="true">
@@ -413,6 +444,8 @@ export function PageSkeleton({ path }: PageSkeletonProps) {
       return <HomeRouteSkeleton />
     case ROUTES.RECORDS:
       return <RecordsRouteSkeleton />
+    case ROUTES.WITHDRAWAL:
+      return <WithdrawalRouteSkeleton />
     default:
       return <GenericRouteSkeleton />
   }
