@@ -173,6 +173,19 @@ export function WithdrawalPasswordView({
     setPin(Array.from({ length: PIN_LENGTH }, () => ''))
     setConfirmPin(Array.from({ length: PIN_LENGTH }, () => ''))
     toast.success('Withdrawal password saved successfully (demo mode).')
+
+    const nextTarget =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('next')
+        : null
+    if (nextTarget === 'receiving-account') {
+      window.history.replaceState(
+        null,
+        '',
+        `${ROUTES.WITHDRAWAL}?tab=receiving-account`,
+      )
+      onNavigate(ROUTES.WITHDRAWAL)
+    }
   }
 
   return (

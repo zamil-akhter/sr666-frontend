@@ -3,6 +3,7 @@ import { toast } from 'react-toastify'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { THEME_PREFERENCE, useAuth } from '@/features/auth'
+import { hasWithdrawalPasswordSet } from '@/features/withdrawal'
 import type { BackendThemePreference } from '@/features/auth'
 import { useTheme } from '@/hooks'
 import type {
@@ -65,6 +66,7 @@ function fromBackendTheme(preference: BackendThemePreference): ThemePreference {
  */
 export function ProfileView({ onNavigate }: ProfileViewProps) {
   const {
+    user,
     isAuthenticated,
     accessToken,
     refreshUser,
@@ -104,7 +106,29 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
     ? PROFILE_SESSION_ITEMS
     : PROFILE_SESSION_ITEMS.filter((item) => item.id !== 'logout')
 
+  function openManageWithdrawal() {
+    if (!hasWithdrawalPasswordSet(user?.id)) {
+      window.history.pushState(
+        null,
+        '',
+        `${ROUTES.WITHDRAWAL_PASSWORD}?next=receiving-account`,
+      )
+      onNavigate(ROUTES.WITHDRAWAL_PASSWORD)
+      return
+    }
+    window.history.pushState(
+      null,
+      '',
+      `${ROUTES.WITHDRAWAL}?tab=receiving-account`,
+    )
+    onNavigate(ROUTES.WITHDRAWAL)
+  }
+
   function handleQuickAction(action: ProfileQuickAction) {
+    if (action.id === 'withdraw') {
+      openManageWithdrawal()
+      return
+    }
     if (action.targetRoute) {
       onNavigate(action.targetRoute)
       return
@@ -113,6 +137,10 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
   }
 
   function handleMenuSelect(item: ProfileMenuItem) {
+    if (item.id === 'manage-withdrawal') {
+      openManageWithdrawal()
+      return
+    }
     if (item.id === 'night-mode') {
       setIsNightModalOpen(true)
       return

@@ -17,6 +17,7 @@ export const ROUTES = {
   SECURITY_QUESTION: '/profile/security/question',
   LOGIN_DEVICE: '/profile/devices',
   RECORDS: '/profile/records',
+  WITHDRAWAL: '/profile/withdrawal',
   INVITE: '/invite',
   LOGIN: '/login',
   REGISTER: '/register',
