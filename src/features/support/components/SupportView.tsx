@@ -206,9 +206,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
                     !isActive && 'support-tab-badge--pulse',
                   )}
                   aria-label={`${badge} unread`}
-                >
-                  {badge > 99 ? '99+' : badge}
-                </span>
+                />
               ) : null}
             </button>
           )
