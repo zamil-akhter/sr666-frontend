@@ -25,16 +25,32 @@
 }
 
 .app-brand {
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 66px;
+  padding: 0.38rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 800;
+  font-size: 0.92rem;
   letter-spacing: 0.02em;
+  line-height: 1.1;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.app-brand--active {
+  box-shadow: 0 0 0 3px var(--color-primary-soft), var(--shadow-sm);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .app-brand:hover {
     text-decoration: none;
-    color: var(--color-primary-text);
+    color: var(--color-primary-foreground);
+    filter: brightness(0.96);
+    transform: translateY(-1px);
   }
 }
 

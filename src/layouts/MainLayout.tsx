@@ -103,14 +103,19 @@ export function MainLayout({
       >
         <a
           href={ROUTES.HOME}
-          className="app-brand"
+          className={cn(
+            'app-brand',
+            currentPath === ROUTES.HOME && 'app-brand--active',
+          )}
+          aria-current={currentPath === ROUTES.HOME ? 'page' : undefined}
           onClick={handleNavClick(ROUTES.HOME)}
         >
           {env.appName}
         </a>
 
         <nav className="app-desktop-nav" aria-label="Primary">
-          {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
+          {NAV_ITEMS.filter((item) => item.path !== ROUTES.HOME).map(
+            ({ path, label, Icon, badge }) => {
             const isActive = currentPath === path
             const showDot =
               path === ROUTES.SUPPORT && hasUnreadMessages && !isOnSupportPage
