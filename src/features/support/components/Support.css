@@ -216,49 +216,29 @@
   white-space: nowrap;
 }
 
-.support-time-dot::before,
 .support-time-dot::after {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: -3px;
   border-radius: var(--radius-full);
-  background-color: var(--color-online-ring);
-  border: 1px solid var(--color-online-ring-border);
+  border: 1.5px solid var(--color-online-dot);
   opacity: 0;
   pointer-events: none;
-  animation: support-online-ripple 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: support-online-ping 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-.support-time-dot::after {
-  animation-delay: 1.1s;
-}
-
-@keyframes support-core-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 4px var(--color-online-glow-sm);
-  }
-  50% {
-    transform: scale(1.12);
-    box-shadow: 0 0 9px var(--color-online-glow-lg);
-  }
-}
-
-@keyframes support-online-ripple {
+@keyframes support-online-ping {
   0% {
-    transform: scale(1);
-    opacity: 0.75;
+    transform: scale(0.8);
+    opacity: 0.8;
   }
   100% {
-    transform: scale(2.8);
+    transform: scale(2.1);
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .support-time-dot,
-  .support-time-dot::before,
   .support-time-dot::after {
     animation: none;
   }
@@ -319,6 +299,7 @@
 .support-channel-title-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.45rem;
   min-width: 0;
 }
@@ -358,8 +339,8 @@
 }
 
 .support-channel-time--online {
-  color: var(--color-success-text);
-  font-weight: 600;
+  color: var(--color-online-dot);
+  font-weight: 700;
 }
 
 .support-channel-time--offline {
@@ -368,18 +349,16 @@
 
 .support-time-dot {
   position: relative;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--radius-full);
-  background: radial-gradient(circle at 35% 35%, var(--color-online-core-start), var(--color-online-core-end));
-  box-shadow: 0 0 6px var(--color-online-glow-md);
+  background: var(--color-online-dot);
   flex-shrink: 0;
-  animation: support-core-breathe 2.2s ease-in-out infinite;
 }
 
 .support-offline-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--radius-full);
   background-color: var(--color-text-muted);
   opacity: 0.65;

@@ -14,6 +14,7 @@
 
   /* Optional semantic status & helper colors */
   --status-success: #16a34a;
+  --status-online-light: #166534;
   --status-success-bright: #22c55e;
   --status-success-deep: #059669;
   --status-success-light: #34d399;
@@ -91,7 +92,9 @@
   --color-info: var(--status-info);
   --color-info-foreground: var(--pure-white);
 
-  /* Live Online Indicator */
+  /* Live Online Indicator (matches admin Support Channels dot) */
+  --color-online-dot: var(--status-online-light);
+  --color-online-text: color-mix(in srgb, var(--brand-primary) 85%, var(--status-online-light));
   --color-online-core-start: var(--status-success-core);
   --color-online-core-end: var(--status-success);
   --color-online-ring: color-mix(in srgb, var(--status-success-bright) 28%, transparent);
@@ -186,6 +189,8 @@
     --color-danger-foreground: var(--status-danger-ink-dark);
     --color-success-text: var(--status-success-light);
     --color-success-alt-text: var(--status-success-light);
+    --color-online-dot: var(--brand-highlight);
+    --color-online-text: color-mix(in srgb, var(--brand-highlight) 85%, var(--pure-white));
     --color-warning-text: var(--status-warning-light);
     --color-tap-overlay: color-mix(in srgb, var(--brand-highlight) 8%, transparent);
 
@@ -217,6 +222,8 @@
   --color-danger-foreground: var(--status-danger-ink-dark);
   --color-success-text: var(--status-success-light);
   --color-success-alt-text: var(--status-success-light);
+  --color-online-dot: var(--brand-highlight);
+  --color-online-text: color-mix(in srgb, var(--brand-highlight) 85%, var(--pure-white));
   --color-warning-text: var(--status-warning-light);
   --color-tap-overlay: color-mix(in srgb, var(--brand-highlight) 8%, transparent);
 

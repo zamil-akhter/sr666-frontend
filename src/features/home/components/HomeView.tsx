@@ -167,7 +167,6 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           <span className="home-brand-mark" aria-hidden="true">
             SR666
           </span>
-          <span>{env.appName}</span>
         </a>
 
         {isAuthenticated && user ? (
