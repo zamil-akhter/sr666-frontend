@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
 import { toast } from 'react-toastify'
 import {
   BlockchainIcon,
   Button,
   ChevronLeftIcon,
   ChevronRightIcon,
-  CloseIcon,
   GiftIcon,
   ManageCardIcon,
   RefreshIcon,
@@ -25,7 +23,6 @@ import {
   WITHDRAWAL_TABS,
 } from '../constants/withdrawal.data'
 import type {
-  LinkedReceivingAccount,
   ReceivingMethodOption,
   WithdrawalChannelId,
   WithdrawalDateFilter,
@@ -107,11 +104,6 @@ export function WithdrawalView({ onNavigate }: WithdrawalViewProps) {
   const [channel, setChannel] = useState<WithdrawalChannelId>('no-wallet')
   const [isRefreshing, setIsRefreshing] = useState(false)
 
-  const [linkedAccounts, setLinkedAccounts] = useState<LinkedReceivingAccount[]>([])
-  const [addingMethod, setAddingMethod] = useState<ReceivingMethodOption | null>(null)
-  const [accountName, setAccountName] = useState('')
-  const [accountValue, setAccountValue] = useState('')
-
   const [withdrawAmount, setWithdrawAmount] = useState('')
   const [dateFilter, setDateFilter] = useState<WithdrawalDateFilter>('today')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -131,40 +123,8 @@ export function WithdrawalView({ onNavigate }: WithdrawalViewProps) {
     window.setTimeout(() => setIsRefreshing(false), 600)
   }
 
-  function openAddModal(method: ReceivingMethodOption) {
-    setAddingMethod(method)
-    setAccountName('')
-    setAccountValue('')
-  }
-
-  function handleAddAccount(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!addingMethod) return
-    const trimmedName = accountName.trim()
-    const trimmedVal = accountValue.trim()
-    if (trimmedName.length < 2) {
-      toast.error('Please enter a valid account holder name.')
-      return
-    }
-    if (trimmedVal.length < 5) {
-      toast.error(`Please enter a valid ${addingMethod.accountLabel.toLowerCase()}.`)
-      return
-    }
-    if (linkedAccounts.length >= WITHDRAWAL_MAX_ACCOUNTS) {
-      toast.error(`You can link up to ${WITHDRAWAL_MAX_ACCOUNTS} receiving accounts.`)
-      return
-    }
-
-    const entry: LinkedReceivingAccount = {
-      id: `${addingMethod.id}-${Date.now()}`,
-      methodId: addingMethod.id,
-      label: addingMethod.title === 'Not yet Linked' ? 'NO Wallet' : addingMethod.title,
-      accountName: trimmedName,
-      accountValue: trimmedVal,
-    }
-    setLinkedAccounts((prev) => [entry, ...prev])
-    setAddingMethod(null)
-    toast.success(`${entry.label} added (demo mode).`)
+  function handleAddReceivingMethod() {
+    toast.info('Available soon')
   }
 
   const filteredRecords = useMemo(() => {
@@ -327,25 +287,15 @@ export function WithdrawalView({ onNavigate }: WithdrawalViewProps) {
             <section className="wd-form-card" aria-label="Withdrawal request form">
               <div className="wd-form-row">
                 <span className="wd-form-label">Receiving account</span>
-                {linkedAccounts.length > 0 ? (
-                  <select className="wd-select" aria-label="Select receiving account">
-                    {linkedAccounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.label} — {acc.accountValue}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <button
-                    type="button"
-                    className="wd-link-prompt"
-                    onClick={() => switchTab('receiving-account')}
-                  >
-                    <WalletIcon width={16} height={16} />
-                    <span>Add a receiving account first</span>
-                    <ChevronRightIcon width={16} height={16} />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="wd-link-prompt"
+                  onClick={() => switchTab('receiving-account')}
+                >
+                  <WalletIcon width={16} height={16} />
+                  <span>Add a receiving account first</span>
+                  <ChevronRightIcon width={16} height={16} />
+                </button>
               </div>
 
               <div className="wd-form-row">
@@ -406,34 +356,18 @@ export function WithdrawalView({ onNavigate }: WithdrawalViewProps) {
             <span className="wd-count-label">
               Receiving account{' '}
               <span className="wd-count-num">
-                ({linkedAccounts.length}/{WITHDRAWAL_MAX_ACCOUNTS})
+                (0/{WITHDRAWAL_MAX_ACCOUNTS})
               </span>
             </span>
             <button
               type="button"
               className={cn('wd-refresh-btn', isRefreshing && 'wd-spin')}
               aria-label="Refresh linked accounts"
-              onClick={() => handleRefresh('Receiving accounts refreshed (demo mode).')}
+              onClick={() => handleRefresh('Available soon')}
             >
               <RefreshIcon width={15} height={15} />
             </button>
           </div>
-
-          {linkedAccounts.length > 0 ? (
-            <section className="wd-linked-group" aria-label="Linked accounts">
-              {linkedAccounts.map((acc) => (
-                <div key={acc.id} className="wd-linked-card">
-                  <div>
-                    <p className="wd-linked-title">{acc.label}</p>
-                    <p className="wd-linked-meta">
-                      {acc.accountName} · {acc.accountValue}
-                    </p>
-                  </div>
-                  <span className="wd-status-pill wd-status-pill--success">Linked</span>
-                </div>
-              ))}
-            </section>
-          ) : null}
 
           <section className="wd-methods-panel" aria-label="Available receiving methods">
             <div className="wd-methods-list">
@@ -445,7 +379,7 @@ export function WithdrawalView({ onNavigate }: WithdrawalViewProps) {
                     'wd-method-row',
                     option.id === 'no-wallet' && 'wd-method-row--muted',
                   )}
-                  onClick={() => openAddModal(option)}
+                  onClick={handleAddReceivingMethod}
                 >
                   {option.offerBadge ? (
                     <span className="wd-offer-badge">
@@ -599,78 +533,6 @@ export function WithdrawalView({ onNavigate }: WithdrawalViewProps) {
         </div>
       ) : null}
 
-      {/* Add / Link Receiving Account Modal */}
-      {addingMethod ? (
-        <div
-          className="wd-modal-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Add ${addingMethod.title}`}
-          onClick={() => setAddingMethod(null)}
-        >
-          <form
-            className="wd-modal-card"
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={handleAddAccount}
-          >
-            <div className="wd-modal-head">
-              <div className="wd-modal-title-row">
-                <MethodIconBadge kind={addingMethod.iconKind} />
-                <h3>
-                  {addingMethod.title === 'Not yet Linked'
-                    ? 'Link NO Wallet'
-                    : `Add ${addingMethod.title}`}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="wd-icon-btn"
-                aria-label="Close modal"
-                onClick={() => setAddingMethod(null)}
-              >
-                <CloseIcon width={16} height={16} />
-              </button>
-            </div>
-
-            <div className="wd-modal-body">
-              <div className="wd-form-row">
-                <label htmlFor="wd-holder-name" className="wd-form-label">
-                  Account Holder Name
-                </label>
-                <input
-                  id="wd-holder-name"
-                  type="text"
-                  className="wd-input"
-                  placeholder="Enter full name"
-                  value={accountName}
-                  onChange={(e) => setAccountName(e.target.value)}
-                />
-              </div>
-
-              <div className="wd-form-row">
-                <label htmlFor="wd-account-val" className="wd-form-label">
-                  {addingMethod.accountLabel}
-                </label>
-                <input
-                  id="wd-account-val"
-                  type="text"
-                  className="wd-input"
-                  placeholder={addingMethod.placeholderAccount}
-                  value={accountValue}
-                  onChange={(e) => setAccountValue(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="wd-modal-foot">
-              <Button variant="secondary" onClick={() => setAddingMethod(null)}>
-                Cancel
-              </Button>
-              <Button type="submit">Save Account</Button>
-            </div>
-          </form>
-        </div>
-      ) : null}
     </div>
   )
 }
