@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ComponentType } from "react";
 import { toast } from "react-toastify";
-import { BlockchainIcon, Button, CardsIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CrownIcon, DownloadIcon, FishIcon, FlameIcon, GiftIcon, InviteIcon, LiveIcon, MailIcon, MegaphoneIcon, SlotIcon, TrophyIcon, WalletIcon, WheelIcon } from "@/components/ui";
+import { BlockchainIcon, Button, CardsIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CrownIcon, DeferredSection, DownloadIcon, FishIcon, FlameIcon, GiftIcon, InviteIcon, LiveIcon, MailIcon, MegaphoneIcon, SlotIcon, TrophyIcon, WalletIcon, WheelIcon } from "@/components/ui";
 import type { IconProps } from "@/components/ui";
 import { env } from "@/config/env";
 import { ROUTES } from "@/constants";
@@ -267,10 +267,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       </div>
 
       <div className="home-sections">
-        {visibleSections.map((section) => {
+        {visibleSections.map((section, sectionIndex) => {
           const SectionIcon = CATEGORY_ICONS[section.id];
-          return (
-            <section key={section.id} className="home-section" aria-label={section.label}>
+          const sectionNode = (
+            <section className="home-section" aria-label={section.label}>
               <div className="home-section-head">
                 <h2 className="home-section-title">
                   <SectionIcon width={20} height={20} filled style={{ color: "var(--color-primary-text)" }} />
@@ -307,6 +307,15 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                 ))}
               </div>
             </section>
+          );
+
+          // Render the first two game shelves immediately; defer lower shelves until scrolled near viewport.
+          return sectionIndex < 2 ? (
+            <div key={section.id}>{sectionNode}</div>
+          ) : (
+            <DeferredSection key={section.id} minHeight={260} rootMargin="240px 0px">
+              {sectionNode}
+            </DeferredSection>
           );
         })}
       </div>

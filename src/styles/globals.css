@@ -175,3 +175,87 @@ code {
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-md);
 }
+
+/* Progressive below-the-fold rendering & route suspense skeletons */
+.defer-placeholder {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.defer-skeleton-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.defer-skeleton-line,
+.defer-skeleton-block {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-border);
+  animation: defer-pulse 1.35s ease-in-out infinite;
+}
+
+.defer-skeleton-line--title {
+  width: 38%;
+  height: 15px;
+}
+
+.defer-skeleton-line--sub {
+  width: 58%;
+  height: 11px;
+}
+
+.defer-skeleton-block {
+  flex: 1;
+  min-height: 88px;
+  border-radius: var(--radius-md);
+}
+
+.defer-reveal {
+  animation: defer-fade-in 0.22s ease-out;
+}
+
+.home-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 280px;
+}
+
+.msg-swipe-container {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 112px;
+}
+
+@keyframes defer-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes defer-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .defer-skeleton-line,
+  .defer-skeleton-block,
+  .defer-reveal {
+    animation: none;
+  }
+}

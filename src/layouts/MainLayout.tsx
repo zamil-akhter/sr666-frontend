@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ComponentType, MouseEvent, ReactNode } from 'react'
 import {
+  DeferredSection,
   GiftIcon,
   HomeIcon,
   SupportIcon,
@@ -156,7 +157,11 @@ export function MainLayout({
         {children}
       </main>
 
-      {currentPath === ROUTES.HOME ? <AppFooter onNavigate={onNavigate} /> : null}
+      {currentPath === ROUTES.HOME ? (
+        <DeferredSection minHeight={180} rootMargin="200px 0px">
+          <AppFooter onNavigate={onNavigate} />
+        </DeferredSection>
+      ) : null}
 
       <nav className="app-bottom-nav" aria-label="Mobile navigation">
         {NAV_ITEMS.map(({ path, label, Icon, badge }) => {

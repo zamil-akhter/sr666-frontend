@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
-import { ChevronLeftIcon, SupportIcon } from '@/components/ui'
+import { ChevronLeftIcon, DeferredSection, SupportIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { useAuth } from '@/features/auth'
@@ -218,7 +218,9 @@ export function SupportView({ onNavigate }: SupportViewProps) {
       {activeTab === 'support' ? (
         <div className="support-grid">
           <OtherSupportCard onContact={handleContact} onCopy={handleCopy} />
-          <HelpCenterCard />
+          <DeferredSection minHeight={340} rootMargin="240px 0px">
+            <HelpCenterCard />
+          </DeferredSection>
         </div>
       ) : null}
 

@@ -1,26 +1,38 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { AuthModal, AuthSuccessModal, useAuth } from '@/features/auth'
 import type { AuthModalTab } from '@/features/auth'
 import { MainLayout } from '@/layouts'
-import {
-  DepositPage,
-  GoogleAuthPage,
-  HomePage,
-  InvitePage,
-  LoginDevicePage,
-  LoginPasswordPage,
-  NotFoundPage,
-  ProfileEditPage,
-  ProfilePage,
-  PromoPage,
-  SecurityCenterPage,
-  SecurityQuestionPage,
-  SupportPage,
-  ThirdPartyPage,
-  WithdrawalPasswordPage,
-} from '@/pages'
+
+// Route-level code splitting so only the visible screen's JS chunk loads first.
+const HomePage = lazy(() => import('@/pages/HomePage').then((m) => ({ default: m.HomePage })))
+const PromoPage = lazy(() => import('@/pages/PromoPage').then((m) => ({ default: m.PromoPage })))
+const DepositPage = lazy(() => import('@/pages/DepositPage').then((m) => ({ default: m.DepositPage })))
+const SupportPage = lazy(() => import('@/pages/SupportPage').then((m) => ({ default: m.SupportPage })))
+const ProfilePage = lazy(() => import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })))
+const ProfileEditPage = lazy(() => import('@/pages/ProfileEditPage').then((m) => ({ default: m.ProfileEditPage })))
+const SecurityCenterPage = lazy(() => import('@/pages/SecurityCenterPage').then((m) => ({ default: m.SecurityCenterPage })))
+const LoginPasswordPage = lazy(() => import('@/pages/LoginPasswordPage').then((m) => ({ default: m.LoginPasswordPage })))
+const WithdrawalPasswordPage = lazy(() => import('@/pages/WithdrawalPasswordPage').then((m) => ({ default: m.WithdrawalPasswordPage })))
+const GoogleAuthPage = lazy(() => import('@/pages/GoogleAuthPage').then((m) => ({ default: m.GoogleAuthPage })))
+const ThirdPartyPage = lazy(() => import('@/pages/ThirdPartyPage').then((m) => ({ default: m.ThirdPartyPage })))
+const SecurityQuestionPage = lazy(() => import('@/pages/SecurityQuestionPage').then((m) => ({ default: m.SecurityQuestionPage })))
+const LoginDevicePage = lazy(() => import('@/pages/LoginDevicePage').then((m) => ({ default: m.LoginDevicePage })))
+const InvitePage = lazy(() => import('@/pages/InvitePage').then((m) => ({ default: m.InvitePage })))
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
+
+function RouteLoader() {
+  return (
+    <div className="defer-placeholder" style={{ minHeight: 320 }} aria-busy="true" aria-label="Loading page">
+      <div className="defer-skeleton-card">
+        <div className="defer-skeleton-line defer-skeleton-line--title" />
+        <div className="defer-skeleton-line defer-skeleton-line--sub" />
+        <div className="defer-skeleton-block" />
+      </div>
+    </div>
+  )
+}
 
 function resolveRoutePath(pathname: string): AppRoutePath {
   switch (pathname) {
@@ -257,7 +269,7 @@ export function AppRoutes() {
           effectiveBackgroundPath === ROUTES.SUPPORT
         }
       >
-        {renderPage()}
+        <Suspense fallback={<RouteLoader />}>{renderPage()}</Suspense>
       </MainLayout>
 
       {effectiveAuthModalTab ? (
