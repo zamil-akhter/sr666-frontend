@@ -11,6 +11,7 @@ import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { useAuth } from '@/features/auth'
 import { cn } from '@/utils'
+import { withdrawalPasswordApi } from '../api/withdrawalPassword.api'
 import './WithdrawalPassword.css'
 
 const PIN_LENGTH = 6
@@ -139,7 +140,7 @@ export interface WithdrawalPasswordViewProps {
 export function WithdrawalPasswordView({
   onNavigate,
 }: WithdrawalPasswordViewProps) {
-  const { user } = useAuth()
+  const { user, accessToken } = useAuth()
   const storageKey = `${SECURITY_STORAGE_PREFIX}${user?.id ?? 'guest'}`
 
   const [pin, setPin] = useState<string[]>(() =>
@@ -150,13 +151,14 @@ export function WithdrawalPasswordView({
   )
   const [showPin, setShowPin] = useState(false)
   const [showConfirmPin, setShowConfirmPin] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
 
   const pinValue = pin.join('')
   const confirmValue = confirmPin.join('')
   const isConfirmComplete = confirmValue.length === PIN_LENGTH
   const pinsMatch = isConfirmComplete && pinValue === confirmValue
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (pinValue.length < PIN_LENGTH) {
@@ -169,10 +171,34 @@ export function WithdrawalPasswordView({
       return
     }
 
+    if (accessToken) {
+      setIsSaving(true)
+      try {
+        await withdrawalPasswordApi.setPassword(
+          {
+            withdrawalPassword: pinValue,
+            confirmWithdrawalPassword: confirmValue,
+          },
+          accessToken,
+        )
+        toast.success('Withdrawal password saved successfully.')
+      } catch (err) {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : 'Could not save withdrawal password.',
+        )
+        return
+      } finally {
+        setIsSaving(false)
+      }
+    } else {
+      toast.success('Withdrawal password saved successfully (demo mode).')
+    }
+
     markWithdrawalPasswordSet(storageKey)
     setPin(Array.from({ length: PIN_LENGTH }, () => ''))
     setConfirmPin(Array.from({ length: PIN_LENGTH }, () => ''))
-    toast.success('Withdrawal password saved successfully (demo mode).')
 
     const nextTarget =
       typeof window !== 'undefined'
@@ -204,7 +230,7 @@ export function WithdrawalPasswordView({
 
       <h1 className="wpass-desktop-title">Withdrawal Password</h1>
 
-      <form className="wpass-card" onSubmit={handleSubmit} noValidate>
+      <form className="wpass-card" onSubmit={(event) => void handleSubmit(event)} noValidate>
         <p className="wpass-banner">
           For the safety of your funds, you need to set a withdrawal password
           first!
@@ -254,8 +280,8 @@ export function WithdrawalPasswordView({
           </span>
         </div>
 
-        <Button type="submit" className="wpass-submit">
-          Confirm
+        <Button type="submit" className="wpass-submit" disabled={isSaving}>
+          {isSaving ? 'Saving...' : 'Confirm'}
         </Button>
       </form>
     </div>

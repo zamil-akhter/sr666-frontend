@@ -4,6 +4,7 @@ import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { THEME_PREFERENCE, useAuth } from '@/features/auth'
 import { hasWithdrawalPasswordSet } from '@/features/withdrawal'
+import { withdrawalPasswordApi } from '../api/withdrawalPassword.api'
 import type { BackendThemePreference } from '@/features/auth'
 import { useTheme } from '@/hooks'
 import type {
@@ -106,8 +107,32 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
     ? PROFILE_SESSION_ITEMS
     : PROFILE_SESSION_ITEMS.filter((item) => item.id !== 'logout')
 
-  function openManageWithdrawal() {
-    if (!hasWithdrawalPasswordSet(user?.id)) {
+  async function openManageWithdrawal() {
+    let isSet = hasWithdrawalPasswordSet(user?.id)
+
+    if (accessToken) {
+      try {
+        const res = await withdrawalPasswordApi.getStatus(accessToken)
+        if (res.data) {
+          isSet = Boolean(res.data.isWithdrawalPasswordSet)
+          try {
+            const key = `sr666-security-state:${user?.id ?? 'guest'}`
+            const raw = window.localStorage.getItem(key)
+            const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
+            window.localStorage.setItem(
+              key,
+              JSON.stringify({ ...parsed, withdrawalPasswordSet: isSet }),
+            )
+          } catch {
+            // Ignore storage errors.
+          }
+        }
+      } catch {
+        // Fall back to cached local status on transient network error.
+      }
+    }
+
+    if (!isSet) {
       window.history.pushState(
         null,
         '',
@@ -126,7 +151,7 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
 
   function handleQuickAction(action: ProfileQuickAction) {
     if (action.id === 'withdraw') {
-      openManageWithdrawal()
+      void openManageWithdrawal()
       return
     }
     if (action.targetRoute) {
@@ -138,7 +163,7 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
 
   function handleMenuSelect(item: ProfileMenuItem) {
     if (item.id === 'manage-withdrawal') {
-      openManageWithdrawal()
+      void openManageWithdrawal()
       return
     }
     if (item.id === 'night-mode') {

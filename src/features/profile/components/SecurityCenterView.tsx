@@ -23,6 +23,7 @@ import type { AppRoutePath } from '@/constants'
 import { useAuth } from '@/features/auth'
 import { cn, copyToClipboard } from '@/utils'
 import { securityQuestionApi } from '../api/securityQuestion.api'
+import { withdrawalPasswordApi } from '../api/withdrawalPassword.api'
 import { ActiveDevicesCard } from './ActiveDevicesCard'
 import './SecurityCenter.css'
 
@@ -92,6 +93,26 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
         setState((prev) => {
           if (prev.securityQuestion === question) return prev
           const next = { ...prev, securityQuestion: question }
+          try {
+            window.localStorage.setItem(storageKey, JSON.stringify(next))
+          } catch {
+            // Ignore storage errors.
+          }
+          return next
+        })
+      })
+      .catch(() => {
+        // Leave local cached value intact on transient failure.
+      })
+
+    withdrawalPasswordApi
+      .getStatus(accessToken)
+      .then((res) => {
+        if (cancelled || !res.data) return
+        const isSet = Boolean(res.data.isWithdrawalPasswordSet)
+        setState((prev) => {
+          if (prev.withdrawalPasswordSet === isSet) return prev
+          const next = { ...prev, withdrawalPasswordSet: isSet }
           try {
             window.localStorage.setItem(storageKey, JSON.stringify(next))
           } catch {
