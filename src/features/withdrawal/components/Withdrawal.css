@@ -1,0 +1,817 @@
+/* Manage Withdrawal 3-tab screen styled strictly with centralized theme tokens. */
+
+.wd-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+
+/* Header shell with 3 tabs */
+.wd-header-shell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 2px;
+}
+
+.wd-icon-btn {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wd-icon-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+}
+
+.wd-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.wd-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.wd-tab {
+  position: relative;
+  flex-shrink: 0;
+  padding: var(--space-2) 0.25rem 0.7rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.wd-tab--active {
+  color: var(--color-text);
+  font-weight: 800;
+}
+
+.wd-tab--active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+}
+
+.wd-desktop-head {
+  display: none;
+}
+
+.wd-desktop-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.wd-desktop-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.wd-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.wd-refresh-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-primary-text);
+  cursor: pointer;
+}
+
+.wd-spin {
+  animation: wd-rotate 0.6s linear;
+}
+
+@keyframes wd-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Request withdrawal tab */
+.wd-balance-card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--brand-highlight) 10%, var(--color-surface)),
+    var(--color-surface) 60%
+  );
+  box-shadow: var(--shadow-sm);
+}
+
+.wd-balance-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.wd-balance-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary-text);
+}
+
+.wd-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.wd-channel-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.wd-channel-pill--active {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+
+.wd-mini-no {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.12rem 0.35rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-info);
+  color: var(--color-info-foreground);
+  font-size: 0.65rem;
+  font-weight: 900;
+}
+
+.wd-nowallet-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.wd-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.wd-dual-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  text-align: center;
+}
+
+.wd-dual-label {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.wd-dual-btn {
+  width: 100%;
+  min-height: 42px;
+  font-weight: 800;
+}
+
+.wd-promo-copy {
+  margin: 0;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.wd-promo-copy strong {
+  color: var(--color-warning-text);
+}
+
+/* Normal / Crypto form card */
+.wd-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.wd-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.wd-form-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.wd-select,
+.wd-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.wd-select:focus,
+.wd-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+.wd-link-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 0 0.85rem;
+  border: 1px dashed var(--color-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wd-amount-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.wd-currency {
+  font-weight: 800;
+  color: var(--color-primary-text);
+}
+
+.wd-amount-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.wd-preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.wd-preset-btn {
+  min-height: 38px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wd-submit-btn {
+  width: 100%;
+  min-height: 46px;
+  font-weight: 800;
+}
+
+/* Receiving account tab */
+.wd-count-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.wd-count-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.wd-count-num {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wd-linked-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wd-linked-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+}
+
+.wd-linked-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.wd-linked-meta {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.wd-methods-panel {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.wd-methods-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wd-method-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wd-method-row:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+    transform: translateY(-1px);
+  }
+}
+
+.wd-method-row--muted .wd-method-title {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.wd-offer-badge {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.15;
+  box-shadow: var(--shadow-sm);
+}
+
+.wd-method-badge {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--pure-white);
+}
+
+.wd-method-badge--nowallet {
+  background-color: var(--color-info);
+}
+
+.wd-method-badge--easypaisa {
+  background-color: var(--color-success-alt);
+}
+
+.wd-method-badge--jazzcash {
+  background-color: var(--color-danger);
+}
+
+.wd-method-badge--bank {
+  background-color: var(--brand-primary);
+}
+
+.wd-method-badge--crypto {
+  background-color: var(--color-warning);
+}
+
+.wd-method-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.wd-method-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.wd-method-note {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  line-height: 1.35;
+}
+
+.wd-method-note strong {
+  color: var(--color-warning-text);
+}
+
+.wd-method-action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-primary-text);
+  white-space: nowrap;
+}
+
+/* Withdrawal records tab */
+.wd-records-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.wd-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wd-filter-pill {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.wd-total-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.12rem;
+}
+
+.wd-total-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.wd-total-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.wd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 280px;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.wd-empty-svg {
+  opacity: 0.35;
+}
+
+.wd-empty-text {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.wd-read-more-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-text);
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.wd-history-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wd-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.wd-history-head,
+.wd-history-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wd-method-chip {
+  display: inline-flex;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.wd-history-title {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.wd-history-amount {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--color-danger);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wd-history-time {
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+.wd-status-pill {
+  padding: 0.12rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.wd-status-pill--success {
+  background-color: var(--color-success-soft);
+  color: var(--color-success-text);
+}
+
+.wd-status-pill--warning {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-text);
+}
+
+.wd-status-pill--danger {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* Add account modal */
+.wd-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: var(--color-overlay);
+  backdrop-filter: blur(6px);
+}
+
+.wd-modal-card {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+
+.wd-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wd-modal-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wd-modal-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.wd-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.wd-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-spin {
+    animation: none;
+  }
+}
+
+/* Desktop layout */
+@media (min-width: 768px) {
+  .wd-back-btn {
+    display: none;
+  }
+
+  .wd-tabs {
+    justify-content: flex-start;
+    gap: var(--space-6);
+  }
+
+  .wd-desktop-head {
+    display: block;
+  }
+
+  .wd-methods-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .wd-history-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .wd-nowallet-panel,
+  .wd-form-card {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .wd-history-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
