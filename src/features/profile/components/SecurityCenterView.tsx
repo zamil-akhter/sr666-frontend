@@ -22,6 +22,7 @@ import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { useAuth } from '@/features/auth'
 import { cn, copyToClipboard } from '@/utils'
+import { securityQuestionApi } from '../api/securityQuestion.api'
 import { ActiveDevicesCard } from './ActiveDevicesCard'
 import './SecurityCenter.css'
 
@@ -72,13 +73,40 @@ export interface SecurityCenterViewProps {
  * and a live security strength score.
  */
 export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
-  const { user } = useAuth()
+  const { user, accessToken, isAuthenticated } = useAuth()
   const memberName = user?.name ?? 'SR666 Member'
   const storageKey = `${STORAGE_PREFIX}${user?.id ?? 'guest'}`
 
   const [state, setState] = useState<SecurityState>(() =>
     loadSecurityState(storageKey),
   )
+
+  useEffect(() => {
+    if (!isAuthenticated || !accessToken) return
+    let cancelled = false
+    securityQuestionApi
+      .getMyQuestion(accessToken)
+      .then((res) => {
+        if (cancelled || !res.data) return
+        const question = res.data.hasSecurityQuestion ? (res.data.question ?? '') : ''
+        setState((prev) => {
+          if (prev.securityQuestion === question) return prev
+          const next = { ...prev, securityQuestion: question }
+          try {
+            window.localStorage.setItem(storageKey, JSON.stringify(next))
+          } catch {
+            // Ignore storage errors.
+          }
+          return next
+        })
+      })
+      .catch(() => {
+        // Leave local cached value intact on transient failure.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, isAuthenticated, storageKey])
   const [copiedAccount, setCopiedAccount] = useState(false)
   const [activeAction, setActiveAction] = useState<SecurityActionId | null>(
     null,
