@@ -157,7 +157,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       <div className="home-mobile-header">
         <span className="home-mobile-brand">
           <span className="home-brand-mark" aria-hidden="true">
-            SR
+            SR666
           </span>
           <span>{env.appName}</span>
         </span>

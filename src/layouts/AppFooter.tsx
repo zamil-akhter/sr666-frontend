@@ -105,7 +105,7 @@ export function AppFooter({ onNavigate }: AppFooterProps) {
           <div className="site-footer-brand-block">
             <span className="site-footer-brand">
               <span className="site-footer-brand-mark" aria-hidden="true">
-                SR
+                SR666
               </span>
               <span>{env.appName}</span>
             </span>

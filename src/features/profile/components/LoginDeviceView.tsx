@@ -216,7 +216,7 @@ export function LoginDeviceView({ onNavigate }: LoginDeviceViewProps) {
       <section className="ldev-hero" aria-label="Account summary">
         <div className="ldev-brand-wrap">
           <span className="ldev-brand-mark" aria-hidden="true">
-            SR
+            SR666
           </span>
           <span className="ldev-brand-name">{env.appName}</span>
         </div>

@@ -79,13 +79,15 @@
 .ldev-brand-mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  min-width: 56px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: var(--radius-md);
   background-color: var(--color-hero-badge-bg);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .ldev-brand-name {
