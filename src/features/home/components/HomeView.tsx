@@ -91,6 +91,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
   }, [isAuthenticated, accessToken]);
 
   const displayedUnreadCount = isAuthenticated ? unreadTotal : 0;
+  const marqueeDurationSec = Math.max(40, Math.round(marqueeText.length * 0.14));
 
   const visibleSections = useMemo(() => {
     if (showAllGames) {
@@ -218,7 +219,12 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       <div className="home-ticker">
         <MegaphoneIcon width={18} height={18} filled className="home-ticker-icon" />
         <div className="home-ticker-viewport">
-          <span className="home-ticker-track">{marqueeText}</span>
+          <span
+            className="home-ticker-track"
+            style={{ animationDuration: `${marqueeDurationSec}s` }}
+          >
+            {marqueeText}
+          </span>
         </div>
         <button
           type="button"

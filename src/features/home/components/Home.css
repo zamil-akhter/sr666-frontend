@@ -5,8 +5,16 @@
   padding-bottom: var(--space-6);
 }
 
+@property --download-ring-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
 /* Dismissible app download banner */
 .home-download-bar {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -15,6 +23,49 @@
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
   font-size: 0.8rem;
+}
+
+.home-download-bar::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  padding: 1.5px;
+  border-radius: var(--radius-md);
+  background: conic-gradient(
+    from var(--download-ring-angle),
+    transparent 0deg 180deg,
+    var(--color-primary-text) 180deg 360deg
+  );
+  -webkit-mask:
+    linear-gradient(var(--pure-white) 0 0) content-box,
+    linear-gradient(var(--pure-white) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: home-download-orbit 2.1s linear 1 forwards;
+}
+
+@keyframes home-download-orbit {
+  0% {
+    --download-ring-angle: 0deg;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    --download-ring-angle: 360deg;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-download-bar::before {
+    animation: none;
+  }
 }
 
 .home-download-close {
@@ -439,7 +490,7 @@
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--color-text);
-  animation: home-marquee 20s linear infinite;
+  animation: home-marquee 45s linear infinite;
 }
 
 @media (hover: hover) and (pointer: fine) {
