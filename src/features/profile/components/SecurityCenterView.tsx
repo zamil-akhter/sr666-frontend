@@ -153,7 +153,9 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
     }
   }, [activeAction])
 
-  const effectiveEmail = state.email || user?.email || ''
+  // Only treat values containing '@' as a real email (AuthProvider falls back to phone/accountId for display).
+  const candidateEmail = (state.email || user?.email || '').trim()
+  const effectiveEmail = candidateEmail.includes('@') ? candidateEmail : ''
 
   const scoreInfo = useMemo(() => {
     const checks = [
@@ -441,7 +443,7 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
                   Boolean(effectiveEmail) && 'security-status--ok',
                 )}
               >
-                {effectiveEmail || 'Not added'}
+                {effectiveEmail || 'Unlinked'}
               </span>
               <ChevronRightIcon width={18} height={18} className="security-chevron" />
             </span>
