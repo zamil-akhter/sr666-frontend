@@ -154,6 +154,16 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       void openManageWithdrawal()
       return
     }
+    if (action.id === 'interest') {
+      window.history.pushState(null, '', `${ROUTES.PROMO}?tab=interest`)
+      onNavigate(ROUTES.PROMO)
+      return
+    }
+    if (action.id === 'fund') {
+      window.history.pushState(null, '', `${ROUTES.PROMO}?tab=fund`)
+      onNavigate(ROUTES.PROMO)
+      return
+    }
     if (action.targetRoute) {
       onNavigate(action.targetRoute)
       return

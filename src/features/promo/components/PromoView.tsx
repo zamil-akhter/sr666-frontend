@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
@@ -13,11 +13,34 @@ export interface PromoViewProps {
   onNavigate: (path: AppRoutePath) => void
 }
 
+function getInitialPromoTab(): PromoTabId {
+  if (typeof window === 'undefined') return 'event'
+  const requested = new URLSearchParams(window.location.search).get('tab')
+  const matched = PROMO_TABS.find((tab) => tab.id === requested)
+  return matched ? matched.id : 'event'
+}
+
 /**
  * Responsive Promotions screen with scrollable tabs, event sidebar rail, and reward views.
  */
 export function PromoView({ onNavigate }: PromoViewProps) {
-  const [activeTab, setActiveTab] = useState<PromoTabId>('event')
+  const [activeTab, setActiveTab] = useState<PromoTabId>(getInitialPromoTab)
+  const activeTabRef = useRef<HTMLButtonElement | null>(null)
+
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    })
+  }, [activeTab])
+
+  function selectTab(nextTab: PromoTabId) {
+    setActiveTab(nextTab)
+    const nextUrl =
+      nextTab === 'event' ? ROUTES.PROMO : `${ROUTES.PROMO}?tab=${nextTab}`
+    window.history.replaceState(null, '', nextUrl)
+  }
 
   function notify(message: string) {
     toast.info(message)
@@ -45,6 +68,7 @@ export function PromoView({ onNavigate }: PromoViewProps) {
             return (
               <button
                 key={tab.id}
+                ref={isActive ? activeTabRef : undefined}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
@@ -52,9 +76,7 @@ export function PromoView({ onNavigate }: PromoViewProps) {
                   'promo-tab',
                   isActive && 'promo-tab--active',
                 )}
-                onClick={() => {
-                  setActiveTab(tab.id)
-                }}
+                onClick={() => selectTab(tab.id)}
               >
                 {tab.label}
               </button>
@@ -66,9 +88,7 @@ export function PromoView({ onNavigate }: PromoViewProps) {
       {activeTab === 'event' ? (
         <PromoEventsTab
           onSelectEvent={handleSelectEvent}
-          onOpenHistory={() => {
-            setActiveTab('history')
-          }}
+          onOpenHistory={() => selectTab('history')}
           onRefresh={() => toast.info('Rewards refreshed (demo mode).')}
         />
       ) : (
