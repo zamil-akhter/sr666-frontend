@@ -3,7 +3,6 @@ import { toast } from 'react-toastify'
 import {
   BlockchainIcon,
   Button,
-  ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
   DeviceIcon,
@@ -156,11 +155,11 @@ export function DepositView({ onNavigate }: DepositViewProps) {
       <div className="deposit-mobile-bar">
         <button
           type="button"
-          className="deposit-icon-btn"
-          aria-label="Go back to Home"
+          className="brand-home-btn deposit-brand-btn"
+          aria-label="Go to SR666 Home"
           onClick={() => onNavigate(ROUTES.HOME)}
         >
-          <ChevronLeftIcon width={20} height={20} />
+          SR666
         </button>
 
         <h1 className="deposit-mobile-title">Deposit</h1>

@@ -6,9 +6,12 @@ import {
   CheckIcon,
   CloseIcon,
   CopyIcon,
+  InboxIcon,
   MailIcon,
   MegaphoneIcon,
+  MoreVerticalIcon,
   TrashIcon,
+  UnarchiveIcon,
 } from '@/components/ui'
 import { useAuth } from '@/features/auth'
 import { cn, copyToClipboard } from '@/utils'
@@ -29,10 +32,9 @@ export interface MessageListCardProps {
 type FeedViewMode = 'inbox' | 'archived'
 
 const RIGHT_TRAY_WIDTH = 152
-const LEFT_TRAY_WIDTH = 96
-const OPEN_THRESHOLD = 44
-const LEFT_TRIGGER_THRESHOLD = 82
-const MAX_OVERDRAG = 22
+const LEFT_TRAY_WIDTH = 136
+const OPEN_THRESHOLD = 46
+const MAX_OVERDRAG = 18
 const LONG_PRESS_MS = 550
 const MOVE_CANCEL_PX = 8
 
@@ -44,7 +46,7 @@ function applyBidirectionalRubberBand(value: number, allowLeft: boolean): number
   if (!allowLeft) return 0
   const abs = Math.abs(value)
   if (abs <= LEFT_TRAY_WIDTH) return value
-  return -(LEFT_TRAY_WIDTH + Math.min(MAX_OVERDRAG + 16, (abs - LEFT_TRAY_WIDTH) * 0.35))
+  return -(LEFT_TRAY_WIDTH + Math.min(MAX_OVERDRAG, (abs - LEFT_TRAY_WIDTH) * 0.25))
 }
 
 function formatMessageDate(iso?: string): string {
@@ -155,7 +157,6 @@ function SwipeableMessageRow({
     openSide,
     isAuthenticated,
     onOpenChange,
-    onToggleArchive,
     onRequestDelete,
     clearLongPress,
   })
@@ -165,7 +166,6 @@ function SwipeableMessageRow({
       openSide,
       isAuthenticated,
       onOpenChange,
-      onToggleArchive,
       onRequestDelete,
       clearLongPress,
     }
@@ -182,8 +182,12 @@ function SwipeableMessageRow({
     }
 
     function startLongPress() {
-      const { isAuthenticated: authed, item: currItem, onRequestDelete: openDelete, clearLongPress: cancel } =
-        latestRef.current
+      const {
+        isAuthenticated: authed,
+        item: currItem,
+        onRequestDelete: openDelete,
+        clearLongPress: cancel,
+      } = latestRef.current
       if (!authed) return
       cancel()
       setIsPressing(true)
@@ -273,14 +277,11 @@ function SwipeableMessageRow({
         item: currItem,
         isAuthenticated: authed,
         onOpenChange: setOpen,
-        onToggleArchive: archiveItem,
       } = latestRef.current
 
+      // Only reveal action buttons on swipe; never fire destructive APIs on release.
       if (finalOffset >= OPEN_THRESHOLD) {
         setOpen(currItem.id, 'right')
-      } else if (authed && finalOffset <= -LEFT_TRIGGER_THRESHOLD) {
-        setOpen(null, null)
-        archiveItem(currItem)
       } else if (authed && finalOffset <= -OPEN_THRESHOLD) {
         setOpen(currItem.id, 'left')
       } else {
@@ -369,9 +370,6 @@ function SwipeableMessageRow({
       setDragOffset(null)
       if (currentOffset >= OPEN_THRESHOLD) {
         onOpenChange(item.id, 'right')
-      } else if (isAuthenticated && currentOffset <= -LEFT_TRIGGER_THRESHOLD) {
-        onOpenChange(null, null)
-        onToggleArchive(item)
       } else if (isAuthenticated && currentOffset <= -OPEN_THRESHOLD) {
         onOpenChange(item.id, 'left')
       } else {
@@ -452,7 +450,7 @@ function SwipeableMessageRow({
         </button>
       </div>
 
-      {/* Revealed right tray on left-swipe: Archive / Unarchive */}
+      {/* Revealed right tray on left-swipe: Archive/Unarchive + Instagram-style red Delete */}
       {isAuthenticated ? (
         <div
           className="msg-swipe-actions msg-swipe-actions--right"
@@ -461,17 +459,36 @@ function SwipeableMessageRow({
           <button
             type="button"
             className={cn(
-              'msg-swipe-btn',
+              'msg-swipe-btn msg-swipe-btn--icon',
               isArchivedView ? 'msg-swipe-btn--unarchive' : 'msg-swipe-btn--archive',
             )}
+            aria-label={archiveLabel}
+            title={archiveLabel}
             onClick={(event) => {
               event.stopPropagation()
               onOpenChange(null, null)
               onToggleArchive(item)
             }}
           >
-            <ArchiveIcon width={16} height={16} />
-            <span>{archiveLabel}</span>
+            {isArchivedView ? (
+              <UnarchiveIcon width={20} height={20} />
+            ) : (
+              <ArchiveIcon width={20} height={20} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="msg-swipe-btn msg-swipe-btn--icon msg-swipe-btn--delete"
+            aria-label="Delete message"
+            title="Delete message"
+            onClick={(event) => {
+              event.stopPropagation()
+              onOpenChange(null, null)
+              onRequestDelete(item)
+            }}
+          >
+            <TrashIcon width={20} height={20} />
           </button>
         </div>
       ) : null}
@@ -527,7 +544,7 @@ function SwipeableMessageRow({
             <span className={cn('msg-card-status', showUnread && 'msg-card-status--unread')}>
               {isAuthenticated
                 ? isArchivedView
-                  ? 'Swipe left to unarchive · Hold to delete'
+                  ? 'Swipe left for actions · Hold to delete'
                   : 'Swipe right/left · Hold to delete'
                 : 'Tap to view details'}
             </span>
@@ -554,7 +571,11 @@ function SwipeableMessageRow({
                     title={archiveLabel}
                     onClick={() => onToggleArchive(item)}
                   >
-                    <ArchiveIcon width={12} height={12} />
+                    {isArchivedView ? (
+                      <UnarchiveIcon width={12} height={12} />
+                    ) : (
+                      <ArchiveIcon width={12} height={12} />
+                    )}
                     <span>{archiveLabel}</span>
                   </button>
                   <button
@@ -587,7 +608,8 @@ function SwipeableMessageRow({
 
 /**
  * Live announcement feed for News, Notice, and Marquee tabs with infinite scroll,
- * right-swipe read/unread, left-swipe archive/unarchive, hold-to-delete, and centered detail modal.
+ * smooth Inbox/Archived toggle, always-visible 3-dot menu, explicit swipe action buttons,
+ * hold-to-delete, and centered detail modal.
  */
 export function MessageListCard({
   title,
@@ -607,6 +629,7 @@ export function MessageListCard({
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [hasNextPage, setHasNextPage] = useState(false)
   const [isMarkingAll, setIsMarkingAll] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [openSwipe, setOpenSwipe] = useState<{ id: string; side: 'left' | 'right' } | null>(
     null,
   )
@@ -617,6 +640,7 @@ export function MessageListCard({
   const [isDeleting, setIsDeleting] = useState(false)
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
+  const menuWrapRef = useRef<HTMLDivElement | null>(null)
   const isLoadingMoreRef = useRef(false)
   const requestIdRef = useRef(0)
 
@@ -706,6 +730,27 @@ export function MessageListCard({
   }, [hasNextPage, isLoading, isLoadingMore, handleLoadMore])
 
   useEffect(() => {
+    if (!isMenuOpen) return
+    function handleOutside(event: MouseEvent | TouchEvent) {
+      const target = event.target as Node | null
+      if (menuWrapRef.current && target && !menuWrapRef.current.contains(target)) {
+        setIsMenuOpen(false)
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIsMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('touchstart', handleOutside)
+    window.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('touchstart', handleOutside)
+      window.removeEventListener('keydown', handleEscape)
+    }
+  }, [isMenuOpen])
+
+  useEffect(() => {
     if (!selected && !deleteTarget) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -726,6 +771,7 @@ export function MessageListCard({
 
   function handleViewModeChange(nextMode: FeedViewMode) {
     if (nextMode === viewMode) return
+    setIsMenuOpen(false)
     setOpenSwipe(null)
     setItems([])
     setNextCursor(null)
@@ -883,6 +929,7 @@ export function MessageListCard({
 
   async function handleMarkAllRead() {
     if (!isAuthenticated || !accessToken || isMarkingAll || isArchivedView) return
+    setIsMenuOpen(false)
     setIsMarkingAll(true)
     try {
       await messageCenterApi.markAllAsRead(accessToken, type)
@@ -897,14 +944,14 @@ export function MessageListCard({
     }
   }
 
-  const hasUnreadVisible =
+  const canMarkAllRead =
     isAuthenticated &&
     !isArchivedView &&
     (unreadCount > 0 || items.some((row) => !row.isRead))
 
   return (
     <>
-      <section className="support-card" aria-label={title}>
+      <section className="support-card support-card--messages" aria-label={title}>
         <div className="support-card-head message-card-head">
           <div className="message-head-left">
             <span className="support-section-tab">{title}</span>
@@ -915,18 +962,28 @@ export function MessageListCard({
             ) : null}
           </div>
 
-          <div className="message-head-right">
-            {isAuthenticated ? (
-              <div className="message-view-switch" role="group" aria-label="Message filter">
+          {isAuthenticated ? (
+            <div className="message-head-right">
+              <div
+                className={cn(
+                  'message-view-switch',
+                  viewMode === 'archived' && 'message-view-switch--archived',
+                )}
+                role="group"
+                aria-label="Message filter"
+              >
+                <span className="message-view-thumb" aria-hidden="true" />
                 <button
                   type="button"
                   className={cn(
                     'message-view-btn',
                     viewMode === 'inbox' && 'message-view-btn--active',
                   )}
+                  aria-pressed={viewMode === 'inbox'}
                   onClick={() => handleViewModeChange('inbox')}
                 >
-                  Inbox
+                  {viewMode !== 'inbox' ? <InboxIcon width={13} height={13} /> : null}
+                  <span>Inbox</span>
                 </button>
                 <button
                   type="button"
@@ -934,26 +991,54 @@ export function MessageListCard({
                     'message-view-btn',
                     viewMode === 'archived' && 'message-view-btn--active',
                   )}
+                  aria-pressed={viewMode === 'archived'}
                   onClick={() => handleViewModeChange('archived')}
                 >
-                  <ArchiveIcon width={12} height={12} />
+                  {viewMode !== 'archived' ? <ArchiveIcon width={13} height={13} /> : null}
                   <span>Archived</span>
                 </button>
               </div>
-            ) : null}
 
-            {hasUnreadVisible ? (
-              <button
-                type="button"
-                className="message-mark-all-btn"
-                disabled={isMarkingAll}
-                onClick={() => void handleMarkAllRead()}
-              >
-                <CheckIcon width={13} height={13} />
-                <span>{isMarkingAll ? 'Updating...' : 'Mark all read'}</span>
-              </button>
-            ) : null}
-          </div>
+              <div className="message-menu-wrap" ref={menuWrapRef}>
+                <button
+                  type="button"
+                  className={cn(
+                    'message-more-btn',
+                    isMenuOpen && 'message-more-btn--open',
+                  )}
+                  aria-label="More message options"
+                  aria-haspopup="menu"
+                  aria-expanded={isMenuOpen}
+                  onClick={() => setIsMenuOpen((prev) => !prev)}
+                >
+                  <MoreVerticalIcon width={16} height={16} />
+                </button>
+
+                {isMenuOpen ? (
+                  <div className="message-more-menu" role="menu">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="message-more-item"
+                      disabled={!canMarkAllRead || isMarkingAll}
+                      onClick={() => void handleMarkAllRead()}
+                    >
+                      <CheckIcon width={14} height={14} />
+                      <span>
+                        {isMarkingAll
+                          ? 'Updating...'
+                          : isArchivedView
+                            ? 'Mark all read (Inbox only)'
+                            : canMarkAllRead
+                              ? 'Mark all as read'
+                              : 'All messages read'}
+                      </span>
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {isLoading ? (
@@ -978,7 +1063,7 @@ export function MessageListCard({
             </p>
             <p className="message-empty-desc">
               {isArchivedView
-                ? 'Swipe left on any message in your inbox to archive it here.'
+                ? 'Swipe left on a message and tap Archive to keep it here.'
                 : 'New announcements published by the team will appear here.'}
             </p>
           </div>
@@ -1128,7 +1213,11 @@ export function MessageListCard({
                       variant="secondary"
                       onClick={() => void handleToggleArchive(selected)}
                     >
-                      <ArchiveIcon width={14} height={14} />
+                      {isArchivedView ? (
+                        <UnarchiveIcon width={14} height={14} />
+                      ) : (
+                        <ArchiveIcon width={14} height={14} />
+                      )}
                       {isArchivedView ? 'Unarchive' : 'Archive'}
                     </Button>
                     <button

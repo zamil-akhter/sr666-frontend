@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { ChevronLeftIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { THEME_PREFERENCE, useAuth } from '@/features/auth'
@@ -165,11 +164,11 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       <div className="profile-mobile-bar">
         <button
           type="button"
-          className="profile-back-btn"
-          aria-label="Go back to Home"
+          className="brand-home-btn"
+          aria-label="Go to SR666 Home"
           onClick={() => onNavigate(ROUTES.HOME)}
         >
-          <ChevronLeftIcon width={20} height={20} />
+          SR666
         </button>
       </div>
 

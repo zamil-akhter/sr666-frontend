@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { toast } from 'react-toastify'
-import { ChevronLeftIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { cn } from '@/utils'
@@ -33,11 +32,11 @@ export function PromoView({ onNavigate }: PromoViewProps) {
       <div className="promo-header-bar">
         <button
           type="button"
-          className="promo-back-btn"
-          aria-label="Go back to Home"
+          className="brand-home-btn promo-brand-btn"
+          aria-label="Go to SR666 Home"
           onClick={() => onNavigate(ROUTES.HOME)}
         >
-          <ChevronLeftIcon width={18} height={18} />
+          SR666
         </button>
 
         <div className="promo-tabs" role="tablist" aria-label="Promotion tabs">

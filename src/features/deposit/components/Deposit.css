@@ -9,11 +9,21 @@
 
 /* Mobile header bar matching reference screenshot */
 .deposit-mobile-bar {
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
   min-height: 44px;
+}
+
+.deposit-brand-btn {
+  position: absolute;
+  left: 0;
+}
+
+.deposit-mobile-bar .deposit-header-actions {
+  position: absolute;
+  right: 0;
 }
 
 .deposit-icon-btn {

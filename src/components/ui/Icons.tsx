@@ -805,21 +805,52 @@ export function KeyIcon(props: IconProps) {
 
 export function ArchiveIcon(props: IconProps) {
   return (
-    <svg {...baseProps} {...props}>
-      <rect x="3" y="4" width="18" height="4.5" rx="1" />
-      <path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5" />
-      <path d="M10 13h4" />
+    <svg {...baseProps} strokeWidth={1.9} {...props}>
+      <rect x="2.75" y="4" width="18.5" height="4.5" rx="1.25" />
+      <path d="M4.5 8.5V18.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5" />
+      <path d="M12 11.5v5.5" />
+      <path d="M9.5 14.5L12 17l2.5-2.5" />
+    </svg>
+  )
+}
+
+export function UnarchiveIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} strokeWidth={1.9} {...props}>
+      <rect x="2.75" y="4" width="18.5" height="4.5" rx="1.25" />
+      <path d="M4.5 8.5V18.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5" />
+      <path d="M12 17v-5.5" />
+      <path d="M9.5 14l2.5-2.5 2.5 2.5" />
+    </svg>
+  )
+}
+
+export function InboxIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} strokeWidth={1.9} {...props}>
+      <path d="M3.5 13h4.2l1.6 2.5h5.4l1.6-2.5h4.2" />
+      <path d="M5.4 5.5a2 2 0 0 1 1.9-1.5h9.4a2 2 0 0 1 1.9 1.5l1.9 7.5v5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2v-5l1.9-7.5z" />
+    </svg>
+  )
+}
+
+export function MoreVerticalIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} fill="currentColor" stroke="none" {...props}>
+      <circle cx="12" cy="5.5" r="1.75" />
+      <circle cx="12" cy="12" r="1.75" />
+      <circle cx="12" cy="18.5" r="1.75" />
     </svg>
   )
 }
 
 export function TrashIcon(props: IconProps) {
   return (
-    <svg {...baseProps} {...props}>
-      <path d="M4 7h16" />
-      <path d="M9.5 4h5a1 1 0 0 1 1 1v2h-7V5a1 1 0 0 1 1-1z" />
-      <path d="M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7" />
-      <path d="M10 11v5.5M14 11v5.5" />
+    <svg {...baseProps} strokeWidth={1.9} {...props}>
+      <path d="M3.75 6.5h16.5" />
+      <path d="M8.75 6.5V4.75a1.5 1.5 0 0 1 1.5-1.5h3.5a1.5 1.5 0 0 1 1.5 1.5V6.5" />
+      <path d="M6.25 6.5l.85 12.2a2 2 0 0 0 2 1.85h5.8a2 2 0 0 0 2-1.85l.85-12.2" />
+      <path d="M10 11v5.25M14 11v5.25" />
     </svg>
   )
 }

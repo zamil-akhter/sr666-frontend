@@ -13,26 +13,8 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.promo-back-btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
+.promo-brand-btn {
   margin-bottom: 0.35rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .promo-back-btn:hover {
-    border-color: var(--color-primary);
-  }
 }
 
 .promo-tabs {
@@ -107,7 +89,7 @@
   flex-direction: column;
   gap: var(--space-2);
   position: sticky;
-  top: 62px;
+  top: var(--space-3);
 }
 
 .promo-cat-btn {
@@ -424,7 +406,7 @@
     gap: var(--space-4);
   }
 
-  .promo-back-btn {
+  .promo-brand-btn {
     display: none;
   }
 
