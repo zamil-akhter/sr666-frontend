@@ -411,7 +411,7 @@
   }
 
   .promo-events-layout {
-    grid-template-columns: 136px minmax(0, 1fr);
+    grid-template-columns: 164px minmax(0, 1fr);
     gap: var(--space-5);
   }
 
@@ -442,5 +442,11 @@
   .promo-event-card {
     min-height: 142px;
     padding: var(--space-5);
+  }
+}
+
+@media (min-width: 1120px) {
+  .promo-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

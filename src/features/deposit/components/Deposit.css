@@ -672,9 +672,9 @@
 
   .deposit-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+    grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
     align-items: start;
-    gap: var(--space-5);
+    gap: var(--space-6);
   }
 
   .deposit-card {

@@ -831,5 +831,12 @@
 
   .home-game-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-banner {
+    min-height: 224px;
   }
 }
