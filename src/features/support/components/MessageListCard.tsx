@@ -1277,9 +1277,19 @@ export function MessageListCard({
         ) : null}
 
         {isLoading ? (
-          <div className="message-list" aria-label="Loading messages">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="message-skeleton" />
+          <div className="message-list" aria-label="Loading messages" aria-busy="true">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="msg-skeleton-card" aria-hidden="true">
+                <span className="sk sk-box msg-skeleton-icon" />
+                <div className="msg-skeleton-body">
+                  <div className="msg-skeleton-head">
+                    <span className="sk sk-line sk-line--md" style={{ width: n % 2 === 0 ? '58%' : '72%' }} />
+                    <span className="sk sk-line sk-line--xs" style={{ width: 46 }} />
+                  </div>
+                  <span className="sk sk-line sk-line--sm" style={{ width: '96%' }} />
+                  <span className="sk sk-line sk-line--sm" style={{ width: n % 2 === 0 ? '68%' : '82%' }} />
+                </div>
+              </div>
             ))}
           </div>
         ) : items.length === 0 ? (

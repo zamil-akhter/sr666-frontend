@@ -152,7 +152,20 @@ export function ActiveDevicesCard() {
       </div>
 
       {isLoading ? (
-        <p className="security-devices-empty">Loading active sessions...</p>
+        <div className="security-devices-list" aria-label="Loading active sessions" aria-busy="true">
+          {[1, 2].map((row) => (
+            <div key={row} className="security-device-row" aria-hidden="true">
+              <div className="security-device-info" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="security-device-title-row">
+                  <span className="sk sk-line sk-line--md" style={{ width: row === 1 ? '46%' : '38%' }} />
+                  {row === 1 ? <span className="sk sk-pill" style={{ width: 58, height: 19 }} /> : null}
+                </div>
+                <span className="sk sk-line sk-line--xs" style={{ width: row === 1 ? '72%' : '62%' }} />
+              </div>
+              <span className="sk sk-pill" style={{ width: 74, height: 34 }} />
+            </div>
+          ))}
+        </div>
       ) : sessions.length === 0 ? (
         <p className="security-devices-empty">No active sessions found.</p>
       ) : (

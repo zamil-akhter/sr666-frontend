@@ -191,10 +191,37 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
             </div>
 
             {isLoading ? (
-              <div className="findus-skeleton-group" aria-label="Loading official URLs">
-                <div className="findus-skeleton findus-skeleton--chips" />
-                <div className="findus-skeleton" />
-                <div className="findus-skeleton" />
+              <div className="findus-skeleton-group" aria-label="Loading official URLs" aria-busy="true">
+                <div className="findus-group" aria-hidden="true">
+                  <div className="findus-group-label">
+                    <span className="sk sk-line sk-line--xs" style={{ width: 98 }} />
+                    <span className="sk sk-pill" style={{ width: 54, height: 18 }} />
+                  </div>
+                  <div className="findus-official-list">
+                    <span className="sk sk-pill" style={{ width: 176, height: 34 }} />
+                    <span className="sk sk-pill" style={{ width: 152, height: 34 }} />
+                  </div>
+                </div>
+
+                <div className="findus-group" aria-hidden="true">
+                  <div className="findus-group-label">
+                    <span className="sk sk-line sk-line--xs" style={{ width: 92 }} />
+                    <span className="sk sk-pill" style={{ width: 28, height: 18 }} />
+                  </div>
+                  <div className="findus-mirror-list">
+                    {[1, 2, 3].map((n) => (
+                      <div key={n} className="findus-mirror-card">
+                        <span className="sk sk-box" style={{ width: 28, height: 28 }} />
+                        <div className="findus-mirror-body" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <span className="sk sk-line sk-line--xs" style={{ width: '36%' }} />
+                          <span className="sk sk-line sk-line--sm" style={{ width: n === 2 ? '72%' : '84%' }} />
+                        </div>
+                        <span className="sk sk-box" style={{ width: 32, height: 32 }} />
+                        <span className="sk sk-pill" style={{ width: 58, height: 32 }} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : !hasAnyLinks ? (
               <div className="findus-empty">

@@ -5,6 +5,12 @@
   padding-bottom: var(--space-6);
 }
 
+.pdetails-skeleton-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 /* Mobile header */
 .pdetails-mobile-bar {
   position: relative;

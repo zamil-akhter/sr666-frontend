@@ -39,6 +39,7 @@ export function HelpCenterCard() {
   const [query, setQuery] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [adminFaqs, setAdminFaqs] = useState<ApiFaqItem[]>([])
+  const [isLoadingFaqs, setIsLoadingFaqs] = useState(true)
   const debouncedQuery = useDebounce(query.trim().toLowerCase(), 150)
 
   useEffect(() => {
@@ -51,6 +52,9 @@ export function HelpCenterCard() {
       })
       .catch(() => {
         // Keep built-in frontend FAQs available even if the API is unreachable.
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingFaqs(false)
       })
     return () => {
       cancelled = true
@@ -197,6 +201,15 @@ export function HelpCenterCard() {
               )
             })
           )}
+
+          {isLoadingFaqs ? (
+            [1, 2].map((n) => (
+              <div key={`faq-sk-${n}`} className="help-faq-item help-faq-skeleton" aria-hidden="true">
+                <span className="sk sk-line sk-line--md" style={{ width: n === 1 ? '74%' : '58%' }} />
+                <span className="sk sk-circle" style={{ width: 18, height: 18 }} />
+              </div>
+            ))
+          ) : null}
         </div>
       </div>
     </section>

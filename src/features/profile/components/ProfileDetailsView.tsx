@@ -411,7 +411,67 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         </div>
       </div>
 
-      {/* Identity Hero Card */}
+      {isFetching ? (
+        <div
+          className="pdetails-skeleton-shell"
+          aria-label="Loading profile details"
+          aria-busy="true"
+        >
+          <section className="pdetails-card pdetails-hero-card" aria-hidden="true">
+            <div className="pdetails-hero-accent" />
+            <div className="pdetails-hero">
+              <span className="sk sk-circle" style={{ width: 76, height: 76 }} />
+              <div className="pdetails-identity-meta">
+                <div className="pdetails-id-row">
+                  <span className="sk sk-pill" style={{ width: 64, height: 24 }} />
+                  <span className="sk sk-pill" style={{ width: 184, height: 28 }} />
+                </div>
+                <div className="pdetails-nickname-field">
+                  <span className="sk sk-line sk-line--xs" style={{ width: 72 }} />
+                  <span className="sk sk-field" style={{ height: 42 }} />
+                </div>
+              </div>
+              <div className="pdetails-completion-box">
+                <div className="pdetails-completion-head">
+                  <span className="sk sk-line sk-line--xs" style={{ width: 112 }} />
+                  <span className="sk sk-line sk-line--xs" style={{ width: 34 }} />
+                </div>
+                <span className="sk sk-pill" style={{ width: '100%', height: 7 }} />
+                <span className="sk sk-line sk-line--xs" style={{ width: 132 }} />
+              </div>
+            </div>
+          </section>
+
+          <div className="pdetails-grid" aria-hidden="true">
+            {[1, 2].map((card) => (
+              <section key={card} className="pdetails-card pdetails-section-card">
+                <div className="pdetails-card-head">
+                  <span className="sk sk-box" style={{ width: 40, height: 40 }} />
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <span className="sk sk-line sk-line--md" style={{ width: card === 1 ? '44%' : '50%' }} />
+                    <span className="sk sk-line sk-line--xs" style={{ width: card === 1 ? '72%' : '68%' }} />
+                  </div>
+                </div>
+                {[1, 2, 3].map((field) => (
+                  <div key={field} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <span className="sk sk-line sk-line--xs" style={{ width: field === 1 ? 96 : 124 }} />
+                    <span className="sk sk-field" />
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+
+          <div className="pdetails-actions-bar" aria-hidden="true">
+            <div className="pdetails-actions">
+              <span className="sk sk-btn" style={{ height: 44 }} />
+              <span className="sk sk-btn" style={{ height: 44 }} />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Identity Hero Card */}
       <section className="pdetails-card pdetails-hero-card" aria-label="Account identity">
         <div className="pdetails-hero-accent" aria-hidden="true" />
         <div className="pdetails-hero">
@@ -496,13 +556,6 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
           </div>
         </div>
       </section>
-
-      {isFetching ? (
-        <p className="pdetails-status" role="status">
-          <span className="pdetails-status-spinner" aria-hidden="true" />
-          <span>Syncing latest profile details...</span>
-        </p>
-      ) : null}
 
       <div className="pdetails-grid">
         {/* Basic Information Card */}
@@ -794,6 +847,8 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
           </Button>
         </div>
       </div>
+        </>
+      )}
     </form>
   )
 }

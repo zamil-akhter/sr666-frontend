@@ -632,8 +632,21 @@ export function RewardFeedbackTab() {
           </div>
 
           {isLoadingList ? (
-            <div className="rfb-empty">
-              <p className="rfb-empty-text">Loading feedback...</p>
+            <div className="rfb-skeleton-list" aria-label="Loading feedback" aria-busy="true">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="rfb-entry rfb-skeleton-card" aria-hidden="true">
+                  <div className="rfb-entry-head">
+                    <span className="sk sk-pill" style={{ width: n === 2 ? 124 : 98, height: 22 }} />
+                    <span className="sk sk-pill" style={{ width: 68, height: 22 }} />
+                  </div>
+                  <span className="sk sk-line sk-line--sm" style={{ width: '95%' }} />
+                  <span className="sk sk-line sk-line--sm" style={{ width: n === 2 ? '62%' : '78%' }} />
+                  <div className="rfb-entry-meta">
+                    <span className="sk sk-line sk-line--xs" style={{ width: 92 }} />
+                    <span className="sk sk-line sk-line--xs" style={{ width: 108 }} />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : entries.length === 0 ? (
             <div className="rfb-empty">

@@ -257,9 +257,36 @@ export function LoginDeviceView({ onNavigate }: LoginDeviceViewProps) {
       </div>
 
       {isLoading ? (
-        <section className="ldev-card">
-          <p className="ldev-empty">Loading login devices...</p>
-        </section>
+        <div className="ldev-list" aria-label="Loading login devices" aria-busy="true">
+          {[1, 2].map((card) => (
+            <section key={card} className="ldev-card" aria-hidden="true">
+              <div className="ldev-card-head">
+                <span className="ldev-card-title-wrap" style={{ flex: 1 }}>
+                  <span className="sk sk-box" style={{ width: 24, height: 24 }} />
+                  <span className="sk sk-line sk-line--md" style={{ width: card === 1 ? '48%' : '40%' }} />
+                </span>
+                {card === 1 ? <span className="sk sk-pill" style={{ width: 64, height: 22 }} /> : null}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 6 }}>
+                {[1, 2, 3, 4].map((row) => (
+                  <div
+                    key={row}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                    }}
+                  >
+                    <span className="sk sk-line sk-line--xs" style={{ width: '32%' }} />
+                    <span className="sk sk-line sk-line--sm" style={{ width: row % 2 === 0 ? '44%' : '54%' }} />
+                  </div>
+                ))}
+              </div>
+              <span className="sk sk-btn" style={{ width: '100%', marginTop: 8 }} />
+            </section>
+          ))}
+        </div>
       ) : sessions.length === 0 ? (
         <section className="ldev-card">
           <p className="ldev-empty">

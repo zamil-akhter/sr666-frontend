@@ -123,15 +123,18 @@ export function OtherSupportCard({ onContact, onCopy }: OtherSupportCardProps) {
               aria-hidden="true"
             >
               <div className="support-channel-top">
-                <span className="support-skeleton-circle" />
+                <span className="sk sk-circle support-skeleton-circle" />
                 <div className="support-channel-meta">
-                  <span className="support-skeleton-line support-skeleton-line--title" />
-                  <span className="support-skeleton-line support-skeleton-line--meta" />
+                  <div className="support-channel-title-row">
+                    <span className="sk sk-line sk-line--md" style={{ width: '48%' }} />
+                    <span className="sk sk-pill" style={{ width: 66, height: 19 }} />
+                  </div>
+                  <span className="sk sk-line sk-line--sm" style={{ width: '32%', marginTop: 4 }} />
                 </div>
               </div>
               <div className="support-channel-actions">
-                <span className="support-skeleton-pill support-skeleton-pill--wide" />
-                <span className="support-skeleton-pill support-skeleton-pill--btn" />
+                <span className="sk sk-pill support-skeleton-pill--wide" style={{ height: 36 }} />
+                <span className="sk sk-pill support-skeleton-pill--btn" style={{ height: 36 }} />
               </div>
             </div>
           ))

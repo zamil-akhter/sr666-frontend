@@ -290,3 +290,82 @@ code {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Centralized Structural Skeleton System (Zero Layout Shift / Theme-Aware)
+   ========================================================================== */
+
+.sk {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-border) 55%, var(--color-bg)) 25%,
+    color-mix(in srgb, var(--color-surface) 78%, var(--color-bg)) 50%,
+    color-mix(in srgb, var(--color-border) 55%, var(--color-bg)) 75%
+  );
+  background-size: 220% 100%;
+  animation: sk-shimmer 1.35s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.sk-line {
+  height: 12px;
+  border-radius: var(--radius-full);
+}
+
+.sk-line--xs {
+  height: 10px;
+}
+
+.sk-line--sm {
+  height: 11px;
+}
+
+.sk-line--md {
+  height: 14px;
+}
+
+.sk-line--lg {
+  height: 18px;
+}
+
+.sk-pill {
+  height: 22px;
+  border-radius: var(--radius-full);
+}
+
+.sk-circle {
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.sk-box {
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.sk-field {
+  height: 48px;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.sk-btn {
+  height: 42px;
+  border-radius: var(--radius-md);
+}
+
+@keyframes sk-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}

@@ -218,7 +218,21 @@ export function SecurityQuestionView({
         ) : null}
 
         {loading ? (
-          <p className="squest-status">Loading security questions...</p>
+          <div
+            style={{ display: 'flex', flexDirection: 'column', gap: 18 }}
+            aria-label="Loading security questions"
+            aria-busy="true"
+          >
+            <div className="squest-group" aria-hidden="true">
+              <span className="sk sk-line sk-line--sm" style={{ width: 156, marginBottom: 8 }} />
+              <span className="sk sk-field" />
+            </div>
+            <div className="squest-group" aria-hidden="true">
+              <span className="sk sk-line sk-line--sm" style={{ width: 124, marginBottom: 8 }} />
+              <span className="sk sk-field" />
+            </div>
+            <span className="sk sk-btn" style={{ width: '100%', height: 46 }} aria-hidden="true" />
+          </div>
         ) : questions.length === 0 ? (
           <p className="squest-status squest-status--error">
             No security questions are available right now. Please check back later.
