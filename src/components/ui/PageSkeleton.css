@@ -232,10 +232,10 @@
   gap: var(--space-2);
 }
 
-/* Promo exact left filter rail + right cards grid */
+/* Promo exact structured filter card + right cards grid */
 .psk-promo-layout {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
 }
@@ -244,6 +244,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .psk-promo-cat {
@@ -252,11 +257,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  min-height: 58px;
+  min-height: 60px;
   padding: var(--space-2) 0.25rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  background-color: var(--color-bg);
 }
 
 .psk-promo-cards {
@@ -330,16 +335,20 @@
   }
 
   .psk-promo-layout {
-    grid-template-columns: 164px minmax(0, 1fr);
+    grid-template-columns: 224px minmax(0, 1fr);
     gap: var(--space-5);
+  }
+
+  .psk-promo-sidebar {
+    padding: var(--space-3);
   }
 
   .psk-promo-cat {
     flex-direction: row;
     justify-content: flex-start;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    gap: var(--space-2);
+    min-height: 46px;
+    padding: 0 0.6rem;
+    gap: 0.6rem;
   }
 
   .psk-promo-cards {

@@ -129,7 +129,7 @@ function ProfileEditRouteSkeleton() {
       </div>
 
       <div className="psk-two-col-even">
-        {[1, 2].map((card) => (
+        {[1, 2, 3, 4].map((card) => (
           <div key={card} className="psk-card psk-stack">
             <div className="psk-inline-row">
               <span className="sk sk-box" style={{ width: 40, height: 40 }} />
@@ -138,12 +138,20 @@ function ProfileEditRouteSkeleton() {
                 <span className="sk sk-line sk-line--xs" style={{ width: '72%' }} />
               </div>
             </div>
-            {[1, 2, 3].map((f) => (
-              <div key={f} className="psk-col-tight">
-                <span className="sk sk-line sk-line--xs" style={{ width: 108 }} />
-                <span className="sk sk-field" />
+            {card === 3 ? (
+              <div className="psk-two-col-even">
+                {[1, 2, 3, 4].map((t) => (
+                  <span key={t} className="sk sk-box" style={{ height: 64 }} />
+                ))}
               </div>
-            ))}
+            ) : (
+              [1, 2, 3, 4].map((f) => (
+                <div key={f} className="psk-col-tight">
+                  <span className="sk sk-line sk-line--xs" style={{ width: 108 }} />
+                  <span className="sk sk-field" />
+                </div>
+              ))
+            )}
           </div>
         ))}
       </div>
@@ -295,22 +303,23 @@ function PromoRouteSkeleton() {
     <div className="psk-page" aria-label="Loading promotions" aria-busy="true">
       <div className="psk-tabs-row">
         <span className="sk sk-box psk-mobile-only" style={{ width: 52, height: 30 }} />
-        {[64, 72, 68, 76, 62].map((w, i) => (
-          <span key={i} className="sk sk-pill" style={{ width: w, height: 24 }} />
+        {[64, 72, 52, 82, 68, 56, 92, 64].map((w, i) => (
+          <span key={i} className="sk sk-pill" style={{ width: w, height: 32, borderRadius: 'var(--radius-md)' }} />
         ))}
       </div>
 
-      {/* Exact split layout: left filter rail + right promo cards grid */}
+      {/* Exact split layout: structured filter card + right promo cards grid */}
       <div className="psk-promo-layout">
         <aside className="psk-promo-sidebar" aria-hidden="true">
-          {/* All, Cooperate, No Wallet */}
+          <span className="sk sk-line sk-line--xs psk-desktop-only" style={{ width: 72 }} />
+          {/* All, Corporate, NO Wallet */}
           {[1, 2, 3].map((n) => (
             <div key={n} className="psk-promo-cat">
-              <span className="sk sk-box" style={{ width: 18, height: 18 }} />
-              <span className="sk sk-line sk-line--xs" style={{ width: n === 2 ? 56 : 44 }} />
+              <span className="sk sk-box" style={{ width: 28, height: 28 }} />
+              <span className="sk sk-line sk-line--xs" style={{ width: n === 2 ? 62 : 48 }} />
             </div>
           ))}
-          {/* History & Refresh rewards */}
+          {/* History & Refresh */}
           <span className="sk sk-box" style={{ height: 36, width: '100%' }} />
           <span className="sk sk-box" style={{ height: 36, width: '100%' }} />
         </aside>

@@ -13,19 +13,19 @@ import type {
  * Static promotional data structured for easy replacement with backend API calls.
  */
 export const PROMO_TABS: readonly PromoTab[] = [
-  { id: 'event', label: 'Event' },
-  { id: 'mission', label: 'Mission' },
+  { id: 'event', label: 'Events' },
+  { id: 'mission', label: 'Missions' },
   { id: 'vip', label: 'VIP' },
   { id: 'unclaimed', label: 'Unclaimed' },
   { id: 'interest', label: 'Interest' },
-  { id: 'history', label: 'History' },
   { id: 'fund', label: 'Fund' },
-  { id: 'spins', label: 'Spins' },
+  { id: 'spins', label: 'Lucky Spins' },
+  { id: 'history', label: 'History' },
 ] as const
 
 export const PROMO_CATEGORIES: readonly PromoCategory[] = [
   { id: 'all', label: 'All' },
-  { id: 'cooperate', label: 'Cooperate' },
+  { id: 'cooperate', label: 'Corporate' },
   { id: 'wallet', label: 'NO Wallet' },
 ] as const
 
