@@ -1,6 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
-import { Button, CheckIcon, CloseIcon, CopyIcon, MailIcon, MegaphoneIcon } from '@/components/ui'
+import {
+  ArchiveIcon,
+  Button,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  MailIcon,
+  MegaphoneIcon,
+  TrashIcon,
+} from '@/components/ui'
 import { useAuth } from '@/features/auth'
 import { cn, copyToClipboard } from '@/utils'
 import { messageCenterApi } from '../api/messageCenter.api'
@@ -17,15 +26,25 @@ export interface MessageListCardProps {
   onUnreadRefresh: () => void
 }
 
-const ACTION_TRAY_WIDTH = 152
-const OPEN_THRESHOLD = 44
-const MAX_OVERDRAG = 18
+type FeedViewMode = 'inbox' | 'archived'
 
-function applyRubberBand(value: number, max: number): number {
-  if (value <= 0) return 0
-  if (value <= max) return value
-  const excess = value - max
-  return max + Math.min(MAX_OVERDRAG, excess * 0.25)
+const RIGHT_TRAY_WIDTH = 152
+const LEFT_TRAY_WIDTH = 96
+const OPEN_THRESHOLD = 44
+const LEFT_TRIGGER_THRESHOLD = 82
+const MAX_OVERDRAG = 22
+const LONG_PRESS_MS = 550
+const MOVE_CANCEL_PX = 8
+
+function applyBidirectionalRubberBand(value: number, allowLeft: boolean): number {
+  if (value > 0) {
+    if (value <= RIGHT_TRAY_WIDTH) return value
+    return RIGHT_TRAY_WIDTH + Math.min(MAX_OVERDRAG, (value - RIGHT_TRAY_WIDTH) * 0.25)
+  }
+  if (!allowLeft) return 0
+  const abs = Math.abs(value)
+  if (abs <= LEFT_TRAY_WIDTH) return value
+  return -(LEFT_TRAY_WIDTH + Math.min(MAX_OVERDRAG + 16, (abs - LEFT_TRAY_WIDTH) * 0.35))
 }
 
 function formatMessageDate(iso?: string): string {
@@ -84,11 +103,14 @@ interface SwipeableMessageRowProps {
   type: MessageCenterTypeEnum
   nowMs: number
   isAuthenticated: boolean
-  isOpen: boolean
-  onOpenChange: (id: string | null) => void
+  isArchivedView: boolean
+  openSide: 'left' | 'right' | null
+  onOpenChange: (id: string | null, side: 'left' | 'right' | null) => void
   onOpenDetail: (item: MessageCenterItem) => void
   onToggleRead: (item: MessageCenterItem) => void
   onCopy: (item: MessageCenterItem) => void
+  onToggleArchive: (item: MessageCenterItem) => void
+  onRequestDelete: (item: MessageCenterItem) => void
 }
 
 function SwipeableMessageRow({
@@ -96,15 +118,21 @@ function SwipeableMessageRow({
   type,
   nowMs,
   isAuthenticated,
-  isOpen,
+  isArchivedView,
+  openSide,
   onOpenChange,
   onOpenDetail,
   onToggleRead,
   onCopy,
+  onToggleArchive,
+  onRequestDelete,
 }: SwipeableMessageRowProps) {
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [dragOffset, setDragOffset] = useState<number | null>(null)
+  const [isPressing, setIsPressing] = useState(false)
   const justDraggedRef = useRef(false)
+  const longPressFiredRef = useRef(false)
+  const longPressTimerRef = useRef<number | null>(null)
   const gestureRef = useRef<{
     startX: number
     startY: number
@@ -113,30 +141,79 @@ function SwipeableMessageRow({
     currentOffset: number
   } | null>(null)
 
-  // Keep latest callbacks in refs so native non-passive touch listeners never go stale.
+  const clearLongPress = useCallback(() => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+    setIsPressing(false)
+  }, [])
+
+  // Keep latest props in refs so native non-passive touch listeners never go stale.
   const latestRef = useRef({
     item,
-    isOpen,
+    openSide,
+    isAuthenticated,
     onOpenChange,
+    onToggleArchive,
+    onRequestDelete,
+    clearLongPress,
   })
   useEffect(() => {
-    latestRef.current = { item, isOpen, onOpenChange }
+    latestRef.current = {
+      item,
+      openSide,
+      isAuthenticated,
+      onOpenChange,
+      onToggleArchive,
+      onRequestDelete,
+      clearLongPress,
+    }
   })
 
   useEffect(() => {
     const el = cardRef.current
     if (!el) return
 
+    function getBaseOffset(side: 'left' | 'right' | null): number {
+      if (side === 'right') return RIGHT_TRAY_WIDTH
+      if (side === 'left') return -LEFT_TRAY_WIDTH
+      return 0
+    }
+
+    function startLongPress() {
+      const { isAuthenticated: authed, item: currItem, onRequestDelete: openDelete, clearLongPress: cancel } =
+        latestRef.current
+      if (!authed) return
+      cancel()
+      setIsPressing(true)
+      longPressFiredRef.current = false
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTimerRef.current = null
+        longPressFiredRef.current = true
+        setIsPressing(false)
+        setDragOffset(null)
+        gestureRef.current = null
+        latestRef.current.onOpenChange(null, null)
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(18)
+        }
+        openDelete(currItem)
+      }, LONG_PRESS_MS)
+    }
+
     function handleTouchStart(event: TouchEvent) {
       if (event.touches.length !== 1) return
       const touch = event.touches[0]
+      const baseOffset = getBaseOffset(latestRef.current.openSide)
       gestureRef.current = {
         startX: touch.clientX,
         startY: touch.clientY,
-        baseOffset: latestRef.current.isOpen ? ACTION_TRAY_WIDTH : 0,
+        baseOffset,
         axis: 'undecided',
-        currentOffset: latestRef.current.isOpen ? ACTION_TRAY_WIDTH : 0,
+        currentOffset: baseOffset,
       }
+      startLongPress()
     }
 
     function handleTouchMove(event: TouchEvent) {
@@ -145,6 +222,10 @@ function SwipeableMessageRow({
       const touch = event.touches[0]
       const dx = touch.clientX - g.startX
       const dy = touch.clientY - g.startY
+
+      if (Math.abs(dx) > MOVE_CANCEL_PX || Math.abs(dy) > MOVE_CANCEL_PX) {
+        latestRef.current.clearLongPress()
+      }
 
       if (g.axis === 'undecided') {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
@@ -161,12 +242,16 @@ function SwipeableMessageRow({
       // Block vertical scroll only while actively swiping horizontally.
       if (event.cancelable) event.preventDefault()
 
-      const next = applyRubberBand(g.baseOffset + dx, ACTION_TRAY_WIDTH)
+      const next = applyBidirectionalRubberBand(
+        g.baseOffset + dx,
+        latestRef.current.isAuthenticated,
+      )
       g.currentOffset = next
       setDragOffset(next)
     }
 
     function finishTouch() {
+      latestRef.current.clearLongPress()
       const g = gestureRef.current
       if (!g) return
       gestureRef.current = null
@@ -179,16 +264,27 @@ function SwipeableMessageRow({
       justDraggedRef.current = true
       window.setTimeout(() => {
         justDraggedRef.current = false
-      }, 120)
+      }, 140)
 
       const finalOffset = g.currentOffset
       setDragOffset(null)
 
-      const { item: currItem, onOpenChange: setOpen } = latestRef.current
+      const {
+        item: currItem,
+        isAuthenticated: authed,
+        onOpenChange: setOpen,
+        onToggleArchive: archiveItem,
+      } = latestRef.current
+
       if (finalOffset >= OPEN_THRESHOLD) {
-        setOpen(currItem.id)
+        setOpen(currItem.id, 'right')
+      } else if (authed && finalOffset <= -LEFT_TRIGGER_THRESHOLD) {
+        setOpen(null, null)
+        archiveItem(currItem)
+      } else if (authed && finalOffset <= -OPEN_THRESHOLD) {
+        setOpen(currItem.id, 'left')
       } else {
-        setOpen(null)
+        setOpen(null, null)
       }
     }
 
@@ -202,20 +298,48 @@ function SwipeableMessageRow({
       el.removeEventListener('touchmove', handleTouchMove)
       el.removeEventListener('touchend', finishTouch)
       el.removeEventListener('touchcancel', finishTouch)
+      if (longPressTimerRef.current !== null) {
+        window.clearTimeout(longPressTimerRef.current)
+        longPressTimerRef.current = null
+      }
     }
   }, [])
 
   function handleMouseDown(event: React.MouseEvent<HTMLDivElement>) {
     if (event.button !== 0) return
+    const target = event.target as HTMLElement | null
+    if (target?.closest('.msg-quick-actions')) return
+
     const startX = event.clientX
     const startY = event.clientY
-    const baseOffset = isOpen ? ACTION_TRAY_WIDTH : 0
+    const baseOffset =
+      openSide === 'right' ? RIGHT_TRAY_WIDTH : openSide === 'left' ? -LEFT_TRAY_WIDTH : 0
     let axis: 'undecided' | 'x' | 'y' = 'undecided'
     let currentOffset = baseOffset
+
+    if (isAuthenticated) {
+      clearLongPress()
+      setIsPressing(true)
+      longPressFiredRef.current = false
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTimerRef.current = null
+        longPressFiredRef.current = true
+        setIsPressing(false)
+        setDragOffset(null)
+        onOpenChange(null, null)
+        window.removeEventListener('mousemove', onMove)
+        window.removeEventListener('mouseup', onUp)
+        onRequestDelete(item)
+      }, LONG_PRESS_MS)
+    }
 
     function onMove(moveEvent: MouseEvent) {
       const dx = moveEvent.clientX - startX
       const dy = moveEvent.clientY - startY
+
+      if (Math.abs(dx) > MOVE_CANCEL_PX || Math.abs(dy) > MOVE_CANCEL_PX) {
+        clearLongPress()
+      }
 
       if (axis === 'undecided') {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
@@ -223,11 +347,12 @@ function SwipeableMessageRow({
       }
 
       if (axis !== 'x') return
-      currentOffset = applyRubberBand(baseOffset + dx, ACTION_TRAY_WIDTH)
+      currentOffset = applyBidirectionalRubberBand(baseOffset + dx, isAuthenticated)
       setDragOffset(currentOffset)
     }
 
     function onUp() {
+      clearLongPress()
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onUp)
 
@@ -239,13 +364,18 @@ function SwipeableMessageRow({
       justDraggedRef.current = true
       window.setTimeout(() => {
         justDraggedRef.current = false
-      }, 120)
+      }, 140)
 
       setDragOffset(null)
       if (currentOffset >= OPEN_THRESHOLD) {
-        onOpenChange(item.id)
+        onOpenChange(item.id, 'right')
+      } else if (isAuthenticated && currentOffset <= -LEFT_TRIGGER_THRESHOLD) {
+        onOpenChange(null, null)
+        onToggleArchive(item)
+      } else if (isAuthenticated && currentOffset <= -OPEN_THRESHOLD) {
+        onOpenChange(item.id, 'left')
       } else {
-        onOpenChange(null)
+        onOpenChange(null, null)
       }
     }
 
@@ -254,13 +384,20 @@ function SwipeableMessageRow({
   }
 
   const showUnread = Boolean(isAuthenticated && !item.isRead)
-  const translateX = dragOffset !== null ? dragOffset : isOpen ? ACTION_TRAY_WIDTH : 0
+  const settledOffset =
+    openSide === 'right' ? RIGHT_TRAY_WIDTH : openSide === 'left' ? -LEFT_TRAY_WIDTH : 0
+  const translateX = dragOffset !== null ? dragOffset : settledOffset
   const isDragging = dragOffset !== null
+  const archiveLabel = isArchivedView ? 'Unarchive' : 'Archive'
 
   function handleCardClick() {
+    if (longPressFiredRef.current) {
+      longPressFiredRef.current = false
+      return
+    }
     if (dragOffset !== null || justDraggedRef.current) return
-    if (isOpen) {
-      onOpenChange(null)
+    if (openSide !== null) {
+      onOpenChange(null, null)
       return
     }
     onOpenDetail(item)
@@ -268,8 +405,8 @@ function SwipeableMessageRow({
 
   return (
     <div className="msg-swipe-container">
-      {/* Revealed action tray on right-swipe */}
-      <div className="msg-swipe-actions" aria-hidden={translateX === 0}>
+      {/* Revealed left tray on right-swipe: Read/Unread + Copy */}
+      <div className="msg-swipe-actions" aria-hidden={translateX <= 0}>
         {isAuthenticated ? (
           <button
             type="button"
@@ -279,7 +416,7 @@ function SwipeableMessageRow({
             )}
             onClick={(event) => {
               event.stopPropagation()
-              onOpenChange(null)
+              onOpenChange(null, null)
               onToggleRead(item)
             }}
           >
@@ -292,7 +429,7 @@ function SwipeableMessageRow({
             className="msg-swipe-btn msg-swipe-btn--view"
             onClick={(event) => {
               event.stopPropagation()
-              onOpenChange(null)
+              onOpenChange(null, null)
               onOpenDetail(item)
             }}
           >
@@ -306,7 +443,7 @@ function SwipeableMessageRow({
           className="msg-swipe-btn msg-swipe-btn--copy"
           onClick={(event) => {
             event.stopPropagation()
-            onOpenChange(null)
+            onOpenChange(null, null)
             onCopy(item)
           }}
         >
@@ -314,6 +451,30 @@ function SwipeableMessageRow({
           <span>Copy</span>
         </button>
       </div>
+
+      {/* Revealed right tray on left-swipe: Archive / Unarchive */}
+      {isAuthenticated ? (
+        <div
+          className="msg-swipe-actions msg-swipe-actions--right"
+          aria-hidden={translateX >= 0}
+        >
+          <button
+            type="button"
+            className={cn(
+              'msg-swipe-btn',
+              isArchivedView ? 'msg-swipe-btn--unarchive' : 'msg-swipe-btn--archive',
+            )}
+            onClick={(event) => {
+              event.stopPropagation()
+              onOpenChange(null, null)
+              onToggleArchive(item)
+            }}
+          >
+            <ArchiveIcon width={16} height={16} />
+            <span>{archiveLabel}</span>
+          </button>
+        </div>
+      ) : null}
 
       {/* Foreground notification card */}
       <div
@@ -324,10 +485,14 @@ function SwipeableMessageRow({
           'msg-card',
           showUnread && 'msg-card--unread',
           isDragging && 'msg-card--dragging',
+          isPressing && 'msg-card--pressing',
         )}
         style={{ transform: `translate3d(${translateX}px, 0, 0)` }}
         onMouseDown={handleMouseDown}
         onClick={handleCardClick}
+        onContextMenu={(event) => {
+          if (isAuthenticated) event.preventDefault()
+        }}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault()
@@ -350,6 +515,7 @@ function SwipeableMessageRow({
             <div className="msg-card-title-row">
               {showUnread ? <span className="message-dot" aria-label="Unread" /> : null}
               {item.isPinned ? <span className="message-pin-pill">Pinned</span> : null}
+              {isArchivedView ? <span className="message-archived-pill">Archived</span> : null}
               <h3 className="message-title-text">{item.title}</h3>
             </div>
             <span className="message-time">{formatRelativeTime(nowMs, item.createdAt)}</span>
@@ -360,23 +526,47 @@ function SwipeableMessageRow({
           <div className="msg-card-foot">
             <span className={cn('msg-card-status', showUnread && 'msg-card-status--unread')}>
               {isAuthenticated
-                ? showUnread
-                  ? 'Unread · Swipe right for actions'
-                  : 'Read · Swipe right for actions'
+                ? isArchivedView
+                  ? 'Swipe left to unarchive · Hold to delete'
+                  : 'Swipe right/left · Hold to delete'
                 : 'Tap to view details'}
             </span>
 
             <div className="msg-quick-actions" onClick={(event) => event.stopPropagation()}>
               {isAuthenticated ? (
-                <button
-                  type="button"
-                  className={cn('msg-mini-btn', showUnread && 'msg-mini-btn--read')}
-                  title={showUnread ? 'Mark as read' : 'Mark as unread'}
-                  onClick={() => onToggleRead(item)}
-                >
-                  {showUnread ? <CheckIcon width={12} height={12} /> : <MailIcon width={12} height={12} />}
-                  <span>{showUnread ? 'Read' : 'Unread'}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={cn('msg-mini-btn', showUnread && 'msg-mini-btn--read')}
+                    title={showUnread ? 'Mark as read' : 'Mark as unread'}
+                    onClick={() => onToggleRead(item)}
+                  >
+                    {showUnread ? (
+                      <CheckIcon width={12} height={12} />
+                    ) : (
+                      <MailIcon width={12} height={12} />
+                    )}
+                    <span>{showUnread ? 'Read' : 'Unread'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="msg-mini-btn"
+                    title={archiveLabel}
+                    onClick={() => onToggleArchive(item)}
+                  >
+                    <ArchiveIcon width={12} height={12} />
+                    <span>{archiveLabel}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="msg-mini-btn msg-mini-btn--danger"
+                    title="Delete message"
+                    onClick={() => onRequestDelete(item)}
+                  >
+                    <TrashIcon width={12} height={12} />
+                    <span>Delete</span>
+                  </button>
+                </>
               ) : null}
               <button
                 type="button"
@@ -396,8 +586,8 @@ function SwipeableMessageRow({
 }
 
 /**
- * Live announcement feed for News, Notice, and Marquee tabs with native-smooth
- * mobile swipe-right Read/Unread toggle, redesigned detail modal, and cursor pagination.
+ * Live announcement feed for News, Notice, and Marquee tabs with infinite scroll,
+ * right-swipe read/unread, left-swipe archive/unarchive, hold-to-delete, and centered detail modal.
  */
 export function MessageListCard({
   title,
@@ -409,6 +599,7 @@ export function MessageListCard({
   onUnreadRefresh,
 }: MessageListCardProps) {
   const { accessToken, isAuthenticated } = useAuth()
+  const [viewMode, setViewMode] = useState<FeedViewMode>('inbox')
   const [items, setItems] = useState<MessageCenterItem[]>([])
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [isLoading, setIsLoading] = useState(true)
@@ -416,17 +607,34 @@ export function MessageListCard({
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [hasNextPage, setHasNextPage] = useState(false)
   const [isMarkingAll, setIsMarkingAll] = useState(false)
-  const [openSwipeId, setOpenSwipeId] = useState<string | null>(null)
+  const [openSwipe, setOpenSwipe] = useState<{ id: string; side: 'left' | 'right' } | null>(
+    null,
+  )
 
   const [selected, setSelected] = useState<MessageCenterItem | null>(null)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<MessageCenterItem | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  const loadMoreRef = useRef<HTMLDivElement | null>(null)
+  const isLoadingMoreRef = useRef(false)
+  const requestIdRef = useRef(0)
+
+  const isArchivedView = isAuthenticated && viewMode === 'archived'
 
   useEffect(() => {
-    let cancelled = false
+    const reqId = ++requestIdRef.current
     messageCenterApi
-      .listMessages({ type, limit: 20 }, accessToken ?? undefined)
+      .listMessages(
+        {
+          type,
+          limit: 20,
+          archived: isAuthenticated && viewMode === 'archived' ? true : undefined,
+        },
+        accessToken ?? undefined,
+      )
       .then((res) => {
-        if (cancelled) return
+        if (requestIdRef.current !== reqId) return
         setItems(res.data?.items ?? [])
         setNowMs(Date.now())
         setNextCursor(res.data?.pagination.nextCursor ?? null)
@@ -434,31 +642,113 @@ export function MessageListCard({
         setIsLoading(false)
       })
       .catch((err: unknown) => {
-        if (cancelled) return
+        if (requestIdRef.current !== reqId) return
         toast.error(extractErrorMessage(err, `Failed to load ${title.toLowerCase()}.`))
         setItems([])
+        setHasNextPage(false)
+        setNextCursor(null)
         setIsLoading(false)
       })
-    return () => {
-      cancelled = true
+  }, [type, accessToken, isAuthenticated, viewMode, title])
+
+  const handleLoadMore = useCallback(async () => {
+    if (!nextCursor || isLoadingMoreRef.current) return
+    const reqId = requestIdRef.current
+    isLoadingMoreRef.current = true
+    setIsLoadingMore(true)
+    try {
+      const res = await messageCenterApi.listMessages(
+        {
+          type,
+          cursor: nextCursor,
+          limit: 20,
+          archived: isArchivedView ? true : undefined,
+        },
+        accessToken ?? undefined,
+      )
+      if (requestIdRef.current !== reqId) return
+      const incoming = res.data?.items ?? []
+      setItems((prev) => {
+        const seen = new Set(prev.map((row) => row.id))
+        const unique = incoming.filter((row) => !seen.has(row.id))
+        return [...prev, ...unique]
+      })
+      setNextCursor(res.data?.pagination.nextCursor ?? null)
+      setHasNextPage(Boolean(res.data?.pagination.hasNextPage))
+    } catch (err) {
+      if (requestIdRef.current === reqId) {
+        toast.error(extractErrorMessage(err, 'Failed to load more messages.'))
+      }
+    } finally {
+      if (requestIdRef.current === reqId) {
+        setIsLoadingMore(false)
+      }
+      isLoadingMoreRef.current = false
     }
-  }, [type, accessToken, title])
+  }, [nextCursor, type, isArchivedView, accessToken])
 
   useEffect(() => {
-    if (!selected) return
+    const sentinel = loadMoreRef.current
+    if (!sentinel || !hasNextPage || isLoading || isLoadingMore) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void handleLoadMore()
+        }
+      },
+      { rootMargin: '180px 0px' },
+    )
+    observer.observe(sentinel)
+    return () => {
+      observer.disconnect()
+    }
+  }, [hasNextPage, isLoading, isLoadingMore, handleLoadMore])
+
+  useEffect(() => {
+    if (!selected && !deleteTarget) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setSelected(null)
+      if (event.key !== 'Escape') return
+      if (deleteTarget && !isDeleting) {
+        setDeleteTarget(null)
+      } else if (selected) {
+        setSelected(null)
+      }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [selected])
+  }, [selected, deleteTarget, isDeleting])
 
-  async function setMessageReadState(item: MessageCenterItem, targetRead: boolean, showToast = false) {
+  function handleViewModeChange(nextMode: FeedViewMode) {
+    if (nextMode === viewMode) return
+    setOpenSwipe(null)
+    setItems([])
+    setNextCursor(null)
+    setHasNextPage(false)
+    setIsLoading(true)
+    setIsLoadingMore(false)
+    isLoadingMoreRef.current = false
+    setViewMode(nextMode)
+  }
+
+  function handleOpenChange(id: string | null, side: 'left' | 'right' | null) {
+    if (!id || !side) {
+      setOpenSwipe(null)
+    } else {
+      setOpenSwipe({ id, side })
+    }
+  }
+
+  async function setMessageReadState(
+    item: MessageCenterItem,
+    targetRead: boolean,
+    showToast = false,
+  ) {
     if (!isAuthenticated || !accessToken || item.isRead === targetRead) return
 
     setItems((prev) =>
@@ -468,10 +758,12 @@ export function MessageListCard({
       prev && prev.id === item.id ? { ...prev, isRead: targetRead } : prev,
     )
 
-    if (targetRead) {
-      onMessageMarkedRead(type)
-    } else {
-      onMessageMarkedUnread(type)
+    if (!isArchivedView) {
+      if (targetRead) {
+        onMessageMarkedRead(type)
+      } else {
+        onMessageMarkedUnread(type)
+      }
     }
 
     try {
@@ -503,32 +795,70 @@ export function MessageListCard({
     void setMessageReadState(item, !item.isRead, true)
   }
 
+  async function handleToggleArchive(item: MessageCenterItem) {
+    if (!isAuthenticated || !accessToken) return
+    const archiving = !isArchivedView
+
+    setItems((prev) => prev.filter((row) => row.id !== item.id))
+    setSelected((prev) => (prev && prev.id === item.id ? null : prev))
+    setOpenSwipe(null)
+
+    if (!item.isRead) {
+      if (archiving) onMessageMarkedRead(type)
+      else onMessageMarkedUnread(type)
+    }
+
+    try {
+      if (archiving) {
+        await messageCenterApi.archiveMessage(item.id, accessToken)
+        toast.success('Moved to Archived')
+      } else {
+        await messageCenterApi.unarchiveMessage(item.id, accessToken)
+        toast.success('Restored to Inbox')
+      }
+      onUnreadRefresh()
+    } catch (err) {
+      setItems((prev) => [item, ...prev])
+      onUnreadRefresh()
+      toast.error(
+        extractErrorMessage(
+          err,
+          archiving ? 'Could not archive message.' : 'Could not unarchive message.',
+        ),
+      )
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!isAuthenticated || !accessToken || !deleteTarget || isDeleting) return
+    const target = deleteTarget
+    setIsDeleting(true)
+    try {
+      await messageCenterApi.deleteMessage(target.id, accessToken)
+      setItems((prev) => prev.filter((row) => row.id !== target.id))
+      setSelected((prev) => (prev && prev.id === target.id ? null : prev))
+      setDeleteTarget(null)
+      setOpenSwipe(null)
+      if (!isArchivedView && !target.isRead) {
+        onMessageMarkedRead(type)
+      }
+      onUnreadRefresh()
+      toast.success('Message deleted')
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Could not delete message.'))
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   async function handleCopyMessage(item: MessageCenterItem) {
     const ok = await copyToClipboard(`${item.title}\n${item.body}`)
     if (ok) toast.success('Announcement copied to clipboard')
     else toast.error('Could not copy announcement.')
   }
 
-  async function handleLoadMore() {
-    if (!nextCursor || isLoadingMore) return
-    setIsLoadingMore(true)
-    try {
-      const res = await messageCenterApi.listMessages(
-        { type, cursor: nextCursor, limit: 20 },
-        accessToken ?? undefined,
-      )
-      setItems((prev) => [...prev, ...(res.data?.items ?? [])])
-      setNextCursor(res.data?.pagination.nextCursor ?? null)
-      setHasNextPage(Boolean(res.data?.pagination.hasNextPage))
-    } catch (err) {
-      toast.error(extractErrorMessage(err, 'Failed to load more messages.'))
-    } finally {
-      setIsLoadingMore(false)
-    }
-  }
-
   async function handleOpenMessage(item: MessageCenterItem) {
-    setOpenSwipeId(null)
+    setOpenSwipe(null)
     setSelected(item)
     setIsLoadingDetail(true)
 
@@ -552,12 +882,12 @@ export function MessageListCard({
   }
 
   async function handleMarkAllRead() {
-    if (!isAuthenticated || !accessToken || isMarkingAll) return
+    if (!isAuthenticated || !accessToken || isMarkingAll || isArchivedView) return
     setIsMarkingAll(true)
     try {
       await messageCenterApi.markAllAsRead(accessToken, type)
       setItems((prev) => prev.map((row) => ({ ...row, isRead: true })))
-      setOpenSwipeId(null)
+      setOpenSwipe(null)
       onAllMarkedRead(type)
       toast.success(`All ${title.toLowerCase()} marked as read.`)
     } catch (err) {
@@ -568,7 +898,9 @@ export function MessageListCard({
   }
 
   const hasUnreadVisible =
-    isAuthenticated && (unreadCount > 0 || items.some((row) => !row.isRead))
+    isAuthenticated &&
+    !isArchivedView &&
+    (unreadCount > 0 || items.some((row) => !row.isRead))
 
   return (
     <>
@@ -576,24 +908,52 @@ export function MessageListCard({
         <div className="support-card-head message-card-head">
           <div className="message-head-left">
             <span className="support-section-tab">{title}</span>
-            {isAuthenticated && unreadCount > 0 ? (
+            {isAuthenticated && !isArchivedView && unreadCount > 0 ? (
               <span className="message-unread-meta message-unread-meta--animate">
                 {unreadCount} unread
               </span>
             ) : null}
           </div>
 
-          {hasUnreadVisible ? (
-            <button
-              type="button"
-              className="message-mark-all-btn"
-              disabled={isMarkingAll}
-              onClick={() => void handleMarkAllRead()}
-            >
-              <CheckIcon width={13} height={13} />
-              <span>{isMarkingAll ? 'Updating...' : 'Mark all read'}</span>
-            </button>
-          ) : null}
+          <div className="message-head-right">
+            {isAuthenticated ? (
+              <div className="message-view-switch" role="group" aria-label="Message filter">
+                <button
+                  type="button"
+                  className={cn(
+                    'message-view-btn',
+                    viewMode === 'inbox' && 'message-view-btn--active',
+                  )}
+                  onClick={() => handleViewModeChange('inbox')}
+                >
+                  Inbox
+                </button>
+                <button
+                  type="button"
+                  className={cn(
+                    'message-view-btn',
+                    viewMode === 'archived' && 'message-view-btn--active',
+                  )}
+                  onClick={() => handleViewModeChange('archived')}
+                >
+                  <ArchiveIcon width={12} height={12} />
+                  <span>Archived</span>
+                </button>
+              </div>
+            ) : null}
+
+            {hasUnreadVisible ? (
+              <button
+                type="button"
+                className="message-mark-all-btn"
+                disabled={isMarkingAll}
+                onClick={() => void handleMarkAllRead()}
+              >
+                <CheckIcon width={13} height={13} />
+                <span>{isMarkingAll ? 'Updating...' : 'Mark all read'}</span>
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {isLoading ? (
@@ -605,11 +965,21 @@ export function MessageListCard({
         ) : items.length === 0 ? (
           <div className="message-empty">
             <div className="message-empty-icon" aria-hidden="true">
-              <MessageTypeIcon type={type} />
+              {isArchivedView ? (
+                <ArchiveIcon width={22} height={22} />
+              ) : (
+                <MessageTypeIcon type={type} />
+              )}
             </div>
-            <p className="message-empty-title">No {title.toLowerCase()} yet</p>
+            <p className="message-empty-title">
+              {isArchivedView
+                ? `No archived ${title.toLowerCase()}`
+                : `No ${title.toLowerCase()} yet`}
+            </p>
             <p className="message-empty-desc">
-              New announcements published by the team will appear here.
+              {isArchivedView
+                ? 'Swipe left on any message in your inbox to archive it here.'
+                : 'New announcements published by the team will appear here.'}
             </p>
           </div>
         ) : (
@@ -621,25 +991,39 @@ export function MessageListCard({
                 type={type}
                 nowMs={nowMs}
                 isAuthenticated={isAuthenticated}
-                isOpen={openSwipeId === item.id}
-                onOpenChange={setOpenSwipeId}
+                isArchivedView={isArchivedView}
+                openSide={openSwipe?.id === item.id ? openSwipe.side : null}
+                onOpenChange={handleOpenChange}
                 onOpenDetail={(target) => void handleOpenMessage(target)}
                 onToggleRead={handleToggleRead}
                 onCopy={(target) => void handleCopyMessage(target)}
+                onToggleArchive={(target) => void handleToggleArchive(target)}
+                onRequestDelete={(target) => setDeleteTarget(target)}
               />
             ))}
 
             {hasNextPage ? (
-              <Button
-                type="button"
-                variant="secondary"
-                className="message-load-more"
-                disabled={isLoadingMore}
-                onClick={() => void handleLoadMore()}
+              <div
+                ref={loadMoreRef}
+                className="message-inline-status"
+                aria-live="polite"
+                aria-busy={isLoadingMore}
               >
-                {isLoadingMore ? 'Loading...' : 'Load more'}
-              </Button>
-            ) : null}
+                <span className="message-inline-spinner" aria-hidden="true" />
+                <span>
+                  {isLoadingMore ? 'Loading more messages...' : 'Scroll for more messages'}
+                </span>
+              </div>
+            ) : (
+              <div className="message-inline-end" role="status">
+                <CheckIcon width={14} height={14} />
+                <span>
+                  {isArchivedView
+                    ? `All archived ${title.toLowerCase()} loaded`
+                    : `You're all caught up — all ${title.toLowerCase()} loaded`}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -669,6 +1053,9 @@ export function MessageListCard({
                     <span className="message-type-pill">{title}</span>
                     {selected.isPinned ? (
                       <span className="message-pin-pill">Pinned</span>
+                    ) : null}
+                    {isArchivedView ? (
+                      <span className="message-archived-pill">Archived</span>
                     ) : null}
                     {isAuthenticated ? (
                       <span
@@ -720,22 +1107,40 @@ export function MessageListCard({
             <div className="message-modal-foot message-modal-foot--split">
               <div className="message-modal-foot-left">
                 {isAuthenticated ? (
-                  <Button
-                    variant="secondary"
-                    onClick={() => handleToggleRead(selected)}
-                  >
-                    {selected.isRead ? (
-                      <>
-                        <MailIcon width={14} height={14} />
-                        Unread
-                      </>
-                    ) : (
-                      <>
-                        <CheckIcon width={14} height={14} />
-                        Read
-                      </>
-                    )}
-                  </Button>
+                  <>
+                    <Button
+                      variant="secondary"
+                      onClick={() => handleToggleRead(selected)}
+                    >
+                      {selected.isRead ? (
+                        <>
+                          <MailIcon width={14} height={14} />
+                          Unread
+                        </>
+                      ) : (
+                        <>
+                          <CheckIcon width={14} height={14} />
+                          Read
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => void handleToggleArchive(selected)}
+                    >
+                      <ArchiveIcon width={14} height={14} />
+                      {isArchivedView ? 'Unarchive' : 'Archive'}
+                    </Button>
+                    <button
+                      type="button"
+                      className="message-modal-danger-btn"
+                      aria-label="Delete message"
+                      title="Delete message"
+                      onClick={() => setDeleteTarget(selected)}
+                    >
+                      <TrashIcon width={15} height={15} />
+                    </button>
+                  </>
                 ) : null}
                 <Button
                   variant="secondary"
@@ -747,6 +1152,56 @@ export function MessageListCard({
               </div>
 
               <Button onClick={() => setSelected(null)}>Done</Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {deleteTarget ? (
+        <div
+          className="message-modal-overlay message-confirm-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="message-delete-title"
+          onClick={() => {
+            if (!isDeleting) setDeleteTarget(null)
+          }}
+        >
+          <div
+            className="message-modal-card message-confirm-card"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="message-confirm-body">
+              <div className="message-confirm-icon" aria-hidden="true">
+                <TrashIcon width={22} height={22} />
+              </div>
+              <h3 id="message-delete-title" className="message-confirm-title">
+                Delete message?
+              </h3>
+              <p className="message-confirm-text">
+                <strong>{deleteTarget.title}</strong> will be removed from your{' '}
+                {isArchivedView ? 'archived list' : 'inbox'}. This only affects your
+                account.
+              </p>
+            </div>
+
+            <div className="message-modal-foot message-confirm-foot">
+              <Button
+                variant="secondary"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+              >
+                Cancel
+              </Button>
+              <button
+                type="button"
+                className="message-confirm-delete-btn"
+                disabled={isDeleting}
+                onClick={() => void handleConfirmDelete()}
+              >
+                <TrashIcon width={14} height={14} />
+                <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
+              </button>
             </div>
           </div>
         </div>

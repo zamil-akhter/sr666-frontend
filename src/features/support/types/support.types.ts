@@ -104,6 +104,7 @@ export interface MessageCenterItem {
   startsAt: string | null
   endsAt: string | null
   isRead: boolean
+  isArchived?: boolean
   createdAt?: string
   updatedAt?: string
 }
@@ -122,6 +123,7 @@ export interface GetMessagesParams {
   limit?: number
   type?: MessageCenterTypeEnum
   search?: string
+  archived?: boolean
 }
 
 export interface MessageCenterUnreadCounts {

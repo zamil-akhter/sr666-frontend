@@ -984,11 +984,47 @@
   flex-wrap: wrap;
 }
 
+.message-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.message-view-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.message-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.24rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.message-view-btn--active {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
 .message-mark-all-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  margin-bottom: 0.55rem;
   padding: 0.32rem 0.72rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
@@ -1050,6 +1086,17 @@
   letter-spacing: 0.02em;
 }
 
+.message-archived-pill {
+  flex-shrink: 0;
+  padding: 0.08rem 0.48rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-warning-soft);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-warning-text);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
 .message-type-pill {
   padding: 0.1rem 0.5rem;
   border-radius: var(--radius-full);
@@ -1109,9 +1156,56 @@
   color: var(--color-text-muted);
 }
 
-.message-load-more {
-  width: 100%;
-  min-height: 42px;
+.message-inline-status,
+.message-inline-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.message-inline-status {
+  background-color: var(--color-bg);
+  border: 1px dashed var(--color-border-strong);
+}
+
+.message-inline-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-primary);
+  animation: message-spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes message-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.message-inline-end {
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.message-inline-end svg {
+  color: var(--color-primary-text);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-inline-spinner {
+    animation: none;
+  }
 }
 
 /* Message detail modal */
@@ -1317,6 +1411,102 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.message-modal-danger-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .message-modal-danger-btn:hover {
+    background-color: var(--color-danger);
+    color: var(--color-danger-foreground);
+  }
+}
+
+/* Delete confirmation modal */
+.message-confirm-overlay {
+  z-index: 70;
+}
+
+.message-confirm-card {
+  max-width: 390px;
+}
+
+.message-confirm-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+.message-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-full);
+  background-color: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.message-confirm-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.message-confirm-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.message-confirm-text strong {
+  color: var(--color-text);
+}
+
+.message-confirm-foot {
+  justify-content: flex-end;
+}
+
+.message-confirm-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger);
+  color: var(--color-danger-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.message-confirm-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Swipeable notification cards */
@@ -1331,10 +1521,16 @@
 .msg-swipe-actions {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 148px;
+  width: 152px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: stretch;
+}
+
+.msg-swipe-actions--right {
+  inset: 0 0 0 auto;
+  width: 96px;
+  grid-template-columns: 1fr;
 }
 
 .msg-swipe-btn {
@@ -1371,6 +1567,16 @@
   color: var(--brand-surface);
 }
 
+.msg-swipe-btn--archive {
+  background-color: var(--color-warning);
+  color: var(--pure-white);
+}
+
+.msg-swipe-btn--unarchive {
+  background-color: var(--color-info);
+  color: var(--color-info-foreground);
+}
+
 :root[data-theme='dark'] .msg-swipe-btn--copy {
   background-color: var(--color-surface-hover);
   color: var(--color-text);
@@ -1386,12 +1592,20 @@
   background-color: var(--color-surface);
   cursor: pointer;
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   will-change: transform;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
 }
 
 .msg-card--dragging {
   transition: none;
+}
+
+.msg-card--pressing {
+  transform: scale(0.985);
+  background-color: var(--color-surface-hover);
 }
 
 .msg-card--unread {
@@ -1505,10 +1719,21 @@
   color: var(--color-primary-text);
 }
 
+.msg-mini-btn--danger {
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .msg-mini-btn:hover {
     border-color: var(--color-primary);
     color: var(--color-primary-text);
+  }
+
+  .msg-mini-btn--danger:hover {
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-soft);
+    color: var(--color-danger);
   }
 }
 
@@ -1523,15 +1748,15 @@
   }
 
   .message-modal-overlay {
-    align-items: flex-end;
-    padding: 0;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
   }
 
   .message-modal-card {
     max-width: 100%;
-    max-height: 88dvh;
-    border-radius: 1.25rem 1.25rem 0 0;
-    border-bottom: 0;
+    max-height: calc(100dvh - 36px);
+    border-radius: 1.125rem;
   }
 
   .message-modal-head,

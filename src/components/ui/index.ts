@@ -3,6 +3,7 @@ export type { ButtonProps, ButtonVariant } from './Button'
 export { DeferredSection } from './DeferredSection'
 export type { DeferredSectionProps } from './DeferredSection'
 export {
+  ArchiveIcon,
   BlockchainIcon,
   CardsIcon,
   ChatBubbleIcon,
@@ -53,6 +54,7 @@ export {
   SunIcon,
   SupportIcon,
   TelegramIcon,
+  TrashIcon,
   TrophyIcon,
   UserIcon,
   WalletIcon,
