@@ -37,7 +37,7 @@
 
 .ui-button--danger {
   background-color: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-danger-foreground);
 }
 
 .ui-button--full {

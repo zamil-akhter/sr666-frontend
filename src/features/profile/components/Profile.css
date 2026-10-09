@@ -139,7 +139,7 @@
 .profile-card {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
@@ -170,7 +170,7 @@
 }
 
 .profile-quick-btn:hover {
-  background-color: var(--color-surface);
+  background-color: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
@@ -234,7 +234,7 @@
 }
 
 .profile-menu-row:hover {
-  background-color: var(--color-surface);
+  background-color: var(--color-primary-soft);
 }
 
 .profile-menu-left {
@@ -261,7 +261,7 @@
   height: 8px;
   border-radius: var(--radius-full);
   background-color: var(--color-danger);
-  border: 1.5px solid var(--color-bg);
+  border: 1.5px solid var(--color-surface);
 }
 
 .profile-menu-label {
