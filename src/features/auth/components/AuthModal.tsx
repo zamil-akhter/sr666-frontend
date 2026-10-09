@@ -153,7 +153,15 @@ export function AuthModal({
         }
       }}
     >
-      <div className="auth-modal-card">
+      <div
+        className="auth-modal-stack"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            onClose()
+          }
+        }}
+      >
+        <div className="auth-modal-card">
         <div className="auth-modal-banner">
           <span className="auth-modal-logo-mark" aria-hidden="true">
             SR
@@ -483,14 +491,15 @@ export function AuthModal({
         </div>
       </div>
 
-      <button
-        type="button"
-        className="auth-modal-close"
-        aria-label="Close authentication modal"
-        onClick={onClose}
-      >
-        <CloseIcon width={20} height={20} />
-      </button>
+        <button
+          type="button"
+          className="auth-modal-close"
+          aria-label="Close authentication modal"
+          onClick={onClose}
+        >
+          <CloseIcon width={20} height={20} />
+        </button>
+      </div>
     </div>
   )
 }
