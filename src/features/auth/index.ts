@@ -3,6 +3,8 @@
 export { authApi } from './api/auth.api'
 export { LoginCard } from './components/LoginCard'
 export type { LoginCardProps } from './components/LoginCard'
+export { RegisterCard } from './components/RegisterCard'
+export type { RegisterCardProps } from './components/RegisterCard'
 export { AuthProvider } from './hooks/AuthProvider'
 export type { AuthProviderProps } from './hooks/AuthProvider'
 export { useAuth } from './hooks/useAuth'

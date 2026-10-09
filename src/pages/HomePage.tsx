@@ -32,8 +32,20 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </Button>
         </div>
       ) : (
-        <div style={{ marginTop: '1.5rem' }}>
-          <Button onClick={() => onNavigate(ROUTES.LOGIN)}>Go to Sign in</Button>
+        <div
+          style={{
+            marginTop: '1.5rem',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+          }}
+        >
+          <Button onClick={() => onNavigate(ROUTES.PROFILE)}>
+            Open Profile
+          </Button>
+          <Button variant="secondary" onClick={() => onNavigate(ROUTES.LOGIN)}>
+            Sign in
+          </Button>
         </div>
       )}
     </section>

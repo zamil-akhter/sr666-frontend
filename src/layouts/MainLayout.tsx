@@ -1,60 +1,129 @@
-import type { ReactNode } from 'react'
+import type { ComponentType, MouseEvent, ReactNode } from 'react'
+import {
+  GiftIcon,
+  HomeIcon,
+  SupportIcon,
+  UserIcon,
+  WalletIcon,
+} from '@/components/ui'
+import type { IconProps } from '@/components/ui'
 import { env } from '@/config/env'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
+import { cn } from '@/utils'
+import './MainLayout.css'
+
+interface NavItem {
+  path: AppRoutePath
+  label: string
+  Icon: ComponentType<IconProps>
+  badge?: string
+}
+
+const NAV_ITEMS: readonly NavItem[] = [
+  { path: ROUTES.HOME, label: 'Home', Icon: HomeIcon },
+  { path: ROUTES.PROMO, label: 'Promo', Icon: GiftIcon },
+  { path: ROUTES.DEPOSIT, label: 'Deposit', Icon: WalletIcon, badge: '+3%' },
+  { path: ROUTES.SUPPORT, label: 'Support', Icon: SupportIcon },
+  { path: ROUTES.PROFILE, label: 'Profile', Icon: UserIcon },
+] as const
 
 export interface MainLayoutProps {
   children: ReactNode
   currentPath: AppRoutePath
   onNavigate: (path: AppRoutePath) => void
+  /** Hides the top brand bar on small screens when the page renders its own mobile header. */
+  hideMobileHeader?: boolean
 }
 
 /**
- * Default shell layout with header navigation, content container, and footer.
+ * Default responsive shell layout.
+ * Renders a top navigation bar on desktop and a fixed bottom navigation bar on mobile.
  */
-export function MainLayout({ children, currentPath, onNavigate }: MainLayoutProps) {
+export function MainLayout({
+  children,
+  currentPath,
+  onNavigate,
+  hideMobileHeader = false,
+}: MainLayoutProps) {
+  function handleNavClick(path: AppRoutePath) {
+    return (event: MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault()
+      onNavigate(path)
+    }
+  }
+
   return (
-    <div className="app-layout">
-      <header className="app-header">
+    <div className="app-shell">
+      <header
+        className={cn('app-topbar', hideMobileHeader && 'app-topbar--hide-mobile')}
+      >
         <a
           href={ROUTES.HOME}
           className="app-brand"
-          onClick={(event) => {
-            event.preventDefault()
-            onNavigate(ROUTES.HOME)
-          }}
+          onClick={handleNavClick(ROUTES.HOME)}
         >
           {env.appName}
         </a>
-        <nav className="app-nav" aria-label="Primary">
-          <a
-            href={ROUTES.HOME}
-            aria-current={currentPath === ROUTES.HOME ? 'page' : undefined}
-            onClick={(event) => {
-              event.preventDefault()
-              onNavigate(ROUTES.HOME)
-            }}
-          >
-            Home
-          </a>
-          <a
-            href={ROUTES.LOGIN}
-            aria-current={currentPath === ROUTES.LOGIN ? 'page' : undefined}
-            onClick={(event) => {
-              event.preventDefault()
-              onNavigate(ROUTES.LOGIN)
-            }}
-          >
-            Sign in
-          </a>
+
+        <nav className="app-desktop-nav" aria-label="Primary">
+          {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
+            const isActive = currentPath === path
+            return (
+              <a
+                key={path}
+                href={path}
+                className={cn(
+                  'app-desktop-link',
+                  isActive && 'app-desktop-link--active',
+                )}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={handleNavClick(path)}
+              >
+                <Icon width={18} height={18} />
+                <span>{label}</span>
+                {badge ? <span className="app-nav-badge">{badge}</span> : null}
+              </a>
+            )
+          })}
         </nav>
       </header>
 
-      <main className="app-main">{children}</main>
+      <main
+        className={cn('app-main', hideMobileHeader && 'app-main--flush-mobile')}
+      >
+        {children}
+      </main>
 
       <footer className="app-footer">
         {env.appName} &middot; Feature-based React architecture
       </footer>
+
+      <nav className="app-bottom-nav" aria-label="Mobile navigation">
+        {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
+          const isActive = currentPath === path
+          return (
+            <a
+              key={path}
+              href={path}
+              className={cn(
+                'app-bottom-link',
+                isActive && 'app-bottom-link--active',
+              )}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={handleNavClick(path)}
+            >
+              <span className="app-bottom-icon-wrap">
+                <Icon width={22} height={22} />
+                {badge ? (
+                  <span className="app-nav-badge app-bottom-badge">{badge}</span>
+                ) : null}
+              </span>
+              <span>{label}</span>
+            </a>
+          )
+        })}
+      </nav>
     </div>
   )
 }

@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import { ChevronLeftIcon } from '@/components/ui'
+import { ROUTES } from '@/constants'
+import type { AppRoutePath } from '@/constants'
+import {
+  PROFILE_ACCOUNT_ITEMS,
+  PROFILE_MENU_ITEMS,
+} from '../constants/profile.data'
+import type {
+  ProfileMenuItem,
+  ProfileQuickAction,
+} from '../types/profile.types'
+import { ProfileHeader } from './ProfileHeader'
+import { ProfileMenu } from './ProfileMenu'
+import { ProfileQuickActions } from './ProfileQuickActions'
+import './Profile.css'
+
+export interface ProfileViewProps {
+  onNavigate: (path: AppRoutePath) => void
+}
+
+/**
+ * Responsive profile overview matching the mobile layout and adapting to a two-column desktop view.
+ */
+export function ProfileView({ onNavigate }: ProfileViewProps) {
+  const [notice, setNotice] = useState<string | null>(null)
+
+  function handleQuickAction(action: ProfileQuickAction) {
+    if (action.targetRoute) {
+      onNavigate(action.targetRoute)
+      return
+    }
+    setNotice(`${action.label} module is coming soon.`)
+  }
+
+  function handleMenuSelect(item: ProfileMenuItem) {
+    if (item.targetRoute) {
+      onNavigate(item.targetRoute)
+      return
+    }
+    setNotice(`${item.label} section is coming soon.`)
+  }
+
+  return (
+    <div className="profile-page">
+      <div className="profile-mobile-bar">
+        <button
+          type="button"
+          className="profile-back-btn"
+          aria-label="Go back to Home"
+          onClick={() => onNavigate(ROUTES.HOME)}
+        >
+          <ChevronLeftIcon width={20} height={20} />
+        </button>
+      </div>
+
+      <ProfileHeader onNavigate={onNavigate} />
+
+      {notice ? (
+        <div className="profile-feedback-banner" role="status">
+          {notice}
+        </div>
+      ) : null}
+
+      <div className="profile-grid">
+        <div className="profile-primary-col">
+          <ProfileQuickActions onSelect={handleQuickAction} />
+          <ProfileMenu
+            title="Account records"
+            items={PROFILE_ACCOUNT_ITEMS}
+            onSelect={handleMenuSelect}
+          />
+        </div>
+
+        <ProfileMenu
+          title="Profile settings and menu"
+          items={PROFILE_MENU_ITEMS}
+          onSelect={handleMenuSelect}
+        />
+      </div>
+    </div>
+  )
+}

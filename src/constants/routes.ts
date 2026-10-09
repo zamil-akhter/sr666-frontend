@@ -4,7 +4,12 @@
  */
 export const ROUTES = {
   HOME: '/',
+  PROMO: '/promo',
+  DEPOSIT: '/deposit',
+  SUPPORT: '/support',
+  PROFILE: '/profile',
   LOGIN: '/login',
+  REGISTER: '/register',
   NOT_FOUND: '*',
 } as const
 

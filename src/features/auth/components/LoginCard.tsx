@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '@/components/ui'
+import { ROUTES } from '@/constants'
 import { useAuth } from '../hooks/useAuth'
 
 export interface LoginCardProps {
   onSuccess?: () => void
+  onNavigateRegister?: () => void
 }
 
 /**
  * Feature-owned login form component.
  */
-export function LoginCard({ onSuccess }: LoginCardProps) {
+export function LoginCard({ onSuccess, onNavigateRegister }: LoginCardProps) {
   const { login, isLoading } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -77,6 +79,24 @@ export function LoginCard({ onSuccess }: LoginCardProps) {
       <Button type="submit" fullWidth disabled={isLoading}>
         {isLoading ? 'Signing in...' : 'Sign in'}
       </Button>
+
+      {onNavigateRegister ? (
+        <p
+          className="text-muted"
+          style={{ marginTop: '1rem', marginBottom: 0, textAlign: 'center' }}
+        >
+          New here?{' '}
+          <a
+            href={ROUTES.REGISTER}
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigateRegister()
+            }}
+          >
+            Register
+          </a>
+        </p>
+      ) : null}
     </form>
   )
 }

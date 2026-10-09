@@ -2,12 +2,36 @@ import { useCallback, useEffect, useState } from 'react'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { AuthLayout, MainLayout } from '@/layouts'
-import { HomePage, LoginPage, NotFoundPage } from '@/pages'
+import {
+  DepositPage,
+  HomePage,
+  LoginPage,
+  NotFoundPage,
+  ProfilePage,
+  PromoPage,
+  RegisterPage,
+  SupportPage,
+} from '@/pages'
 
 function resolveRoutePath(pathname: string): AppRoutePath {
-  if (pathname === ROUTES.HOME) return ROUTES.HOME
-  if (pathname === ROUTES.LOGIN) return ROUTES.LOGIN
-  return ROUTES.NOT_FOUND
+  switch (pathname) {
+    case ROUTES.HOME:
+      return ROUTES.HOME
+    case ROUTES.PROMO:
+      return ROUTES.PROMO
+    case ROUTES.DEPOSIT:
+      return ROUTES.DEPOSIT
+    case ROUTES.SUPPORT:
+      return ROUTES.SUPPORT
+    case ROUTES.PROFILE:
+      return ROUTES.PROFILE
+    case ROUTES.LOGIN:
+      return ROUTES.LOGIN
+    case ROUTES.REGISTER:
+      return ROUTES.REGISTER
+    default:
+      return ROUTES.NOT_FOUND
+  }
 }
 
 /**
@@ -37,6 +61,7 @@ export function AppRoutes() {
       window.history.pushState(null, '', path)
     }
     setCurrentPath(path)
+    window.scrollTo({ top: 0 })
   }, [])
 
   switch (currentPath) {
@@ -45,6 +70,40 @@ export function AppRoutes() {
         <AuthLayout>
           <LoginPage onNavigate={navigate} />
         </AuthLayout>
+      )
+    case ROUTES.REGISTER:
+      return (
+        <AuthLayout>
+          <RegisterPage onNavigate={navigate} />
+        </AuthLayout>
+      )
+    case ROUTES.PROMO:
+      return (
+        <MainLayout currentPath={currentPath} onNavigate={navigate}>
+          <PromoPage onNavigate={navigate} />
+        </MainLayout>
+      )
+    case ROUTES.DEPOSIT:
+      return (
+        <MainLayout currentPath={currentPath} onNavigate={navigate}>
+          <DepositPage onNavigate={navigate} />
+        </MainLayout>
+      )
+    case ROUTES.SUPPORT:
+      return (
+        <MainLayout currentPath={currentPath} onNavigate={navigate}>
+          <SupportPage onNavigate={navigate} />
+        </MainLayout>
+      )
+    case ROUTES.PROFILE:
+      return (
+        <MainLayout
+          currentPath={currentPath}
+          onNavigate={navigate}
+          hideMobileHeader
+        >
+          <ProfilePage onNavigate={navigate} />
+        </MainLayout>
       )
     case ROUTES.HOME:
       return (

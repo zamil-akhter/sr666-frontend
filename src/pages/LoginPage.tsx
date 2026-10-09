@@ -10,5 +10,10 @@ export interface LoginPageProps {
  * Thin route-level page that renders the auth feature login form.
  */
 export function LoginPage({ onNavigate }: LoginPageProps) {
-  return <LoginCard onSuccess={() => onNavigate(ROUTES.HOME)} />
+  return (
+    <LoginCard
+      onSuccess={() => onNavigate(ROUTES.PROFILE)}
+      onNavigateRegister={() => onNavigate(ROUTES.REGISTER)}
+    />
+  )
 }

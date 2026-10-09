@@ -49,50 +49,6 @@ code {
   border: 1px solid var(--color-border);
 }
 
-.app-layout {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-}
-
-.app-brand {
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: var(--color-text);
-}
-
-.app-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.app-main {
-  flex: 1;
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-6);
-}
-
-.app-footer {
-  padding: var(--space-4) var(--space-6);
-  border-top: 1px solid var(--color-border);
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-}
-
 .auth-layout {
   min-height: 100vh;
   display: grid;
