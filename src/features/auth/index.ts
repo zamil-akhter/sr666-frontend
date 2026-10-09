@@ -1,0 +1,9 @@
+// Public API for the auth feature.
+// External modules should import only from `@/features/auth`.
+export { authApi } from './api/auth.api'
+export { LoginCard } from './components/LoginCard'
+export type { LoginCardProps } from './components/LoginCard'
+export { AuthProvider } from './hooks/AuthProvider'
+export type { AuthProviderProps } from './hooks/AuthProvider'
+export { useAuth } from './hooks/useAuth'
+export type { AuthSession, LoginCredentials, User } from './types/auth.types'
