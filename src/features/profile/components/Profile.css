@@ -296,37 +296,6 @@
   color: var(--color-text-muted);
 }
 
-/* Accessible toggle switch for Night mode */
-.profile-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 44px;
-  height: 24px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-border);
-  transition: background-color 0.2s ease;
-  flex-shrink: 0;
-}
-
-.profile-switch--checked {
-  background-color: var(--color-primary);
-}
-
-.profile-switch-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-bg);
-  transform: translateX(3px);
-  transition: transform 0.2s ease;
-  box-shadow: var(--shadow-sm);
-}
-
-.profile-switch--checked .profile-switch-thumb {
-  transform: translateX(23px);
-}
-
 /* Subtle feedback toast when tapping placeholder actions */
 .profile-feedback-banner {
   padding: var(--space-3) var(--space-4);

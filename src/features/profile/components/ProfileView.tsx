@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { ChevronLeftIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
+import { useTheme } from '@/hooks'
+import type { ThemePreference, ThemeSchedule } from '@/hooks'
 import {
   PROFILE_ACCOUNT_ITEMS,
   PROFILE_MENU_ITEMS,
@@ -10,6 +12,7 @@ import type {
   ProfileMenuItem,
   ProfileQuickAction,
 } from '../types/profile.types'
+import { NightModeModal } from './NightModeModal'
 import { ProfileHeader } from './ProfileHeader'
 import { ProfileMenu } from './ProfileMenu'
 import { ProfileQuickActions } from './ProfileQuickActions'
@@ -23,7 +26,9 @@ export interface ProfileViewProps {
  * Responsive profile overview matching the mobile layout and adapting to a two-column desktop view.
  */
 export function ProfileView({ onNavigate }: ProfileViewProps) {
+  const { preference, schedule, setPreference } = useTheme()
   const [notice, setNotice] = useState<string | null>(null)
+  const [isNightModalOpen, setIsNightModalOpen] = useState(false)
 
   function handleQuickAction(action: ProfileQuickAction) {
     if (action.targetRoute) {
@@ -34,11 +39,24 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
   }
 
   function handleMenuSelect(item: ProfileMenuItem) {
+    if (item.id === 'night-mode') {
+      setNotice(null)
+      setIsNightModalOpen(true)
+      return
+    }
     if (item.targetRoute) {
       onNavigate(item.targetRoute)
       return
     }
     setNotice(`${item.label} section is coming soon.`)
+  }
+
+  function handleConfirmNightMode(
+    nextPreference: ThemePreference,
+    nextSchedule: ThemeSchedule,
+  ) {
+    setPreference(nextPreference, nextSchedule)
+    setIsNightModalOpen(false)
   }
 
   return (
@@ -78,6 +96,15 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
           onSelect={handleMenuSelect}
         />
       </div>
+
+      {isNightModalOpen ? (
+        <NightModeModal
+          initialPreference={preference}
+          initialSchedule={schedule}
+          onClose={() => setIsNightModalOpen(false)}
+          onConfirm={handleConfirmNightMode}
+        />
+      ) : null}
     </div>
   )
 }

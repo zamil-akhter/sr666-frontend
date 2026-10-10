@@ -16,6 +16,7 @@ import {
 } from '@/components/ui'
 import type { IconProps } from '@/components/ui'
 import { useTheme } from '@/hooks'
+import type { ThemePreference, ThemeSchedule } from '@/hooks'
 import { cn } from '@/utils'
 import type {
   ProfileMenuItem,
@@ -36,6 +37,22 @@ const MENU_ICONS: Record<ProfileMenuItemId, ComponentType<IconProps>> = {
   'night-mode': MoonIcon,
 }
 
+function formatThemeLabel(
+  preference: ThemePreference,
+  schedule: ThemeSchedule,
+): string {
+  switch (preference) {
+    case 'light':
+      return 'Day'
+    case 'dark':
+      return 'Night'
+    case 'scheduled':
+      return `${schedule.start}-${schedule.end}`
+    default:
+      return 'System'
+  }
+}
+
 export interface ProfileMenuProps {
   title: string
   items: readonly ProfileMenuItem[]
@@ -43,32 +60,27 @@ export interface ProfileMenuProps {
 }
 
 /**
- * Grouped list of profile navigation rows and the interactive Night mode switch.
+ * Grouped list of profile navigation rows.
  */
 export function ProfileMenu({ title, items, onSelect }: ProfileMenuProps) {
-  const { isDark, toggleTheme } = useTheme()
+  const { preference, schedule } = useTheme()
 
   return (
     <section className="profile-card" aria-label={title}>
       <div className="profile-menu-list">
         {items.map((item) => {
           const Icon = MENU_ICONS[item.id]
-          const isThemeRow = item.id === 'night-mode'
+          const displaySubtitle =
+            item.id === 'night-mode'
+              ? formatThemeLabel(preference, schedule)
+              : item.subtitle
 
           return (
             <button
               key={item.id}
               type="button"
               className="profile-menu-row"
-              role={isThemeRow ? 'switch' : undefined}
-              aria-checked={isThemeRow ? isDark : undefined}
-              onClick={() => {
-                if (isThemeRow) {
-                  toggleTheme()
-                  return
-                }
-                onSelect(item)
-              }}
+              onClick={() => onSelect(item)}
             >
               <span className="profile-menu-left">
                 <span className="profile-menu-icon">
@@ -81,14 +93,14 @@ export function ProfileMenu({ title, items, onSelect }: ProfileMenuProps) {
               </span>
 
               <span className="profile-menu-right">
-                {item.subtitle ? (
+                {displaySubtitle ? (
                   <span
                     className={cn(
                       'profile-menu-subtitle',
                       item.highlight && 'profile-menu-subtitle--highlight',
                     )}
                   >
-                    {item.subtitle}
+                    {displaySubtitle}
                   </span>
                 ) : null}
 
@@ -99,23 +111,11 @@ export function ProfileMenu({ title, items, onSelect }: ProfileMenuProps) {
                   </span>
                 ) : null}
 
-                {isThemeRow ? (
-                  <span
-                    className={cn(
-                      'profile-switch',
-                      isDark && 'profile-switch--checked',
-                    )}
-                    aria-hidden="true"
-                  >
-                    <span className="profile-switch-thumb" />
-                  </span>
-                ) : (
-                  <ChevronRightIcon
-                    width={18}
-                    height={18}
-                    className="profile-menu-chevron"
-                  />
-                )}
+                <ChevronRightIcon
+                  width={18}
+                  height={18}
+                  className="profile-menu-chevron"
+                />
               </span>
             </button>
           )
