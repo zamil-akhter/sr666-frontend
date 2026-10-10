@@ -396,6 +396,7 @@
   position: absolute;
   top: -11px;
   right: 8px;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
@@ -428,10 +429,74 @@
 }
 
 .auth-modal-submit {
+  position: relative;
+  z-index: 1;
   width: 100%;
   padding: 0.72rem 1rem;
   font-size: 0.98rem;
   font-weight: 600;
+  transform-origin: center;
+  animation: auth-submit-pulse 2s ease-in-out infinite;
+}
+
+.auth-modal-submit::before,
+.auth-modal-submit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 2px solid var(--color-primary);
+  pointer-events: none;
+  opacity: 0;
+  animation: auth-submit-wave 2s ease-out infinite;
+}
+
+.auth-modal-submit::after {
+  animation-delay: 1s;
+}
+
+.auth-modal-submit:hover:not(:disabled) {
+  animation-play-state: paused;
+}
+
+.auth-modal-submit:disabled {
+  animation: none;
+}
+
+.auth-modal-submit:disabled::before,
+.auth-modal-submit:disabled::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes auth-submit-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.028);
+  }
+}
+
+@keyframes auth-submit-wave {
+  0% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06, 1.42);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-modal-submit,
+  .auth-modal-submit::before,
+  .auth-modal-submit::after {
+    animation: none;
+  }
 }
 
 /* Links row */
