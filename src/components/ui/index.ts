@@ -1,14 +1,17 @@
 export { Button } from './Button'
 export type { ButtonProps, ButtonVariant } from './Button'
 export {
+  ChatBubbleIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
   CodeBadgeIcon,
+  CopyIcon,
   DeviceIcon,
   EyeIcon,
   EyeOffIcon,
+  FacebookIcon,
   FaqIcon,
   FeedbackIcon,
   FindUsIcon,
@@ -24,11 +27,14 @@ export {
   PiggyBankIcon,
   ProfileEditIcon,
   RecordsIcon,
+  SearchIcon,
   ShieldCheckIcon,
   SunIcon,
   SupportIcon,
+  TelegramIcon,
   UserIcon,
   WalletIcon,
+  WhatsAppIcon,
   WithdrawIcon,
 } from './Icons'
 export type { IconProps } from './Icons'

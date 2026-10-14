@@ -308,3 +308,68 @@ export function GoogleIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function ChatBubbleIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+      <circle cx="8.5" cy="11.5" r="0.75" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="11.5" r="0.75" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="11.5" r="0.75" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function CopyIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  )
+}
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.8-3.8" />
+    </svg>
+  )
+}
+
+export function WhatsAppIcon(props: IconProps) {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="11" fill="#25D366" />
+      <path
+        fill="#FFFFFF"
+        d="M17.4 14.3c-.3-.15-1.7-.84-1.96-.94-.26-.1-.45-.15-.64.15-.19.29-.74.94-.91 1.13-.17.19-.34.22-.63.07-.3-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.19.05-.36-.02-.51-.07-.15-.64-1.55-.88-2.12-.23-.56-.47-.48-.64-.49h-.55c-.19 0-.5.07-.76.36-.26.29-1 1-1 2.43s1.02 2.82 1.16 3.01c.15.19 2.01 3.07 4.88 4.3.68.29 1.21.47 1.62.6.68.22 1.3.19 1.79.11.55-.08 1.7-.69 1.94-1.36.24-.67.24-1.24.17-1.36-.07-.12-.26-.19-.55-.34z"
+      />
+    </svg>
+  )
+}
+
+export function FacebookIcon(props: IconProps) {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="11" fill="#1877F2" />
+      <path
+        fill="#FFFFFF"
+        d="M13.5 19v-6.2h2.1l.32-2.45H13.5V8.78c0-.71.2-1.19 1.22-1.19h1.3V5.4c-.23-.03-1-.1-1.9-.1-1.88 0-3.17 1.15-3.17 3.26v1.82H8.82v2.45h2.13V19h2.55z"
+      />
+    </svg>
+  )
+}
+
+export function TelegramIcon(props: IconProps) {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="11" fill="#229ED9" />
+      <path
+        fill="#FFFFFF"
+        d="M17.3 7.4L5.8 11.83c-.78.31-.78.75-.14.95l2.95.92 6.83-4.31c.32-.2.62-.09.38.12l-5.53 4.99-.2 3.04c.3 0 .43-.14.6-.3l1.43-1.39 2.98 2.2c.55.3.94.15 1.08-.5l1.95-9.2c.2-.8-.3-1.17-.83-.95z"
+      />
+    </svg>
+  )
+}

@@ -1,0 +1,134 @@
+import { useMemo, useState } from 'react'
+import type { ComponentType } from 'react'
+import {
+  ChevronRightIcon,
+  FaqIcon,
+  SearchIcon,
+  WalletIcon,
+  WithdrawIcon,
+} from '@/components/ui'
+import type { IconProps } from '@/components/ui'
+import { useDebounce } from '@/hooks'
+import { cn } from '@/utils'
+import { FAQ_CATEGORIES, FAQ_ITEMS } from '../constants/support.data'
+import type { FaqCategoryId } from '../types/support.types'
+
+const CATEGORY_ICONS: Record<FaqCategoryId, ComponentType<IconProps>> = {
+  other: FaqIcon,
+  cashout: WithdrawIcon,
+  reload: WalletIcon,
+}
+
+/**
+ * Searchable FAQ section with category filter pills and expandable answers.
+ */
+export function HelpCenterCard() {
+  const [activeCategory, setActiveCategory] = useState<FaqCategoryId>('other')
+  const [query, setQuery] = useState('')
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const debouncedQuery = useDebounce(query.trim().toLowerCase(), 150)
+
+  const filteredFaqs = useMemo(() => {
+    return FAQ_ITEMS.filter((item) => {
+      const matchesCategory = debouncedQuery
+        ? true
+        : item.categoryId === activeCategory
+      if (!matchesCategory) return false
+      if (!debouncedQuery) return true
+      return (
+        item.question.toLowerCase().includes(debouncedQuery) ||
+        item.answer.toLowerCase().includes(debouncedQuery)
+      )
+    })
+  }, [activeCategory, debouncedQuery])
+
+  return (
+    <section className="support-card" aria-label="Help Center">
+      <div className="help-card-body">
+        <div className="help-header">
+          <h2 className="help-title">Help Center</h2>
+
+          <label className="help-search">
+            <input
+              type="search"
+              className="help-search-input"
+              placeholder="Enter your question"
+              aria-label="Search help center questions"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <SearchIcon width={16} height={16} className="help-search-icon" />
+          </label>
+        </div>
+
+        <div className="help-categories" role="tablist" aria-label="FAQ categories">
+          {FAQ_CATEGORIES.map((category) => {
+            const Icon = CATEGORY_ICONS[category.id]
+            const isActive = !debouncedQuery && activeCategory === category.id
+
+            return (
+              <button
+                key={category.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={cn(
+                  'help-category-pill',
+                  isActive && 'help-category-pill--active',
+                )}
+                onClick={() => {
+                  setActiveCategory(category.id)
+                  setQuery('')
+                  setExpandedId(null)
+                }}
+              >
+                <Icon width={16} height={16} />
+                <span>{category.label}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="help-faq-list">
+          {filteredFaqs.length === 0 ? (
+            <p className="help-empty">
+              No matching questions found for &ldquo;{query}&rdquo;.
+            </p>
+          ) : (
+            filteredFaqs.map((item, index) => {
+              const isOpen = expandedId === item.id
+
+              return (
+                <div key={item.id} className="help-faq-item">
+                  <button
+                    type="button"
+                    className="help-faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() =>
+                      setExpandedId((prev) => (prev === item.id ? null : item.id))
+                    }
+                  >
+                    <span>
+                      {index + 1}. {item.question}
+                    </span>
+                    <ChevronRightIcon
+                      width={18}
+                      height={18}
+                      className={cn(
+                        'help-faq-chevron',
+                        isOpen && 'help-faq-chevron--open',
+                      )}
+                    />
+                  </button>
+                  {isOpen ? (
+                    <p className="help-faq-answer">{item.answer}</p>
+                  ) : null}
+                </div>
+              )
+            })
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
