@@ -73,6 +73,13 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
       'Register an account, complete verification in Security Center, and contact Official Support to activate agent perks.',
   },
   {
+    id: 'cashout-how',
+    categoryId: 'cashout',
+    question: 'How to withdraw cash?',
+    answer:
+      "You may withdraw cash by clicking 'Cashout' and input the correct bank card information.",
+  },
+  {
     id: 'cashout-time',
     categoryId: 'cashout',
     question: 'How long does a withdrawal take?',
