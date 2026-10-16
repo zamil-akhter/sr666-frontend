@@ -101,6 +101,13 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
       'Pending requests may be undergoing routine security or bank verification. Contact Online Support with your record ID if delayed.',
   },
   {
+    id: 'reload-requirement',
+    categoryId: 'reload',
+    question: 'What is the requirement to reload and cash out?',
+    answer:
+      "After you've reloaded, you would need to generate valid bets in the games. Then, the cashout transaction can only be completed after the review for that order is passed.",
+  },
+  {
     id: 'reload-bonus',
     categoryId: 'reload',
     question: 'How do I claim the +3% deposit bonus?',
