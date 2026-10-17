@@ -41,6 +41,7 @@ export const FAQ_CATEGORIES: readonly FaqCategory[] = [
   { id: 'other', label: 'Other Questions' },
   { id: 'cashout', label: 'Cashout Questions' },
   { id: 'reload', label: 'Reload Questions' },
+  { id: 'game', label: 'Game Questions' },
 ] as const
 
 export const FAQ_ITEMS: readonly FaqItem[] = [
@@ -127,6 +128,13 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     question: 'Which payment methods are supported?',
     answer:
       'Supported payment methods appear inside the Deposit screen and may vary by region and verification level.',
+  },
+  {
+    id: 'game-access',
+    categoryId: 'game',
+    question: "Why can't I access the website?",
+    answer:
+      "Hello! Please click to enter the website to detect and change the route. The platform browser is recommended. Chrome and IE or Firefox are recommended. It is recommended that you use a browser to log in to our company's line detection network, and choose a line with a lower ms value to log in and try. For more questions, please contact online customer service. Thank you!",
   },
 ] as const
 

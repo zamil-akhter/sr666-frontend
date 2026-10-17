@@ -16,6 +16,7 @@ export {
   FeedbackIcon,
   FindUsIcon,
   FundIcon,
+  GamepadIcon,
   GiftIcon,
   GlobeIcon,
   GoogleIcon,

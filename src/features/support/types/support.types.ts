@@ -16,7 +16,7 @@ export interface SupportChannel {
   url: string
 }
 
-export type FaqCategoryId = 'other' | 'cashout' | 'reload'
+export type FaqCategoryId = 'other' | 'cashout' | 'reload' | 'game'
 
 export interface FaqCategory {
   id: FaqCategoryId

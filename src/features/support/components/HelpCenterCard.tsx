@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import {
   ChevronRightIcon,
   FaqIcon,
+  GamepadIcon,
   SearchIcon,
   WalletIcon,
   WithdrawIcon,
@@ -17,6 +18,7 @@ const CATEGORY_ICONS: Record<FaqCategoryId, ComponentType<IconProps>> = {
   other: FaqIcon,
   cashout: WithdrawIcon,
   reload: WalletIcon,
+  game: GamepadIcon,
 }
 
 /**

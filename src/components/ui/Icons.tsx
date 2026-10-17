@@ -373,3 +373,14 @@ export function TelegramIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function GamepadIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <rect x="2.5" y="6.5" width="19" height="11" rx="5.5" />
+      <path d="M7.5 10v4M5.5 12h4" />
+      <circle cx="15.5" cy="10.8" r="0.85" fill="currentColor" stroke="none" />
+      <circle cx="17.8" cy="13.2" r="0.85" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
