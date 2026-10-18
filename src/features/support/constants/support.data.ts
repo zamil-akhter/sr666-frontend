@@ -26,7 +26,7 @@ export const SUPPORT_CHANNELS: readonly SupportChannel[] = [
     nickname: 'SR666',
     handle: 'SR666COM',
     onlineTime: '00:00 - 23:59',
-    url: 'https://facebook.com',
+    url: 'https://www.facebook.com/share/1HvhSzdjT8/',
   },
   {
     id: 'telegram',
