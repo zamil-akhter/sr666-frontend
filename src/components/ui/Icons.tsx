@@ -1,6 +1,8 @@
 import type { SVGProps } from 'react'
 
-export type IconProps = SVGProps<SVGSVGElement>
+export interface IconProps extends SVGProps<SVGSVGElement> {
+  filled?: boolean
+}
 
 const baseProps: SVGProps<SVGSVGElement> = {
   width: 22,
@@ -14,7 +16,15 @@ const baseProps: SVGProps<SVGSVGElement> = {
   'aria-hidden': true,
 }
 
-export function HomeIcon(props: IconProps) {
+export function HomeIcon({ filled = false, ...props }: IconProps) {
+  if (filled) {
+    return (
+      <svg {...baseProps} fill="currentColor" stroke="none" {...props}>
+        <path d="M12.71 2.29a1 1 0 0 0-1.42 0l-9 8.5A1 1 0 0 0 3 12.5h1.5V20a1.5 1.5 0 0 0 1.5 1.5h3.5a.5.5 0 0 0 .5-.5v-5.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V21a.5.5 0 0 0 .5.5H18A1.5 1.5 0 0 0 19.5 20v-7.5H21a1 1 0 0 0 .71-1.71l-9-8.5z" />
+      </svg>
+    )
+  }
+
   return (
     <svg {...baseProps} {...props}>
       <path d="M3 10.5L12 3l9 7.5" />
@@ -23,7 +33,24 @@ export function HomeIcon(props: IconProps) {
   )
 }
 
-export function GiftIcon(props: IconProps) {
+export function GiftIcon({ filled = false, ...props }: IconProps) {
+  if (filled) {
+    return (
+      <svg {...baseProps} {...props}>
+        <path
+          d="M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+        />
+        <rect x="2.5" y="7.5" width="8.5" height="4.5" rx="1" fill="currentColor" stroke="none" />
+        <rect x="13" y="7.5" width="8.5" height="4.5" rx="1" fill="currentColor" stroke="none" />
+        <path d="M4 13.5h7V21H6a2 2 0 0 1-2-2v-5.5z" fill="currentColor" stroke="none" />
+        <path d="M13 13.5h7V19a2 2 0 0 1-2 2h-5v-7.5z" fill="currentColor" stroke="none" />
+      </svg>
+    )
+  }
+
   return (
     <svg {...baseProps} {...props}>
       <rect x="3" y="8" width="18" height="4" rx="1" />
@@ -34,7 +61,20 @@ export function GiftIcon(props: IconProps) {
   )
 }
 
-export function WalletIcon(props: IconProps) {
+export function WalletIcon({ filled = false, ...props }: IconProps) {
+  if (filled) {
+    return (
+      <svg {...baseProps} fill="currentColor" stroke="none" {...props}>
+        <path d="M5 3a2 2 0 0 0-2 2v1h14V5a2 2 0 0 0-2-2H5z" />
+        <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h14A2.5 2.5 0 0 1 21 8.5V10h-5.5a2.5 2.5 0 0 0 0 5H21v3.5A2.5 2.5 0 0 1 18.5 21h-14A2.5 2.5 0 0 1 2 18.5v-10A1.5 1.5 0 0 1 3 7.5z" />
+        <path
+          fillRule="evenodd"
+          d="M15.5 11.2h5.5a1 1 0 0 1 1 1v.6a1 1 0 0 1-1 1h-5.5a1.3 1.3 0 0 1 0-2.6zm1.1 1.3a.65.65 0 1 0 0-.01z"
+        />
+      </svg>
+    )
+  }
+
   return (
     <svg {...baseProps} {...props}>
       <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
@@ -44,7 +84,19 @@ export function WalletIcon(props: IconProps) {
   )
 }
 
-export function SupportIcon(props: IconProps) {
+export function SupportIcon({ filled = false, ...props }: IconProps) {
+  if (filled) {
+    return (
+      <svg {...baseProps} {...props}>
+        <path d="M4 14v-2a8 8 0 0 1 16 0v2" strokeWidth={2.2} />
+        <rect x="2.5" y="12.5" width="4.5" height="6.8" rx="1.8" fill="currentColor" stroke="none" />
+        <rect x="17" y="12.5" width="4.5" height="6.8" rx="1.8" fill="currentColor" stroke="none" />
+        <path d="M17.8 19a3 3 0 0 1-3 3H12" strokeWidth={2} />
+        <circle cx="12" cy="22" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    )
+  }
+
   return (
     <svg {...baseProps} {...props}>
       <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
@@ -55,7 +107,16 @@ export function SupportIcon(props: IconProps) {
   )
 }
 
-export function UserIcon(props: IconProps) {
+export function UserIcon({ filled = false, ...props }: IconProps) {
+  if (filled) {
+    return (
+      <svg {...baseProps} fill="currentColor" stroke="none" {...props}>
+        <circle cx="12" cy="8" r="4.25" />
+        <path d="M4.2 20.5a7.8 7.8 0 0 1 15.6 0 .8.8 0 0 1-.8.8H5a.8.8 0 0 1-.8-.8z" />
+      </svg>
+    )
+  }
+
   return (
     <svg {...baseProps} {...props}>
       <circle cx="12" cy="8" r="4" />

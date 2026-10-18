@@ -80,7 +80,7 @@ export function MainLayout({
                 aria-current={isActive ? 'page' : undefined}
                 onClick={handleNavClick(path)}
               >
-                <Icon width={18} height={18} />
+                <Icon width={18} height={18} filled={isActive} />
                 <span>{label}</span>
                 {badge ? <span className="app-nav-badge">{badge}</span> : null}
               </a>
@@ -114,7 +114,7 @@ export function MainLayout({
               onClick={handleNavClick(path)}
             >
               <span className="app-bottom-icon-wrap">
-                <Icon width={22} height={22} />
+                <Icon width={22} height={22} filled={isActive} />
                 {badge ? (
                   <span className="app-nav-badge app-bottom-badge">{badge}</span>
                 ) : null}
