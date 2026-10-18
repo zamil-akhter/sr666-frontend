@@ -19,7 +19,7 @@ export const SUPPORT_CHANNELS: readonly SupportChannel[] = [
     nickname: 'SR666 | Official Channel',
     handle: 'SR666 | Official Channel',
     onlineTime: '00:00 - 23:59',
-    url: 'https://whatsapp.com',
+    url: 'https://whatsapp.com/channel/0029Vb96R4EFy72EnJPsDx0n',
   },
   {
     id: 'facebook',

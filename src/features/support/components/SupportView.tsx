@@ -30,7 +30,8 @@ export function SupportView({ onNavigate }: SupportViewProps) {
   const [notice, setNotice] = useState<string | null>(null)
 
   function handleContact(channel: SupportChannel) {
-    setNotice(`Opening ${channel.nickname} support channel (demo mode).`)
+    window.open(channel.url, '_blank', 'noopener,noreferrer')
+    setNotice(`Opening ${channel.nickname} in a new tab.`)
   }
 
   function handleCopy(channel: SupportChannel) {
