@@ -31,9 +31,9 @@ export const SUPPORT_CHANNELS: readonly SupportChannel[] = [
   {
     id: 'telegram',
     nickname: 'sr666 | Official Channel',
-    handle: 'sr666com',
+    handle: 'developerzamil',
     onlineTime: '00:00 - 23:59',
-    url: 'https://t.me',
+    url: 'https://t.me/developerzamil',
   },
 ] as const
 
