@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
-import { AuthModal } from '@/features/auth'
+import { AuthModal, useAuth } from '@/features/auth'
 import type { AuthModalTab } from '@/features/auth'
 import { MainLayout } from '@/layouts'
 import {
@@ -40,26 +40,47 @@ function getAuthTabFromPath(path: AppRoutePath): AuthModalTab | null {
   return null
 }
 
+function isProtectedRoute(path: AppRoutePath): boolean {
+  return path === ROUTES.DEPOSIT
+}
+
 /**
  * Central route switcher.
  * Renders login/register as a blurred modal overlay above the active page.
  */
 export function AppRoutes() {
+  const { isAuthenticated } = useAuth()
   const [backgroundPath, setBackgroundPath] = useState<AppRoutePath>(() => {
     const initial = resolveRoutePath(window.location.pathname)
-    return getAuthTabFromPath(initial) ? ROUTES.PROFILE : initial
+    if (getAuthTabFromPath(initial) || (!isAuthenticated && isProtectedRoute(initial))) {
+      return ROUTES.PROFILE
+    }
+    return initial
   })
-  const [authModalTab, setAuthModalTab] = useState<AuthModalTab | null>(() =>
-    getAuthTabFromPath(resolveRoutePath(window.location.pathname)),
-  )
+  const [authModalTab, setAuthModalTab] = useState<AuthModalTab | null>(() => {
+    const initial = resolveRoutePath(window.location.pathname)
+    const tab = getAuthTabFromPath(initial)
+    if (tab) return tab
+    if (!isAuthenticated && isProtectedRoute(initial)) return 'login'
+    return null
+  })
+  const [pendingPath, setPendingPath] = useState<AppRoutePath | null>(() => {
+    const initial = resolveRoutePath(window.location.pathname)
+    return !isAuthenticated && isProtectedRoute(initial) ? initial : null
+  })
 
   useEffect(() => {
     function handlePopState() {
       const next = resolveRoutePath(window.location.pathname)
       const tab = getAuthTabFromPath(next)
       if (tab) {
+        setPendingPath(null)
         setAuthModalTab(tab)
+      } else if (!isAuthenticated && isProtectedRoute(next)) {
+        setPendingPath(next)
+        setAuthModalTab('login')
       } else {
+        setPendingPath(null)
         setAuthModalTab(null)
         setBackgroundPath(next)
       }
@@ -69,40 +90,58 @@ export function AppRoutes() {
     return () => {
       window.removeEventListener('popstate', handlePopState)
     }
-  }, [])
+  }, [isAuthenticated])
 
-  const navigate = useCallback((path: AppRoutePath) => {
-    if (path === ROUTES.NOT_FOUND) return
-    const tab = getAuthTabFromPath(path)
+  const navigate = useCallback(
+    (path: AppRoutePath) => {
+      if (path === ROUTES.NOT_FOUND) return
+      const tab = getAuthTabFromPath(path)
 
-    if (window.location.pathname !== path) {
-      window.history.pushState(null, '', path)
-    }
+      if (tab) {
+        if (window.location.pathname !== path) {
+          window.history.pushState(null, '', path)
+        }
+        setPendingPath(null)
+        setAuthModalTab(tab)
+        return
+      }
 
-    if (tab) {
-      setAuthModalTab(tab)
-      return
-    }
+      if (!isAuthenticated && isProtectedRoute(path)) {
+        setPendingPath(path)
+        setAuthModalTab('login')
+        return
+      }
 
-    setAuthModalTab(null)
-    setBackgroundPath(path)
-    window.scrollTo({ top: 0 })
-  }, [])
+      if (window.location.pathname !== path) {
+        window.history.pushState(null, '', path)
+      }
+
+      setPendingPath(null)
+      setAuthModalTab(null)
+      setBackgroundPath(path)
+      window.scrollTo({ top: 0 })
+    },
+    [isAuthenticated],
+  )
 
   const closeAuthModal = useCallback(() => {
     setAuthModalTab(null)
+    setPendingPath(null)
     if (window.location.pathname !== backgroundPath) {
       window.history.replaceState(null, '', backgroundPath)
     }
   }, [backgroundPath])
 
   const handleAuthSuccess = useCallback(() => {
+    const destination = pendingPath ?? ROUTES.PROFILE
     setAuthModalTab(null)
-    setBackgroundPath(ROUTES.PROFILE)
-    if (window.location.pathname !== ROUTES.PROFILE) {
-      window.history.replaceState(null, '', ROUTES.PROFILE)
+    setPendingPath(null)
+    setBackgroundPath(destination)
+    if (window.location.pathname !== destination) {
+      window.history.replaceState(null, '', destination)
     }
-  }, [])
+    window.scrollTo({ top: 0 })
+  }, [pendingPath])
 
   function renderPage() {
     switch (backgroundPath) {
