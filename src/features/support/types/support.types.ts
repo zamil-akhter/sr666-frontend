@@ -6,7 +6,7 @@ export interface MessageCenterTab {
   badge?: number
 }
 
-export type SupportChannelId = 'whatsapp' | 'facebook' | 'telegram'
+export type SupportChannelId = 'whatsapp' | 'facebook' | 'telegram' | 'instagram'
 
 export interface SupportChannel {
   id: SupportChannelId

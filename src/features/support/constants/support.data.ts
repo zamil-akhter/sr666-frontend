@@ -35,6 +35,13 @@ export const SUPPORT_CHANNELS: readonly SupportChannel[] = [
     onlineTime: '00:00 - 23:59',
     url: 'https://t.me/developerzamil',
   },
+  {
+    id: 'instagram',
+    nickname: 'SR666 | Official',
+    handle: 'zamilakhter.ai',
+    onlineTime: '00:00 - 23:59',
+    url: 'https://www.instagram.com/zamilakhter.ai/',
+  },
 ] as const
 
 export const FAQ_CATEGORIES: readonly FaqCategory[] = [

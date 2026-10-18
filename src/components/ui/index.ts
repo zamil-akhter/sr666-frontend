@@ -21,6 +21,7 @@ export {
   GlobeIcon,
   GoogleIcon,
   HomeIcon,
+  InstagramIcon,
   InviteIcon,
   LockIcon,
   ManageCardIcon,

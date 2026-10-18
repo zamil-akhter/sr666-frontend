@@ -6,6 +6,7 @@ import {
   CheckIcon,
   CopyIcon,
   FacebookIcon,
+  InstagramIcon,
   TelegramIcon,
   WhatsAppIcon,
 } from '@/components/ui'
@@ -18,6 +19,7 @@ const CHANNEL_ICONS: Record<SupportChannelId, ComponentType<IconProps>> = {
   whatsapp: WhatsAppIcon,
   facebook: FacebookIcon,
   telegram: TelegramIcon,
+  instagram: InstagramIcon,
 }
 
 export interface OtherSupportCardProps {

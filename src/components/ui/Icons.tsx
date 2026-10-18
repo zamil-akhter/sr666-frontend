@@ -374,6 +374,40 @@ export function TelegramIcon(props: IconProps) {
   )
 }
 
+export function InstagramIcon(props: IconProps) {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <defs>
+        <linearGradient id="ig-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#F58529" />
+          <stop offset="50%" stopColor="#DD2A7B" />
+          <stop offset="100%" stopColor="#8134AF" />
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="12" r="11" fill="url(#ig-gradient)" />
+      <rect
+        x="7"
+        y="7"
+        width="10"
+        height="10"
+        rx="3"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        r="2.4"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="1.5"
+      />
+      <circle cx="15.2" cy="8.8" r="0.7" fill="#FFFFFF" />
+    </svg>
+  )
+}
+
 export function GamepadIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
