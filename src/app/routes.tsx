@@ -61,8 +61,7 @@ export function AppRoutes() {
     const initial = resolveRoutePath(window.location.pathname)
     const tab = getAuthTabFromPath(initial)
     if (tab) return tab
-    if (!isAuthenticated && isProtectedRoute(initial)) return 'login'
-    return null
+    return isAuthenticated ? null : 'login'
   })
   const [pendingPath, setPendingPath] = useState<AppRoutePath | null>(() => {
     const initial = resolveRoutePath(window.location.pathname)
