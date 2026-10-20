@@ -165,7 +165,9 @@ export function AppRoutes() {
         currentPath={backgroundPath}
         onNavigate={navigate}
         hideMobileHeader={
-          backgroundPath === ROUTES.PROFILE || backgroundPath === ROUTES.SUPPORT
+          backgroundPath === ROUTES.HOME ||
+          backgroundPath === ROUTES.PROFILE ||
+          backgroundPath === ROUTES.SUPPORT
         }
       >
         {renderPage()}

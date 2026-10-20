@@ -479,3 +479,111 @@ export function GamepadIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function FlameIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 2.5c2.2 2.6 5.5 5.4 5.5 9.8a5.5 5.5 0 1 1-11 0c0-2.1 1-4.1 2.2-5.6.1 1.5.9 2.6 2 2.9-.5-2.6.2-5 1.3-7.1z" />
+    </svg>
+  )
+}
+
+export function MegaphoneIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M4 10v4a1 1 0 0 0 1 1h2l3.5 4h2V6H10.5L7 10H5a1 1 0 0 0-1 1z" />
+      <path d="M16 9.5a3.5 3.5 0 0 1 0 5" />
+      <path d="M18.5 7a7 7 0 0 1 0 10" />
+    </svg>
+  )
+}
+
+export function StarIcon({ filled = false, ...props }: IconProps) {
+  return (
+    <svg
+      {...baseProps}
+      fill={filled ? 'currentColor' : 'none'}
+      {...props}
+    >
+      <path d="M12 3.2l2.65 5.37 5.93.86-4.29 4.18 1.01 5.91L12 16.73l-5.3 2.79 1.01-5.91-4.29-4.18 5.93-.86L12 3.2z" />
+    </svg>
+  )
+}
+
+export function SlotIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+      <path d="M8.8 6v12M15.2 6v12" />
+      <path d="M5 10.5h1.5l-.9 3M11.3 10.5h1.5l-.9 3M17.5 10.5H19l-.9 3" />
+    </svg>
+  )
+}
+
+export function BlockchainIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 3l6 3.5v7L12 17l-6-3.5v-7L12 3z" />
+      <path d="M12 17v4M6 13.5l-2.5 1.5M18 13.5l2.5 1.5" />
+      <path d="M6 6.5L12 10l6-3.5M12 10v7" />
+    </svg>
+  )
+}
+
+export function CardsIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <rect x="7" y="4" width="12" height="16" rx="2" />
+      <path d="M5 7l-1.5.5a1.5 1.5 0 0 0-.9 1.9l3.3 9.7a1.5 1.5 0 0 0 1.4 1" />
+      <path d="M13 9l1.8 2.8L13 14.5l-1.8-2.7L13 9z" />
+    </svg>
+  )
+}
+
+export function TrophyIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
+      <path d="M7 6H4.5A1.5 1.5 0 0 0 3 7.5 3.5 3.5 0 0 0 6.5 11H7" />
+      <path d="M17 6h2.5A1.5 1.5 0 0 1 21 7.5 3.5 3.5 0 0 1 17.5 11H17" />
+      <path d="M12 14v4M8.5 20h7M10 18h4" />
+    </svg>
+  )
+}
+
+export function MailIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="M3.5 6.5L12 13l8.5-6.5" />
+    </svg>
+  )
+}
+
+export function DownloadIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" />
+      <path d="M4.5 19.5h15" />
+    </svg>
+  )
+}
+
+export function CrownIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M3 18l1.5-10 4.5 4 3-6 3 6 4.5-4L21 18H3z" />
+      <path d="M5 20h14" />
+    </svg>
+  )
+}
+
+export function WheelIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.2" />
+      <path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21" />
+    </svg>
+  )
+}
