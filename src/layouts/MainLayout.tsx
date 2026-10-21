@@ -11,6 +11,7 @@ import { env } from '@/config/env'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { cn } from '@/utils'
+import { AppFooter } from './AppFooter'
 import './MainLayout.css'
 
 interface NavItem {
@@ -95,9 +96,7 @@ export function MainLayout({
         {children}
       </main>
 
-      <footer className="app-footer">
-        {env.appName} &middot; Feature-based React architecture
-      </footer>
+      <AppFooter onNavigate={onNavigate} />
 
       <nav className="app-bottom-nav" aria-label="Mobile navigation">
         {NAV_ITEMS.map(({ path, label, Icon, badge }) => {

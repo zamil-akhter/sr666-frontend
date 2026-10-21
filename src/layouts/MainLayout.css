@@ -87,21 +87,11 @@
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4)
-    calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-6));
+  padding: var(--space-4) var(--space-4) var(--space-6);
 }
 
 .app-main--flush-mobile {
   padding-top: var(--space-2);
-}
-
-.app-footer {
-  display: none;
-  padding: var(--space-4) var(--space-6);
-  border-top: 1px solid var(--color-border);
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
 }
 
 /* Mobile fixed bottom navigation */
@@ -174,10 +164,6 @@
   .app-main,
   .app-main--flush-mobile {
     padding: var(--space-8) var(--space-6);
-  }
-
-  .app-footer {
-    display: block;
   }
 
   .app-bottom-nav {
