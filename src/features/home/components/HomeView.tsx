@@ -15,11 +15,8 @@ import {
   MailIcon,
   MegaphoneIcon,
   SlotIcon,
-  SupportIcon,
-  TelegramIcon,
   TrophyIcon,
   WalletIcon,
-  WhatsAppIcon,
   WheelIcon,
 } from '@/components/ui'
 import type { IconProps } from '@/components/ui'
@@ -31,7 +28,6 @@ import { cn } from '@/utils'
 import {
   HOME_ANNOUNCEMENT,
   HOME_CATEGORIES,
-  HOME_FLOATING_LINKS,
   HOME_GAMES,
   HOME_PARTNER_TILES,
   HOME_QUICK_LINKS,
@@ -103,11 +99,6 @@ export function HomeView({ onNavigate }: HomeViewProps) {
 
   function handleGameSelect(game: GameItem) {
     setNotice(`Launching ${game.title} (${game.provider}) — demo mode.`)
-  }
-
-  function handleOpenExternal(url: string, label: string) {
-    window.open(url, '_blank', 'noopener,noreferrer')
-    setNotice(`Opening ${label} in a new tab.`)
   }
 
   return (
@@ -314,37 +305,6 @@ export function HomeView({ onNavigate }: HomeViewProps) {
             onSelect={handleGameSelect}
           />
         ))}
-      </div>
-
-      <div className="home-floating-rail" aria-label="Quick contact shortcuts">
-        <button
-          type="button"
-          className="home-float-btn"
-          aria-label="Open Online Support"
-          onClick={() => onNavigate(ROUTES.SUPPORT)}
-        >
-          <SupportIcon width={20} height={20} />
-        </button>
-        <button
-          type="button"
-          className="home-float-btn home-float-btn--plain"
-          aria-label="Open WhatsApp channel"
-          onClick={() =>
-            handleOpenExternal(HOME_FLOATING_LINKS.whatsapp, 'WhatsApp')
-          }
-        >
-          <WhatsAppIcon width={40} height={40} />
-        </button>
-        <button
-          type="button"
-          className="home-float-btn home-float-btn--plain"
-          aria-label="Open Telegram channel"
-          onClick={() =>
-            handleOpenExternal(HOME_FLOATING_LINKS.telegram, 'Telegram')
-          }
-        >
-          <TelegramIcon width={40} height={40} />
-        </button>
       </div>
     </div>
   )

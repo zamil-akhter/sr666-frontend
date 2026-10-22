@@ -276,8 +276,3 @@ export const HOME_GAMES: readonly GameItem[] = [
     gradient: 'linear-gradient(155deg, #7c2d12 0%, #f97316 100%)',
   },
 ] as const
-
-export const HOME_FLOATING_LINKS = {
-  whatsapp: 'https://whatsapp.com/channel/0029Vb96R4EFy72EnJPsDx0n',
-  telegram: 'https://t.me/developerzamil',
-} as const
