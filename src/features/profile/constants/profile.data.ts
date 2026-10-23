@@ -43,7 +43,7 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
   {
     id: 'security',
     label: 'Security Center',
-    rewardBadge: '40-1,777',
+    rewardBadge: '40-1,666',
     hasDot: true,
   },
   {

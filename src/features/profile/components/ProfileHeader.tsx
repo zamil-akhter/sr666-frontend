@@ -1,17 +1,17 @@
-import { Button, GiftIcon, UserIcon } from '@/components/ui'
-import { ROUTES } from '@/constants'
-import type { AppRoutePath } from '@/constants'
-import { useAuth } from '@/features/auth'
+import { Button, GiftIcon, UserIcon } from "@/components/ui";
+import { ROUTES } from "@/constants";
+import type { AppRoutePath } from "@/constants";
+import { useAuth } from "@/features/auth";
 
 export interface ProfileHeaderProps {
-  onNavigate: (path: AppRoutePath) => void
+  onNavigate: (path: AppRoutePath) => void;
 }
 
 /**
  * Displays the user avatar and login/register prompts or active account summary.
  */
 export function ProfileHeader({ onNavigate }: ProfileHeaderProps) {
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, logout } = useAuth();
 
   return (
     <section className="profile-hero" aria-label="Account summary">
@@ -39,24 +39,19 @@ export function ProfileHeader({ onNavigate }: ProfileHeaderProps) {
           </Button>
         ) : (
           <>
-            <Button
-              variant="secondary"
-              onClick={() => onNavigate(ROUTES.LOGIN)}
-            >
+            <Button variant="secondary" onClick={() => onNavigate(ROUTES.LOGIN)}>
               Login
             </Button>
             <span className="profile-register-wrap">
-              <Button onClick={() => onNavigate(ROUTES.REGISTER)}>
-                Register
-              </Button>
+              <Button onClick={() => onNavigate(ROUTES.REGISTER)}>Register</Button>
               <span className="profile-reward-pill profile-reward-pill--float">
                 <GiftIcon width={12} height={12} />
-                10-777
+                10-666
               </span>
             </span>
           </>
         )}
       </div>
     </section>
-  )
+  );
 }
