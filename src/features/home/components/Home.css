@@ -556,13 +556,20 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background-color: rgba(0, 0, 0, 0.35);
-  color: rgba(255, 255, 255, 0.85);
+  background-color: rgba(0, 0, 0, 0.38);
+  color: rgba(255, 255, 255, 0.9);
   cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.home-game-fav:hover {
+  transform: scale(1.1);
 }
 
 .home-game-fav--active {
-  color: #fde047;
+  color: #fb7185;
+  background-color: rgba(0, 0, 0, 0.55);
+  transform: scale(1.08);
 }
 
 .home-game-art {

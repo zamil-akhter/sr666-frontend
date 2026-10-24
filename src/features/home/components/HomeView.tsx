@@ -43,6 +43,9 @@ export function HomeView({ onNavigate }: HomeViewProps) {
   const [showAllGames, setShowAllGames] = useState(false);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
+  const [hoveredQuickId, setHoveredQuickId] = useState<HomeQuickLinkId | null>(null);
+  const [hoveredCategoryId, setHoveredCategoryId] = useState<GameCategoryId | null>(null);
+  const [isMailHovered, setIsMailHovered] = useState(false);
 
   const visibleGames = useMemo(() => {
     if (showAllGames) return HOME_GAMES;
@@ -114,10 +117,20 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       <div className="home-quick-strip" aria-label="Quick links">
         {HOME_QUICK_LINKS.map((link) => {
           const Icon = QUICK_LINK_ICONS[link.id];
+          const isHovered = hoveredQuickId === link.id;
           return (
-            <button key={link.id} type="button" className="home-quick-item" onClick={() => onNavigate(link.targetRoute)}>
+            <button
+              key={link.id}
+              type="button"
+              className="home-quick-item"
+              onMouseEnter={() => setHoveredQuickId(link.id)}
+              onMouseLeave={() => setHoveredQuickId(null)}
+              onFocus={() => setHoveredQuickId(link.id)}
+              onBlur={() => setHoveredQuickId(null)}
+              onClick={() => onNavigate(link.targetRoute)}
+            >
               <span className="home-quick-icon">
-                <Icon width={18} height={18} />
+                <Icon width={18} height={18} filled={isHovered} />
               </span>
               <span>{link.label}</span>
             </button>
@@ -137,12 +150,21 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       </div>
 
       <div className="home-ticker">
-        <MegaphoneIcon width={18} height={18} className="home-ticker-icon" />
+        <MegaphoneIcon width={18} height={18} filled className="home-ticker-icon" />
         <div className="home-ticker-viewport">
           <span className="home-ticker-track">{HOME_ANNOUNCEMENT}</span>
         </div>
-        <button type="button" className="home-ticker-mail" aria-label="Open Message Center" onClick={() => onNavigate(ROUTES.SUPPORT)}>
-          <MailIcon width={19} height={19} />
+        <button
+          type="button"
+          className="home-ticker-mail"
+          aria-label="Open Message Center"
+          onMouseEnter={() => setIsMailHovered(true)}
+          onMouseLeave={() => setIsMailHovered(false)}
+          onFocus={() => setIsMailHovered(true)}
+          onBlur={() => setIsMailHovered(false)}
+          onClick={() => onNavigate(ROUTES.SUPPORT)}
+        >
+          <MailIcon width={19} height={19} filled={isMailHovered} />
           <span className="home-ticker-badge">20</span>
         </button>
       </div>
@@ -151,6 +173,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         {HOME_CATEGORIES.map((category) => {
           const Icon = CATEGORY_ICONS[category.id];
           const isActive = !showAllGames && activeCategory === category.id;
+          const isFilled = isActive || hoveredCategoryId === category.id;
 
           return (
             <button
@@ -159,12 +182,16 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               role="tab"
               aria-selected={isActive}
               className={cn("home-category-btn", isActive && "home-category-btn--active")}
+              onMouseEnter={() => setHoveredCategoryId(category.id)}
+              onMouseLeave={() => setHoveredCategoryId(null)}
+              onFocus={() => setHoveredCategoryId(category.id)}
+              onBlur={() => setHoveredCategoryId(null)}
               onClick={() => {
                 setShowAllGames(false);
                 setActiveCategory(category.id);
               }}
             >
-              <Icon width={22} height={22} />
+              <Icon width={22} height={22} filled={isFilled} />
               <span>{category.label}</span>
             </button>
           );
@@ -179,7 +206,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
 
       <div className="home-section-head">
         <h2 className="home-section-title">
-          <ActiveCategoryIcon width={20} height={20} style={{ color: "var(--color-primary)" }} />
+          <ActiveCategoryIcon width={20} height={20} filled style={{ color: "var(--color-primary)" }} />
           <span>{showAllGames ? "All Games" : activeCategoryMeta.label}</span>
         </h2>
 

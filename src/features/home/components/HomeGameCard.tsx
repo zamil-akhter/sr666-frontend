@@ -1,4 +1,4 @@
-import { StarIcon } from '@/components/ui'
+import { HeartIcon } from '@/components/ui'
 import { cn } from '@/utils'
 import type { GameItem } from '../types/home.types'
 
@@ -52,7 +52,7 @@ export function HomeGameCard({
             onToggleFavorite(game.id)
           }}
         >
-          <StarIcon width={14} height={14} filled={isFavorite} />
+          <HeartIcon width={14} height={14} filled={isFavorite} />
         </button>
       </div>
 
