@@ -92,6 +92,8 @@ export interface AppFooterProps {
  * social channels, compliance note, and smooth scroll-to-top button.
  */
 export function AppFooter({ onNavigate }: AppFooterProps) {
+  const currentYear = new Date().getFullYear()
+
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -184,7 +186,9 @@ export function AppFooter({ onNavigate }: AppFooterProps) {
           <div className="site-footer-copyright">
             <span className="site-footer-copy-brand">{env.appName}</span>
             <span aria-hidden="true">|</span>
-            <span>&copy; 2026 {env.appName}. All rights reserved.</span>
+            <span>
+              &copy; {currentYear} {env.appName}. All rights reserved.
+            </span>
           </div>
 
           <button
