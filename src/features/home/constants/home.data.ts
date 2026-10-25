@@ -13,6 +13,11 @@ export const HOME_QUICK_LINKS: readonly HomeQuickLink[] = [
   { id: "vip", label: "VIP", targetRoute: ROUTES.PROFILE },
 ] as const;
 
+/**
+ * Nine-slot banner carousel configuration.
+ * Add `imageUrl: '/banners/banner-1.jpg'` (placed under `public/banners/`) or a remote URL
+ * on each slide to display custom artwork instead of the gradient fallback.
+ */
 export const HOME_BANNERS: readonly HomeBannerSlide[] = [
   {
     id: "invite-bonus",
@@ -41,6 +46,60 @@ export const HOME_BANNERS: readonly HomeBannerSlide[] = [
     ctaLabel: "Deposit Now",
     targetRoute: ROUTES.DEPOSIT,
     gradient: "linear-gradient(125deg, #134e4a 0%, #0f766e 50%, #1e293b 100%)",
+  },
+  {
+    id: "vip-rewards",
+    eyebrow: "VIP CLUB",
+    title: "Unlock Weekly Upgrade Bonuses",
+    highlight: "Up to Rs 2,500",
+    ctaLabel: "View VIP",
+    targetRoute: ROUTES.PROMO,
+    gradient: "linear-gradient(125deg, #78350f 0%, #d97706 55%, #1e293b 100%)",
+  },
+  {
+    id: "no-wallet-offer",
+    eyebrow: "NO WALLET",
+    title: "Fast Wallet Binding Reward",
+    highlight: "Rs 30 - 666",
+    ctaLabel: "Bind Now",
+    targetRoute: ROUTES.PROFILE,
+    gradient: "linear-gradient(125deg, #1e3a8a 0%, #0284c7 58%, #0c4a6e 100%)",
+  },
+  {
+    id: "interest-vault",
+    eyebrow: "INTEREST VAULT",
+    title: "Daily Automatic Yield Rewards",
+    highlight: "200% APY",
+    ctaLabel: "Explore",
+    targetRoute: ROUTES.PROMO,
+    gradient: "linear-gradient(125deg, #065f46 0%, #10b981 55%, #042f2e 100%)",
+  },
+  {
+    id: "lucky-spins",
+    eyebrow: "LUCKY WHEEL",
+    title: "Daily Free Spin Prizes",
+    highlight: "Spin & Win",
+    ctaLabel: "Spin Now",
+    targetRoute: ROUTES.PROMO,
+    gradient: "linear-gradient(125deg, #4c1d95 0%, #7c3aed 58%, #1e1b4b 100%)",
+  },
+  {
+    id: "referral-event",
+    eyebrow: "SPECIAL EVENT",
+    title: "Invite Friends & Earn Big",
+    highlight: "Rs 5,000",
+    ctaLabel: "Invite",
+    targetRoute: ROUTES.PROMO,
+    gradient: "linear-gradient(125deg, #7f1d1d 0%, #dc2626 58%, #450a0a 100%)",
+  },
+  {
+    id: "support-24-7",
+    eyebrow: "OFFICIAL SUPPORT",
+    title: "24/7 WhatsApp & Telegram Help",
+    highlight: "Message Center",
+    ctaLabel: "Contact",
+    targetRoute: ROUTES.SUPPORT,
+    gradient: "linear-gradient(125deg, #0c4a6e 0%, #0b8579 58%, #0f172a 100%)",
   },
 ] as const;
 

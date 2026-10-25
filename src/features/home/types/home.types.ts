@@ -21,6 +21,8 @@ export interface HomeBannerSlide {
   ctaLabel: string
   targetRoute: AppRoutePath
   gradient: string
+  /** Optional banner image URL; falls back to the gradient card when omitted or unavailable. */
+  imageUrl?: string
   badgeCount?: number
 }
 
