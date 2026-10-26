@@ -7,6 +7,7 @@ import { MainLayout } from '@/layouts'
 import {
   DepositPage,
   HomePage,
+  InvitePage,
   NotFoundPage,
   ProfilePage,
   PromoPage,
@@ -25,6 +26,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.SUPPORT
     case ROUTES.PROFILE:
       return ROUTES.PROFILE
+    case ROUTES.INVITE:
+      return ROUTES.INVITE
     case ROUTES.LOGIN:
       return ROUTES.LOGIN
     case ROUTES.REGISTER:
@@ -152,6 +155,8 @@ export function AppRoutes() {
         return <SupportPage onNavigate={navigate} />
       case ROUTES.PROFILE:
         return <ProfilePage onNavigate={navigate} />
+      case ROUTES.INVITE:
+        return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
         return <HomePage onNavigate={navigate} />
       default:
@@ -168,6 +173,7 @@ export function AppRoutes() {
           backgroundPath === ROUTES.HOME ||
           backgroundPath === ROUTES.PROMO ||
           backgroundPath === ROUTES.PROFILE ||
+          backgroundPath === ROUTES.INVITE ||
           backgroundPath === ROUTES.SUPPORT
         }
       >

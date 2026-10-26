@@ -32,7 +32,7 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
     label: 'Invite',
     subtitle: 'Invite 1 person Rs 5,000',
     highlight: true,
-    targetRoute: ROUTES.PROMO,
+    targetRoute: ROUTES.INVITE,
   },
   {
     id: 'profile',
