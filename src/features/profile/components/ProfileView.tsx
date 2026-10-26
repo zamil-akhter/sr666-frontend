@@ -12,6 +12,7 @@ import type {
   ProfileMenuItem,
   ProfileQuickAction,
 } from '../types/profile.types'
+import { FindUsModal } from './FindUsModal'
 import { NightModeModal } from './NightModeModal'
 import { ProfileHeader } from './ProfileHeader'
 import { ProfileMenu } from './ProfileMenu'
@@ -29,6 +30,7 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
   const { preference, schedule, setPreference } = useTheme()
   const [notice, setNotice] = useState<string | null>(null)
   const [isNightModalOpen, setIsNightModalOpen] = useState(false)
+  const [isFindUsModalOpen, setIsFindUsModalOpen] = useState(false)
 
   function handleQuickAction(action: ProfileQuickAction) {
     if (action.targetRoute) {
@@ -42,6 +44,11 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
     if (item.id === 'night-mode') {
       setNotice(null)
       setIsNightModalOpen(true)
+      return
+    }
+    if (item.id === 'find-us') {
+      setNotice(null)
+      setIsFindUsModalOpen(true)
       return
     }
     if (item.targetRoute) {
@@ -104,6 +111,10 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
           onClose={() => setIsNightModalOpen(false)}
           onConfirm={handleConfirmNightMode}
         />
+      ) : null}
+
+      {isFindUsModalOpen ? (
+        <FindUsModal onClose={() => setIsFindUsModalOpen(false)} />
       ) : null}
     </div>
   )
