@@ -529,6 +529,18 @@
 }
 
 /* Section header */
+.home-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .home-section-head {
   display: flex;
   align-items: center;

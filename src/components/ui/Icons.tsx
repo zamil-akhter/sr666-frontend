@@ -739,3 +739,38 @@ export function RefreshIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function LiveIcon({ filled = false, ...props }: IconProps) {
+  if (filled) {
+    return (
+      <svg {...baseProps} {...props}>
+        <rect x="2.5" y="5.5" width="13.5" height="13" rx="2.5" fill="currentColor" stroke="none" />
+        <path d="M16.5 9.8l4.2-2.6a.7.7 0 0 1 1.05.6v8.4a.7.7 0 0 1-1.05.6l-4.2-2.6z" fill="currentColor" stroke="none" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg {...baseProps} {...props}>
+      <rect x="2.5" y="5.5" width="13.5" height="13" rx="2.5" />
+      <path d="M16 10l5-3v10l-5-3" />
+    </svg>
+  )
+}
+
+export function FishIcon({ filled = false, ...props }: IconProps) {
+  if (filled) {
+    return (
+      <svg {...baseProps} fill="currentColor" stroke="none" {...props}>
+        <path d="M18.2 12c-1.8 3.2-5 5-8.4 5-2 0-3.8-.7-5.2-1.8L2.2 17V7l2.4 1.8C6 7.7 7.8 7 9.8 7c3.4 0 6.6 1.8 8.4 5zm-3.6-.8a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M19 12c-1.8 3-4.8 4.8-8.2 4.8-1.9 0-3.7-.7-5-1.9L3 17V7l2.8 2.1C7.1 7.9 8.9 7.2 10.8 7.2 14.2 7.2 17.2 9 19 12z" />
+      <circle cx="14.2" cy="11.4" r="0.85" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}

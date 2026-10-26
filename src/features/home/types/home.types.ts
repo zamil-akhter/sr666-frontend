@@ -33,7 +33,14 @@ export interface PartnerSiteTile {
   gradient: string
 }
 
-export type GameCategoryId = 'hot' | 'slot' | 'blockchain' | 'cards' | 'sports'
+export type GameCategoryId =
+  | 'hot'
+  | 'slot'
+  | 'blockchain'
+  | 'cards'
+  | 'sports'
+  | 'live'
+  | 'fishing'
 
 export interface GameCategory {
   id: GameCategoryId
@@ -47,5 +54,7 @@ export interface GameItem {
   category: GameCategoryId
   accentLabel?: string
   gradient: string
+  /** Optional artwork URL; falls back to gradient card when omitted. */
+  imageUrl?: string
   isHot?: boolean
 }

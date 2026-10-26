@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ComponentType } from "react";
-import { BlockchainIcon, Button, CardsIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CrownIcon, DownloadIcon, FlameIcon, GiftIcon, InviteIcon, MailIcon, MegaphoneIcon, SlotIcon, TrophyIcon, WalletIcon, WheelIcon } from "@/components/ui";
+import { BlockchainIcon, Button, CardsIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CrownIcon, DownloadIcon, FishIcon, FlameIcon, GiftIcon, InviteIcon, LiveIcon, MailIcon, MegaphoneIcon, SlotIcon, TrophyIcon, WalletIcon, WheelIcon } from "@/components/ui";
 import type { IconProps } from "@/components/ui";
 import { env } from "@/config/env";
 import { ROUTES } from "@/constants";
@@ -27,6 +27,8 @@ const CATEGORY_ICONS: Record<GameCategoryId, ComponentType<IconProps>> = {
   blockchain: BlockchainIcon,
   cards: CardsIcon,
   sports: TrophyIcon,
+  live: LiveIcon,
+  fishing: FishIcon,
 };
 
 export interface HomeViewProps {
@@ -47,13 +49,34 @@ export function HomeView({ onNavigate }: HomeViewProps) {
   const [hoveredCategoryId, setHoveredCategoryId] = useState<GameCategoryId | null>(null);
   const [isMailHovered, setIsMailHovered] = useState(false);
 
-  const visibleGames = useMemo(() => {
-    if (showAllGames) return HOME_GAMES;
-    return HOME_GAMES.filter((game) => game.category === activeCategory);
-  }, [activeCategory, showAllGames]);
+  const visibleSections = useMemo(() => {
+    if (showAllGames) {
+      return [
+        {
+          id: "hot" as GameCategoryId,
+          label: "All Games",
+          games: HOME_GAMES,
+        },
+      ];
+    }
 
-  const activeCategoryMeta = HOME_CATEGORIES.find((cat) => cat.id === activeCategory) ?? HOME_CATEGORIES[0];
-  const ActiveCategoryIcon = CATEGORY_ICONS[activeCategoryMeta.id];
+    if (activeCategory === "hot") {
+      return HOME_CATEGORIES.map((category) => ({
+        id: category.id,
+        label: category.label,
+        games: HOME_GAMES.filter((game) => game.category === category.id),
+      }));
+    }
+
+    const selected = HOME_CATEGORIES.find((cat) => cat.id === activeCategory) ?? HOME_CATEGORIES[0];
+    return [
+      {
+        id: selected.id,
+        label: selected.label,
+        games: HOME_GAMES.filter((game) => game.category === selected.id),
+      },
+    ];
+  }, [activeCategory, showAllGames]);
 
   function cycleCategory(direction: -1 | 1) {
     setShowAllGames(false);
@@ -204,29 +227,49 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         </div>
       ) : null}
 
-      <div className="home-section-head">
-        <h2 className="home-section-title">
-          <ActiveCategoryIcon width={20} height={20} filled style={{ color: "var(--color-primary)" }} />
-          <span>{showAllGames ? "All Games" : activeCategoryMeta.label}</span>
-        </h2>
+      <div className="home-sections">
+        {visibleSections.map((section) => {
+          const SectionIcon = CATEGORY_ICONS[section.id];
+          return (
+            <section key={section.id} className="home-section" aria-label={section.label}>
+              <div className="home-section-head">
+                <h2 className="home-section-title">
+                  <SectionIcon width={20} height={20} filled style={{ color: "var(--color-primary)" }} />
+                  <span>{section.label}</span>
+                </h2>
 
-        <div className="home-section-controls">
-          <button type="button" className="home-control-btn" aria-label="Previous category" onClick={() => cycleCategory(-1)}>
-            <ChevronLeftIcon width={15} height={15} />
-          </button>
-          <button type="button" className={cn("home-control-btn", showAllGames && "home-control-btn--active")} onClick={() => setShowAllGames((prev) => !prev)}>
-            All
-          </button>
-          <button type="button" className="home-control-btn" aria-label="Next category" onClick={() => cycleCategory(1)}>
-            <ChevronRightIcon width={15} height={15} />
-          </button>
-        </div>
-      </div>
+                <div className="home-section-controls">
+                  <button type="button" className="home-control-btn" aria-label="Previous category" onClick={() => cycleCategory(-1)}>
+                    <ChevronLeftIcon width={15} height={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className={cn("home-control-btn", (showAllGames || (activeCategory === section.id && section.id !== "hot")) && "home-control-btn--active")}
+                    onClick={() => {
+                      if (section.id === "hot") {
+                        setShowAllGames((prev) => !prev);
+                      } else {
+                        setShowAllGames(false);
+                        setActiveCategory((prev) => (prev === section.id ? "hot" : section.id));
+                      }
+                    }}
+                  >
+                    All
+                  </button>
+                  <button type="button" className="home-control-btn" aria-label="Next category" onClick={() => cycleCategory(1)}>
+                    <ChevronRightIcon width={15} height={15} />
+                  </button>
+                </div>
+              </div>
 
-      <div className="home-game-grid">
-        {visibleGames.map((game) => (
-          <HomeGameCard key={game.id} game={game} isFavorite={Boolean(favorites[game.id])} onToggleFavorite={handleToggleFavorite} onSelect={handleGameSelect} />
-        ))}
+              <div className="home-game-grid">
+                {section.games.map((game) => (
+                  <HomeGameCard key={game.id} game={game} isFavorite={Boolean(favorites[game.id])} onToggleFavorite={handleToggleFavorite} onSelect={handleGameSelect} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );
