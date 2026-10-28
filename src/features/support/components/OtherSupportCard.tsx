@@ -11,7 +11,7 @@ import {
   WhatsAppIcon,
 } from '@/components/ui'
 import type { IconProps } from '@/components/ui'
-import { cn } from '@/utils'
+import { cn, copyToClipboard } from '@/utils'
 import { SUPPORT_CHANNELS } from '../constants/support.data'
 import type { SupportChannel, SupportChannelId } from '../types/support.types'
 
@@ -24,7 +24,7 @@ const CHANNEL_ICONS: Record<SupportChannelId, ComponentType<IconProps>> = {
 
 export interface OtherSupportCardProps {
   onContact: (channel: SupportChannel) => void
-  onCopy: (channel: SupportChannel) => void
+  onCopy: (channel: SupportChannel, success: boolean) => void
 }
 
 /**
@@ -33,15 +33,15 @@ export interface OtherSupportCardProps {
 export function OtherSupportCard({ onContact, onCopy }: OtherSupportCardProps) {
   const [copiedId, setCopiedId] = useState<SupportChannelId | null>(null)
 
-  function handleCopy(channel: SupportChannel) {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(channel.handle)
+  async function handleCopy(channel: SupportChannel) {
+    const success = await copyToClipboard(channel.handle)
+    if (success) {
+      setCopiedId(channel.id)
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === channel.id ? null : prev))
+      }, 1800)
     }
-    setCopiedId(channel.id)
-    onCopy(channel)
-    window.setTimeout(() => {
-      setCopiedId((prev) => (prev === channel.id ? null : prev))
-    }, 1800)
+    onCopy(channel, success)
   }
 
   return (
@@ -78,7 +78,7 @@ export function OtherSupportCard({ onContact, onCopy }: OtherSupportCardProps) {
                       isCopied && 'support-copy-btn--copied',
                     )}
                     aria-label={isCopied ? 'Copied' : `Copy ${channel.handle}`}
-                    onClick={() => handleCopy(channel)}
+                    onClick={() => void handleCopy(channel)}
                   >
                     {isCopied ? (
                       <CheckIcon width={14} height={14} />

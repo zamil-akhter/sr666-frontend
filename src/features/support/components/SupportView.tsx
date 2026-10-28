@@ -34,8 +34,12 @@ export function SupportView({ onNavigate }: SupportViewProps) {
     setNotice(`Opening ${channel.nickname} in a new tab.`)
   }
 
-  function handleCopy(channel: SupportChannel) {
-    setNotice(`Copied "${channel.handle}" to clipboard.`)
+  function handleCopy(channel: SupportChannel, success: boolean) {
+    setNotice(
+      success
+        ? `Copied "${channel.handle}" to clipboard.`
+        : `Could not copy "${channel.handle}". Please try again.`,
+    )
   }
 
   return (
