@@ -8,7 +8,7 @@ import {
   GiftIcon,
   GlobeIcon,
 } from '@/components/ui'
-import { cn } from '@/utils'
+import { cn, copyToClipboard } from '@/utils'
 import './FindUsModal.css'
 
 const OFFICIAL_DOMAINS = ['sr666.game', 'sr666.co', 'sr666.me'] as const
@@ -48,15 +48,17 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
     }
   }, [onClose])
 
-  function copyText(key: string, text: string, message: string) {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(text)
+  async function copyText(key: string, text: string, message: string) {
+    const success = await copyToClipboard(text)
+    if (success) {
+      setCopiedKey(key)
+      setStatus(message)
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev))
+      }, 1800)
+    } else {
+      setStatus('Could not copy to clipboard. Please try again.')
     }
-    setCopiedKey(key)
-    setStatus(message)
-    window.setTimeout(() => {
-      setCopiedKey((prev) => (prev === key ? null : prev))
-    }, 1800)
   }
 
   function handleCopyAll() {
@@ -66,7 +68,7 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
       '',
       ...MIRROR_URLS.map((item) => `${item.label}: ${item.url}`),
     ].join('\n')
-    copyText('all', allUrls, 'All official URLs copied to clipboard.')
+    void copyText('all', allUrls, 'All official URLs copied to clipboard.')
   }
 
   return (
@@ -160,7 +162,7 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
                       )}
                       aria-label={isCopied ? 'Copied' : `Copy ${item.url}`}
                       onClick={() =>
-                        copyText(
+                        void copyText(
                           item.id,
                           item.url,
                           `Copied "${item.url}" to clipboard.`,
