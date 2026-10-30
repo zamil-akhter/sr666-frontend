@@ -10,13 +10,13 @@ import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { cn, copyToClipboard } from '@/utils'
 import {
-  INVITE_BONUS_CARDS,
   INVITE_TABS,
   INVITE_TICKER_ROW_1,
   INVITE_TICKER_ROW_2,
   REFERRAL_CODE,
 } from '../constants/invite.data'
 import type { InviteTabId } from '../types/invite.types'
+import { InviteBonusCarousel } from './InviteBonusCarousel'
 import { InviteShareCard } from './InviteShareCard'
 import { InviteSubTabs } from './InviteSubTabs'
 import './Invite.css'
@@ -143,19 +143,7 @@ export function InviteView({ onNavigate }: InviteViewProps) {
             </div>
           </div>
 
-          <div className="invite-bonus-strip">
-            {INVITE_BONUS_CARDS.map((card) => (
-              <article
-                key={card.id}
-                className="invite-bonus-card"
-                style={{ background: card.gradient }}
-              >
-                <h2 className="invite-bonus-title">{card.label}</h2>
-                <p className="invite-bonus-desc">{card.description}</p>
-                <span className="invite-bonus-reward">{card.reward}</span>
-              </article>
-            ))}
-          </div>
+          <InviteBonusCarousel />
 
           <section className="invite-card" aria-label="Audit and settlement summary">
             <div className="invite-summary-grid">
