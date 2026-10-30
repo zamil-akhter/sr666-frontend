@@ -8,7 +8,7 @@ import {
 } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
-import { cn } from '@/utils'
+import { cn, copyToClipboard } from '@/utils'
 import {
   INVITE_BONUS_CARDS,
   INVITE_TABS,
@@ -32,11 +32,13 @@ export function InviteView({ onNavigate }: InviteViewProps) {
   const [activeTab, setActiveTab] = useState<InviteTabId>('home')
   const [notice, setNotice] = useState<string | null>(null)
 
-  function handleCopyCode() {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(REFERRAL_CODE)
-    }
-    setNotice(`Referral code "${REFERRAL_CODE}" copied.`)
+  async function handleCopyCode() {
+    const success = await copyToClipboard(REFERRAL_CODE)
+    setNotice(
+      success
+        ? `Referral code "${REFERRAL_CODE}" copied.`
+        : 'Could not copy referral code. Please try again.',
+    )
   }
 
   return (
@@ -165,7 +167,7 @@ export function InviteView({ onNavigate }: InviteViewProps) {
                     type="button"
                     className="invite-copy-btn"
                     aria-label="Copy referral code"
-                    onClick={handleCopyCode}
+                    onClick={() => void handleCopyCode()}
                   >
                     <CopyIcon width={14} height={14} />
                   </button>

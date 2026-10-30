@@ -7,7 +7,7 @@ import {
   InviteIcon,
   WhatsAppIcon,
 } from '@/components/ui'
-import { cn } from '@/utils'
+import { cn, copyToClipboard } from '@/utils'
 import { REFERRAL_DOMAINS } from '../constants/invite.data'
 
 export interface InviteShareCardProps {
@@ -22,13 +22,15 @@ export function InviteShareCard({ onNotify }: InviteShareCardProps) {
   const [copied, setCopied] = useState(false)
   const qrSvgRef = useRef<SVGSVGElement | null>(null)
 
-  function copyLink(message = 'Referral link copied to clipboard.') {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(selectedUrl)
+  async function copyLink(message = 'Referral link copied to clipboard.') {
+    const success = await copyToClipboard(selectedUrl)
+    if (success) {
+      setCopied(true)
+      onNotify(message)
+      window.setTimeout(() => setCopied(false), 1800)
+    } else {
+      onNotify('Could not copy referral link. Please try again.')
     }
-    setCopied(true)
-    onNotify(message)
-    window.setTimeout(() => setCopied(false), 1800)
   }
 
   function handleSaveQr() {
@@ -58,7 +60,7 @@ export function InviteShareCard({ onNotify }: InviteShareCardProps) {
         // User dismissed share dialog or share failed; fall back silently.
       }
     }
-    copyLink('Share link copied to clipboard.')
+    await copyLink('Share link copied to clipboard.')
   }
 
   function handleSocialShare(platform: 'whatsapp' | 'facebook' | 'instagram') {
@@ -79,7 +81,7 @@ export function InviteShareCard({ onNotify }: InviteShareCardProps) {
       )
       return
     }
-    copyLink('Referral link copied — paste it into your Instagram bio or story.')
+    void copyLink('Referral link copied — paste it into your Instagram bio or story.')
   }
 
   return (
@@ -138,7 +140,7 @@ export function InviteShareCard({ onNotify }: InviteShareCardProps) {
                 copied && 'invite-copy-btn--copied',
               )}
               aria-label={copied ? 'Copied' : 'Copy referral link'}
-              onClick={() => copyLink()}
+              onClick={() => void copyLink()}
             >
               {copied ? (
                 <CheckIcon width={15} height={15} />

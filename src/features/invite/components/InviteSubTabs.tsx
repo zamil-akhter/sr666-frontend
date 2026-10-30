@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui'
+import { copyToClipboard } from '@/utils'
 import {
   COMMISSION_TIERS,
   INVITE_SHARE_TEMPLATES,
@@ -14,11 +15,13 @@ export interface InviteSubTabsProps {
  * Displays secondary Invite tabs: Promotion Sharing, My Data, Performance, and Commission.
  */
 export function InviteSubTabs({ activeTab, onNotify }: InviteSubTabsProps) {
-  function copyTemplate(text: string) {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(text)
-    }
-    onNotify('Invite message copied to clipboard.')
+  async function copyTemplate(text: string) {
+    const success = await copyToClipboard(text)
+    onNotify(
+      success
+        ? 'Invite message copied to clipboard.'
+        : 'Could not copy invite message. Please try again.',
+    )
   }
 
   if (activeTab === 'sharing') {
@@ -34,7 +37,7 @@ export function InviteSubTabs({ activeTab, onNotify }: InviteSubTabsProps) {
                 <Button
                   variant="secondary"
                   style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
-                  onClick={() => copyTemplate(tpl.text)}
+                  onClick={() => void copyTemplate(tpl.text)}
                 >
                   Copy Message
                 </Button>
