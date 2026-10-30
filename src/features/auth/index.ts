@@ -3,6 +3,8 @@
 export { authApi } from './api/auth.api'
 export { AuthModal } from './components/AuthModal'
 export type { AuthModalProps, AuthModalTab } from './components/AuthModal'
+export { AuthSuccessModal } from './components/AuthSuccessModal'
+export type { AuthSuccessModalProps } from './components/AuthSuccessModal'
 export { LoginCard } from './components/LoginCard'
 export type { LoginCardProps } from './components/LoginCard'
 export { RegisterCard } from './components/RegisterCard'

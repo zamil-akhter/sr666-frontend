@@ -15,7 +15,7 @@ type AuthMethod = "password" | "code";
 export interface AuthModalProps {
   initialTab?: AuthModalTab;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (mode: AuthModalTab) => void;
   onNavigate?: (path: AppRoutePath) => void;
 }
 
@@ -77,7 +77,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     setError(null);
     setNotice(null);
     await login({ email: "demo@sr666.app", password: "demo-password" });
-    onSuccess?.();
+    onSuccess?.(activeTab);
   }
 
   async function handleQuickLogin(provider: string) {
@@ -87,7 +87,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
       email: `${provider.toLowerCase()}@sr666.app`,
       password: "quick-login",
     });
-    onSuccess?.();
+    onSuccess?.(activeTab);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -126,7 +126,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
         email: account.trim(),
         password: authMethod === "code" ? code.trim() : password,
       });
-      onSuccess?.();
+      onSuccess?.(activeTab);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
     }

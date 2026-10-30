@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
-import { AuthModal, useAuth } from '@/features/auth'
+import { AuthModal, AuthSuccessModal, useAuth } from '@/features/auth'
 import type { AuthModalTab } from '@/features/auth'
 import { MainLayout } from '@/layouts'
 import {
@@ -70,6 +70,9 @@ export function AppRoutes() {
     const initial = resolveRoutePath(window.location.pathname)
     return !isAuthenticated && isProtectedRoute(initial) ? initial : null
   })
+  const [authSuccessMode, setAuthSuccessMode] = useState<AuthModalTab | null>(
+    null,
+  )
 
   useEffect(() => {
     function handlePopState() {
@@ -134,16 +137,20 @@ export function AppRoutes() {
     }
   }, [backgroundPath])
 
-  const handleAuthSuccess = useCallback(() => {
-    const destination = pendingPath ?? ROUTES.PROFILE
-    setAuthModalTab(null)
-    setPendingPath(null)
-    setBackgroundPath(destination)
-    if (window.location.pathname !== destination) {
-      window.history.replaceState(null, '', destination)
-    }
-    window.scrollTo({ top: 0 })
-  }, [pendingPath])
+  const handleAuthSuccess = useCallback(
+    (mode: AuthModalTab) => {
+      const destination = pendingPath ?? ROUTES.PROFILE
+      setAuthModalTab(null)
+      setPendingPath(null)
+      setBackgroundPath(destination)
+      setAuthSuccessMode(mode)
+      if (window.location.pathname !== destination) {
+        window.history.replaceState(null, '', destination)
+      }
+      window.scrollTo({ top: 0 })
+    },
+    [pendingPath],
+  )
 
   function renderPage() {
     switch (backgroundPath) {
@@ -187,6 +194,21 @@ export function AppRoutes() {
           onClose={closeAuthModal}
           onSuccess={handleAuthSuccess}
           onNavigate={navigate}
+        />
+      ) : null}
+
+      {authSuccessMode ? (
+        <AuthSuccessModal
+          mode={authSuccessMode}
+          onClose={() => setAuthSuccessMode(null)}
+          onDeposit={() => {
+            setAuthSuccessMode(null)
+            setBackgroundPath(ROUTES.DEPOSIT)
+            if (window.location.pathname !== ROUTES.DEPOSIT) {
+              window.history.pushState(null, '', ROUTES.DEPOSIT)
+            }
+            window.scrollTo({ top: 0 })
+          }}
         />
       ) : null}
     </>
