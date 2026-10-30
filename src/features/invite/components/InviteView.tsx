@@ -182,7 +182,7 @@ export function InviteView({ onNavigate }: InviteViewProps) {
             type="button"
             className="invite-rate-cta"
             onClick={() => {
-              setActiveTab('commission')
+              setActiveTab('commission-rate')
               setNotice(null)
             }}
           >

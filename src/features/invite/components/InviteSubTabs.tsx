@@ -3,6 +3,10 @@ import { copyToClipboard } from '@/utils'
 import {
   COMMISSION_TIERS,
   INVITE_SHARE_TEMPLATES,
+  SUBORDINATE_BETTING_STATS,
+  SUBORDINATE_CLAIM_STATS,
+  SUBORDINATE_FINANCE_STATS,
+  SUBORDINATE_INFO_STATS,
 } from '../constants/invite.data'
 import type { InviteTabId } from '../types/invite.types'
 
@@ -11,8 +15,40 @@ export interface InviteSubTabsProps {
   onNotify: (message: string) => void
 }
 
+function StatsPanel({
+  title,
+  ariaLabel,
+  stats,
+  emptyMessage,
+}: {
+  title: string
+  ariaLabel: string
+  stats: readonly { label: string; value: string }[]
+  emptyMessage: string
+}) {
+  return (
+    <section className="invite-card" aria-label={ariaLabel}>
+      <h2 className="invite-section-title">{title}</h2>
+      <div className="invite-stats-grid">
+        {stats.map((stat) => (
+          <div key={stat.label} className="invite-stat-box">
+            <span className="invite-meta-label">{stat.label}</span>
+            <span className="invite-stat-value">{stat.value}</span>
+          </div>
+        ))}
+      </div>
+      <p
+        className="invite-template-text"
+        style={{ marginTop: '1rem', textAlign: 'center' }}
+      >
+        {emptyMessage}
+      </p>
+    </section>
+  )
+}
+
 /**
- * Displays secondary Invite tabs: Promotion Sharing, My Data, Performance, and Commission.
+ * Displays secondary Invite tabs including subordinate reports and commission rates.
  */
 export function InviteSubTabs({ activeTab, onNotify }: InviteSubTabsProps) {
   async function copyTemplate(text: string) {
@@ -97,8 +133,74 @@ export function InviteSubTabs({ activeTab, onNotify }: InviteSubTabsProps) {
     )
   }
 
+  if (activeTab === 'commission') {
+    return (
+      <section className="invite-card" aria-label="Commission summary">
+        <h2 className="invite-section-title">My Commission</h2>
+        <div className="invite-panel-list">
+          <div className="invite-row">
+            <span className="invite-meta-label">Today&apos;s Commission</span>
+            <span className="invite-meta-value">Rs 0.00</span>
+          </div>
+          <div className="invite-row">
+            <span className="invite-meta-label">Claimable Balance</span>
+            <span className="invite-meta-value">Rs 0.00</span>
+          </div>
+          <div className="invite-row">
+            <span className="invite-meta-label">Total Settled</span>
+            <span className="invite-meta-value">Rs 0.00</span>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (activeTab === 'subordinate-info') {
+    return (
+      <StatsPanel
+        title="Subordinate Information"
+        ariaLabel="Subordinate information"
+        stats={SUBORDINATE_INFO_STATS}
+        emptyMessage="No subordinate accounts yet. Share your referral link to build your team."
+      />
+    )
+  }
+
+  if (activeTab === 'subordinate-betting') {
+    return (
+      <StatsPanel
+        title="Subordinate Betting"
+        ariaLabel="Subordinate betting"
+        stats={SUBORDINATE_BETTING_STATS}
+        emptyMessage="No subordinate betting records found for this period."
+      />
+    )
+  }
+
+  if (activeTab === 'subordinate-finance') {
+    return (
+      <StatsPanel
+        title="Subordinate Finance"
+        ariaLabel="Subordinate finance"
+        stats={SUBORDINATE_FINANCE_STATS}
+        emptyMessage="No subordinate deposit or withdrawal records found yet."
+      />
+    )
+  }
+
+  if (activeTab === 'subordinate-claim') {
+    return (
+      <StatsPanel
+        title="Subordinate Claim"
+        ariaLabel="Subordinate claim"
+        stats={SUBORDINATE_CLAIM_STATS}
+        emptyMessage="No subordinate reward claim records found yet."
+      />
+    )
+  }
+
   return (
-    <section className="invite-card" aria-label="Commission rates">
+    <section className="invite-card" aria-label="Commission rate tiers">
       <h2 className="invite-section-title">Commission Rate Tiers</h2>
       <div className="invite-panel-list">
         {COMMISSION_TIERS.map((tier) => (

@@ -15,6 +15,11 @@ export const INVITE_TABS: readonly InviteTab[] = [
   { id: 'data', label: 'My Data' },
   { id: 'performance', label: 'Performance' },
   { id: 'commission', label: 'Commission' },
+  { id: 'subordinate-info', label: 'Subordinate Information' },
+  { id: 'subordinate-betting', label: 'Subordinate Betting' },
+  { id: 'subordinate-finance', label: 'Subordinate Finance' },
+  { id: 'subordinate-claim', label: 'Subordinate Claim' },
+  { id: 'commission-rate', label: 'Commission Rate' },
 ] as const
 
 export const INVITE_TICKER_ROW_1: readonly TickerWinner[] = [
@@ -82,4 +87,32 @@ export const INVITE_SHARE_TEMPLATES: readonly InviteShareTemplate[] = [
     title: 'Social Media Caption',
     text: `Play Slots, Live Cards, Sports & Fishing with daily +3% deposit cashback on SR666. Register via ${REFERRAL_DOMAINS[0]}`,
   },
+] as const
+
+export const SUBORDINATE_INFO_STATS = [
+  { label: 'Direct Subordinates', value: '0' },
+  { label: 'Team Subordinates', value: '0' },
+  { label: 'New Registered Today', value: '0' },
+  { label: 'Verified Accounts', value: '0' },
+] as const
+
+export const SUBORDINATE_BETTING_STATS = [
+  { label: 'Today Valid Bets', value: 'Rs 0.00' },
+  { label: 'Total Valid Bets', value: 'Rs 0.00' },
+  { label: 'Active Bettors', value: '0' },
+  { label: 'Estimated Rebate', value: 'Rs 0.00' },
+] as const
+
+export const SUBORDINATE_FINANCE_STATS = [
+  { label: 'Today Deposits', value: 'Rs 0.00' },
+  { label: 'Today Withdrawals', value: 'Rs 0.00' },
+  { label: 'Total Deposits', value: 'Rs 0.00' },
+  { label: 'Total Withdrawals', value: 'Rs 0.00' },
+] as const
+
+export const SUBORDINATE_CLAIM_STATS = [
+  { label: 'Today Claimed', value: 'Rs 0.00' },
+  { label: 'Pending Claims', value: 'Rs 0.00' },
+  { label: 'Total Bonus Claimed', value: 'Rs 0.00' },
+  { label: 'Claimed Members', value: '0' },
 ] as const

@@ -4,6 +4,11 @@ export type InviteTabId =
   | 'data'
   | 'performance'
   | 'commission'
+  | 'subordinate-info'
+  | 'subordinate-betting'
+  | 'subordinate-finance'
+  | 'subordinate-claim'
+  | 'commission-rate'
 
 export interface InviteTab {
   id: InviteTabId
