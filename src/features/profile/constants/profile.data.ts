@@ -39,6 +39,7 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
     label: 'Profile',
     rewardBadge: '20-2,000',
     hasDot: true,
+    targetRoute: ROUTES.PROFILE_EDIT,
   },
   {
     id: 'security',
