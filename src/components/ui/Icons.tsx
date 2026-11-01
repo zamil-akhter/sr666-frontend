@@ -793,3 +793,12 @@ export function LogoutIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function KeyIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <circle cx="8" cy="12" r="4.5" />
+      <path d="M12.5 12H21M18 12v3M21 12v2.2" />
+    </svg>
+  )
+}

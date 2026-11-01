@@ -46,6 +46,7 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
     label: 'Security Center',
     rewardBadge: '40-1,666',
     hasDot: true,
+    targetRoute: ROUTES.SECURITY,
   },
   {
     id: 'find-us',

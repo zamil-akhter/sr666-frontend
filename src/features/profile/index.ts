@@ -3,6 +3,8 @@ export { ProfileDetailsView } from './components/ProfileDetailsView'
 export type { ProfileDetailsViewProps } from './components/ProfileDetailsView'
 export { ProfileView } from './components/ProfileView'
 export type { ProfileViewProps } from './components/ProfileView'
+export { SecurityCenterView } from './components/SecurityCenterView'
+export type { SecurityCenterViewProps } from './components/SecurityCenterView'
 export type {
   ProfileMenuItem,
   ProfileMenuItemId,

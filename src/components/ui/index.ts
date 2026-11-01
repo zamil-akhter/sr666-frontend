@@ -31,6 +31,7 @@ export {
   HomeIcon,
   InstagramIcon,
   InviteIcon,
+  KeyIcon,
   LiveIcon,
   LockIcon,
   LogoutIcon,

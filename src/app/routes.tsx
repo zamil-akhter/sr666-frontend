@@ -12,6 +12,7 @@ import {
   ProfileEditPage,
   ProfilePage,
   PromoPage,
+  SecurityCenterPage,
   SupportPage,
 } from '@/pages'
 
@@ -29,6 +30,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.PROFILE
     case ROUTES.PROFILE_EDIT:
       return ROUTES.PROFILE_EDIT
+    case ROUTES.SECURITY:
+      return ROUTES.SECURITY
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -47,7 +50,11 @@ function getAuthTabFromPath(path: AppRoutePath): AuthModalTab | null {
 }
 
 function isProtectedRoute(path: AppRoutePath): boolean {
-  return path === ROUTES.DEPOSIT || path === ROUTES.PROFILE_EDIT
+  return (
+    path === ROUTES.DEPOSIT ||
+    path === ROUTES.PROFILE_EDIT ||
+    path === ROUTES.SECURITY
+  )
 }
 
 /**
@@ -167,6 +174,8 @@ export function AppRoutes() {
         return <ProfilePage onNavigate={navigate} />
       case ROUTES.PROFILE_EDIT:
         return <ProfileEditPage onNavigate={navigate} />
+      case ROUTES.SECURITY:
+        return <SecurityCenterPage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -186,6 +195,7 @@ export function AppRoutes() {
           backgroundPath === ROUTES.PROMO ||
           backgroundPath === ROUTES.PROFILE ||
           backgroundPath === ROUTES.PROFILE_EDIT ||
+          backgroundPath === ROUTES.SECURITY ||
           backgroundPath === ROUTES.INVITE ||
           backgroundPath === ROUTES.SUPPORT
         }

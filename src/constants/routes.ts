@@ -9,6 +9,7 @@ export const ROUTES = {
   SUPPORT: '/support',
   PROFILE: '/profile',
   PROFILE_EDIT: '/profile/edit',
+  SECURITY: '/profile/security',
   INVITE: '/invite',
   LOGIN: '/login',
   REGISTER: '/register',
