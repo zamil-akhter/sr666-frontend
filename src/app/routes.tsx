@@ -8,6 +8,7 @@ import {
   DepositPage,
   HomePage,
   InvitePage,
+  LoginPasswordPage,
   NotFoundPage,
   ProfileEditPage,
   ProfilePage,
@@ -32,6 +33,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.PROFILE_EDIT
     case ROUTES.SECURITY:
       return ROUTES.SECURITY
+    case ROUTES.LOGIN_PASSWORD:
+      return ROUTES.LOGIN_PASSWORD
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -53,7 +56,8 @@ function isProtectedRoute(path: AppRoutePath): boolean {
   return (
     path === ROUTES.DEPOSIT ||
     path === ROUTES.PROFILE_EDIT ||
-    path === ROUTES.SECURITY
+    path === ROUTES.SECURITY ||
+    path === ROUTES.LOGIN_PASSWORD
   )
 }
 
@@ -176,6 +180,8 @@ export function AppRoutes() {
         return <ProfileEditPage onNavigate={navigate} />
       case ROUTES.SECURITY:
         return <SecurityCenterPage onNavigate={navigate} />
+      case ROUTES.LOGIN_PASSWORD:
+        return <LoginPasswordPage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -196,6 +202,7 @@ export function AppRoutes() {
           backgroundPath === ROUTES.PROFILE ||
           backgroundPath === ROUTES.PROFILE_EDIT ||
           backgroundPath === ROUTES.SECURITY ||
+          backgroundPath === ROUTES.LOGIN_PASSWORD ||
           backgroundPath === ROUTES.INVITE ||
           backgroundPath === ROUTES.SUPPORT
         }

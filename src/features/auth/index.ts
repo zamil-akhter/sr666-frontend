@@ -12,4 +12,9 @@ export type { RegisterCardProps } from './components/RegisterCard'
 export { AuthProvider } from './hooks/AuthProvider'
 export type { AuthProviderProps } from './hooks/AuthProvider'
 export { useAuth } from './hooks/useAuth'
+export { getPasswordStrength } from './utils/passwordStrength'
+export type {
+  PasswordStrengthResult,
+  PasswordStrengthScore,
+} from './utils/passwordStrength'
 export type { AuthSession, LoginCredentials, User } from './types/auth.types'

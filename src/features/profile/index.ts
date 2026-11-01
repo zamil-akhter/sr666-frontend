@@ -1,4 +1,6 @@
 // Public API for the profile feature.
+export { ChangePasswordView } from './components/ChangePasswordView'
+export type { ChangePasswordViewProps } from './components/ChangePasswordView'
 export { ProfileDetailsView } from './components/ProfileDetailsView'
 export type { ProfileDetailsViewProps } from './components/ProfileDetailsView'
 export { ProfileView } from './components/ProfileView'
