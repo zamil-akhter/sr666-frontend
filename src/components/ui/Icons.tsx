@@ -783,3 +783,13 @@ export function FishIcon({ filled = false, ...props }: IconProps) {
     </svg>
   )
 }
+
+export function LogoutIcon(props: IconProps) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9" />
+      <path d="M16 17l5-5-5-5" />
+      <path d="M21 12H9" />
+    </svg>
+  )
+}

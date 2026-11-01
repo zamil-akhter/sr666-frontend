@@ -296,6 +296,15 @@
   color: var(--color-text-muted);
 }
 
+.profile-menu-icon--danger,
+.profile-menu-label--danger {
+  color: var(--color-danger);
+}
+
+.profile-menu-row--danger:hover {
+  background-color: rgba(220, 38, 38, 0.08);
+}
+
 /* Subtle feedback toast when tapping placeholder actions */
 .profile-feedback-banner {
   padding: var(--space-3) var(--space-4);

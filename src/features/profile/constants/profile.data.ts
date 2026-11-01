@@ -74,4 +74,8 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
     id: 'night-mode',
     label: 'Night mode',
   },
+  {
+    id: 'logout',
+    label: 'Logout',
+  },
 ] as const

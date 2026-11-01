@@ -11,7 +11,7 @@ export interface ProfileHeaderProps {
  * Displays the user avatar and login/register prompts or active account summary.
  */
 export function ProfileHeader({ onNavigate }: ProfileHeaderProps) {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   return (
     <section className="profile-hero" aria-label="Account summary">
@@ -32,26 +32,20 @@ export function ProfileHeader({ onNavigate }: ProfileHeaderProps) {
         )}
       </div>
 
-      <div className="profile-auth-actions">
-        {isAuthenticated && user ? (
-          <Button variant="secondary" onClick={logout}>
-            Sign out
+      {!(isAuthenticated && user) ? (
+        <div className="profile-auth-actions">
+          <Button variant="secondary" onClick={() => onNavigate(ROUTES.LOGIN)}>
+            Login
           </Button>
-        ) : (
-          <>
-            <Button variant="secondary" onClick={() => onNavigate(ROUTES.LOGIN)}>
-              Login
-            </Button>
-            <span className="profile-register-wrap">
-              <Button onClick={() => onNavigate(ROUTES.REGISTER)}>Register</Button>
-              <span className="profile-reward-pill profile-reward-pill--float">
-                <GiftIcon width={12} height={12} />
-                10-666
-              </span>
+          <span className="profile-register-wrap">
+            <Button onClick={() => onNavigate(ROUTES.REGISTER)}>Register</Button>
+            <span className="profile-reward-pill profile-reward-pill--float">
+              <GiftIcon width={12} height={12} />
+              10-666
             </span>
-          </>
-        )}
-      </div>
+          </span>
+        </div>
+      ) : null}
     </section>
   );
 }

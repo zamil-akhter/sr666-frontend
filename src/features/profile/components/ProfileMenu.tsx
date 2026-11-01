@@ -8,6 +8,7 @@ import {
   GiftIcon,
   GlobeIcon,
   InviteIcon,
+  LogoutIcon,
   ManageCardIcon,
   MoonIcon,
   ProfileEditIcon,
@@ -35,6 +36,7 @@ const MENU_ICONS: Record<ProfileMenuItemId, ComponentType<IconProps>> = {
   feedback: FeedbackIcon,
   'login-device': DeviceIcon,
   'night-mode': MoonIcon,
+  logout: LogoutIcon,
 }
 
 function formatThemeLabel(
@@ -75,21 +77,38 @@ export function ProfileMenu({ title, items, onSelect }: ProfileMenuProps) {
               ? formatThemeLabel(preference, schedule)
               : item.subtitle
 
+          const isLogoutRow = item.id === 'logout'
+
           return (
             <button
               key={item.id}
               type="button"
-              className="profile-menu-row"
+              className={cn(
+                'profile-menu-row',
+                isLogoutRow && 'profile-menu-row--danger',
+              )}
               onClick={() => onSelect(item)}
             >
               <span className="profile-menu-left">
-                <span className="profile-menu-icon">
+                <span
+                  className={cn(
+                    'profile-menu-icon',
+                    isLogoutRow && 'profile-menu-icon--danger',
+                  )}
+                >
                   <Icon width={20} height={20} />
                   {item.hasDot ? (
                     <span className="profile-menu-dot" aria-hidden="true" />
                   ) : null}
                 </span>
-                <span className="profile-menu-label">{item.label}</span>
+                <span
+                  className={cn(
+                    'profile-menu-label',
+                    isLogoutRow && 'profile-menu-label--danger',
+                  )}
+                >
+                  {item.label}
+                </span>
               </span>
 
               <span className="profile-menu-right">

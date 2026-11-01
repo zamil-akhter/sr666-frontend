@@ -22,6 +22,7 @@ export type ProfileMenuItemId =
   | 'feedback'
   | 'login-device'
   | 'night-mode'
+  | 'logout'
 
 export interface ProfileMenuItem {
   id: ProfileMenuItemId

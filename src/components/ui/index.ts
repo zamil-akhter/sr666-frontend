@@ -33,6 +33,7 @@ export {
   InviteIcon,
   LiveIcon,
   LockIcon,
+  LogoutIcon,
   MailIcon,
   ManageCardIcon,
   MegaphoneIcon,

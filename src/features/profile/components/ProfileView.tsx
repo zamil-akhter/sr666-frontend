@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronLeftIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
+import { useAuth } from '@/features/auth'
 import { useTheme } from '@/hooks'
 import type { ThemePreference, ThemeSchedule } from '@/hooks'
 import {
@@ -13,6 +14,7 @@ import type {
   ProfileQuickAction,
 } from '../types/profile.types'
 import { FindUsModal } from './FindUsModal'
+import { LogoutConfirmModal } from './LogoutConfirmModal'
 import { NightModeModal } from './NightModeModal'
 import { ProfileHeader } from './ProfileHeader'
 import { ProfileMenu } from './ProfileMenu'
@@ -27,10 +29,16 @@ export interface ProfileViewProps {
  * Responsive profile overview matching the mobile layout and adapting to a two-column desktop view.
  */
 export function ProfileView({ onNavigate }: ProfileViewProps) {
+  const { isAuthenticated, logout } = useAuth()
   const { preference, schedule, setPreference } = useTheme()
   const [notice, setNotice] = useState<string | null>(null)
   const [isNightModalOpen, setIsNightModalOpen] = useState(false)
   const [isFindUsModalOpen, setIsFindUsModalOpen] = useState(false)
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
+
+  const visibleMenuItems = isAuthenticated
+    ? PROFILE_MENU_ITEMS
+    : PROFILE_MENU_ITEMS.filter((item) => item.id !== 'logout')
 
   function handleQuickAction(action: ProfileQuickAction) {
     if (action.targetRoute) {
@@ -49,6 +57,11 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
     if (item.id === 'find-us') {
       setNotice(null)
       setIsFindUsModalOpen(true)
+      return
+    }
+    if (item.id === 'logout') {
+      setNotice(null)
+      setIsLogoutModalOpen(true)
       return
     }
     if (item.targetRoute) {
@@ -99,7 +112,7 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
 
         <ProfileMenu
           title="Profile settings and menu"
-          items={PROFILE_MENU_ITEMS}
+          items={visibleMenuItems}
           onSelect={handleMenuSelect}
         />
       </div>
@@ -115,6 +128,16 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
 
       {isFindUsModalOpen ? (
         <FindUsModal onClose={() => setIsFindUsModalOpen(false)} />
+      ) : null}
+
+      {isLogoutModalOpen ? (
+        <LogoutConfirmModal
+          onCancel={() => setIsLogoutModalOpen(false)}
+          onConfirm={() => {
+            setIsLogoutModalOpen(false)
+            logout()
+          }}
+        />
       ) : null}
     </div>
   )
