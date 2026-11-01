@@ -80,14 +80,10 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     onSuccess?.(activeTab);
   }
 
-  async function handleQuickLogin(provider: string) {
+  function handleQuickLogin(provider: string) {
     setError(null);
-    setNotice(null);
-    await login({
-      email: `${provider.toLowerCase()}@sr666.app`,
-      password: "quick-login",
-    });
-    onSuccess?.(activeTab);
+    const actionLabel = isRegister ? "binding registration" : "login";
+    setNotice(`${provider} ${actionLabel} is coming soon.`);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -365,7 +361,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
 
             <div className="auth-modal-quick-row">
               <span className="auth-modal-quick-item">
-                <button type="button" className="auth-modal-quick-btn auth-modal-quick-btn--primary" aria-label="Quick ID login" onClick={() => handleQuickLogin("QuickID")}>
+                <button type="button" className="auth-modal-quick-btn auth-modal-quick-btn--primary" aria-label="Quick ID login (coming soon)" onClick={() => handleQuickLogin("Quick ID")}>
                   ID
                 </button>
                 <span className="auth-modal-badge auth-modal-quick-badge">
@@ -374,7 +370,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
                 </span>
               </span>
 
-              <button type="button" className="auth-modal-quick-btn" aria-label="Login with Google" onClick={() => handleQuickLogin("Google")}>
+              <button type="button" className="auth-modal-quick-btn" aria-label="Google login (coming soon)" onClick={() => handleQuickLogin("Google")}>
                 <GoogleIcon width={22} height={22} />
               </button>
             </div>
