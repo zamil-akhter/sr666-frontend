@@ -11,6 +11,7 @@ export const ROUTES = {
   PROFILE_EDIT: '/profile/edit',
   SECURITY: '/profile/security',
   LOGIN_PASSWORD: '/profile/security/login-password',
+  WITHDRAWAL_PASSWORD: '/profile/security/withdrawal-password',
   INVITE: '/invite',
   LOGIN: '/login',
   REGISTER: '/register',

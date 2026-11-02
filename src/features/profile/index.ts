@@ -7,6 +7,8 @@ export { ProfileView } from './components/ProfileView'
 export type { ProfileViewProps } from './components/ProfileView'
 export { SecurityCenterView } from './components/SecurityCenterView'
 export type { SecurityCenterViewProps } from './components/SecurityCenterView'
+export { WithdrawalPasswordView } from './components/WithdrawalPasswordView'
+export type { WithdrawalPasswordViewProps } from './components/WithdrawalPasswordView'
 export type {
   ProfileMenuItem,
   ProfileMenuItemId,

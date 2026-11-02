@@ -458,7 +458,7 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
             <button
               type="button"
               className="security-row"
-              onClick={() => openAction('withdrawal-password')}
+              onClick={() => onNavigate(ROUTES.WITHDRAWAL_PASSWORD)}
             >
               <span className="security-row-left">
                 <span className="security-row-icon">

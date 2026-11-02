@@ -15,6 +15,7 @@ import {
   PromoPage,
   SecurityCenterPage,
   SupportPage,
+  WithdrawalPasswordPage,
 } from '@/pages'
 
 function resolveRoutePath(pathname: string): AppRoutePath {
@@ -35,6 +36,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.SECURITY
     case ROUTES.LOGIN_PASSWORD:
       return ROUTES.LOGIN_PASSWORD
+    case ROUTES.WITHDRAWAL_PASSWORD:
+      return ROUTES.WITHDRAWAL_PASSWORD
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -57,7 +60,8 @@ function isProtectedRoute(path: AppRoutePath): boolean {
     path === ROUTES.DEPOSIT ||
     path === ROUTES.PROFILE_EDIT ||
     path === ROUTES.SECURITY ||
-    path === ROUTES.LOGIN_PASSWORD
+    path === ROUTES.LOGIN_PASSWORD ||
+    path === ROUTES.WITHDRAWAL_PASSWORD
   )
 }
 
@@ -182,6 +186,8 @@ export function AppRoutes() {
         return <SecurityCenterPage onNavigate={navigate} />
       case ROUTES.LOGIN_PASSWORD:
         return <LoginPasswordPage onNavigate={navigate} />
+      case ROUTES.WITHDRAWAL_PASSWORD:
+        return <WithdrawalPasswordPage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -203,6 +209,7 @@ export function AppRoutes() {
           backgroundPath === ROUTES.PROFILE_EDIT ||
           backgroundPath === ROUTES.SECURITY ||
           backgroundPath === ROUTES.LOGIN_PASSWORD ||
+          backgroundPath === ROUTES.WITHDRAWAL_PASSWORD ||
           backgroundPath === ROUTES.INVITE ||
           backgroundPath === ROUTES.SUPPORT
         }
