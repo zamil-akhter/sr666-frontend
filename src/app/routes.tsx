@@ -6,6 +6,7 @@ import type { AuthModalTab } from '@/features/auth'
 import { MainLayout } from '@/layouts'
 import {
   DepositPage,
+  GoogleAuthPage,
   HomePage,
   InvitePage,
   LoginPasswordPage,
@@ -38,6 +39,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.LOGIN_PASSWORD
     case ROUTES.WITHDRAWAL_PASSWORD:
       return ROUTES.WITHDRAWAL_PASSWORD
+    case ROUTES.GOOGLE_AUTH:
+      return ROUTES.GOOGLE_AUTH
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -61,7 +64,8 @@ function isProtectedRoute(path: AppRoutePath): boolean {
     path === ROUTES.PROFILE_EDIT ||
     path === ROUTES.SECURITY ||
     path === ROUTES.LOGIN_PASSWORD ||
-    path === ROUTES.WITHDRAWAL_PASSWORD
+    path === ROUTES.WITHDRAWAL_PASSWORD ||
+    path === ROUTES.GOOGLE_AUTH
   )
 }
 
@@ -188,6 +192,8 @@ export function AppRoutes() {
         return <LoginPasswordPage onNavigate={navigate} />
       case ROUTES.WITHDRAWAL_PASSWORD:
         return <WithdrawalPasswordPage onNavigate={navigate} />
+      case ROUTES.GOOGLE_AUTH:
+        return <GoogleAuthPage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -210,6 +216,7 @@ export function AppRoutes() {
           backgroundPath === ROUTES.SECURITY ||
           backgroundPath === ROUTES.LOGIN_PASSWORD ||
           backgroundPath === ROUTES.WITHDRAWAL_PASSWORD ||
+          backgroundPath === ROUTES.GOOGLE_AUTH ||
           backgroundPath === ROUTES.INVITE ||
           backgroundPath === ROUTES.SUPPORT
         }

@@ -802,3 +802,51 @@ export function KeyIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function GoogleAuthenticatorIcon(props: IconProps) {
+  return (
+    <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="11" fill="#FFFFFF" />
+      {/* 4-color asterisk pinwheel representing the Google Authenticator logo */}
+      <rect x="10.2" y="4" width="3.6" height="8" rx="1.8" fill="#4285F4" />
+      <rect x="10.2" y="12" width="3.6" height="8" rx="1.8" fill="#34A853" />
+      <rect
+        x="10.2"
+        y="4"
+        width="3.6"
+        height="8"
+        rx="1.8"
+        fill="#EA4335"
+        transform="rotate(60 12 12)"
+      />
+      <rect
+        x="10.2"
+        y="12"
+        width="3.6"
+        height="8"
+        rx="1.8"
+        fill="#FBBC05"
+        transform="rotate(60 12 12)"
+      />
+      <rect
+        x="10.2"
+        y="4"
+        width="3.6"
+        height="8"
+        rx="1.8"
+        fill="#FBBC05"
+        transform="rotate(120 12 12)"
+      />
+      <rect
+        x="10.2"
+        y="12"
+        width="3.6"
+        height="8"
+        rx="1.8"
+        fill="#4285F4"
+        transform="rotate(120 12 12)"
+      />
+      <circle cx="12" cy="12" r="1.9" fill="#FFFFFF" />
+    </svg>
+  )
+}

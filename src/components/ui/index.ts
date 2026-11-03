@@ -25,6 +25,7 @@ export {
   GamepadIcon,
   GiftIcon,
   GlobeIcon,
+  GoogleAuthenticatorIcon,
   GoogleIcon,
   GridIcon,
   HeartIcon,

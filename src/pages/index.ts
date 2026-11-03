@@ -1,5 +1,7 @@
 export { DepositPage } from './DepositPage'
 export type { DepositPageProps } from './DepositPage'
+export { GoogleAuthPage } from './GoogleAuthPage'
+export type { GoogleAuthPageProps } from './GoogleAuthPage'
 export { HomePage } from './HomePage'
 export type { HomePageProps } from './HomePage'
 export { InvitePage } from './InvitePage'

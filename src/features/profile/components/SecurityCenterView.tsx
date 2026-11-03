@@ -9,7 +9,7 @@ import {
   CopyIcon,
   DeviceIcon,
   GiftIcon,
-  GoogleIcon,
+  GoogleAuthenticatorIcon,
   InviteIcon,
   KeyIcon,
   MailIcon,
@@ -410,11 +410,11 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
           <button
             type="button"
             className="security-row"
-            onClick={() => openAction('totp')}
+            onClick={() => onNavigate(ROUTES.GOOGLE_AUTH)}
           >
             <span className="security-row-left">
               <span className="security-row-icon">
-                <GoogleIcon width={20} height={20} />
+                <GoogleAuthenticatorIcon width={21} height={21} />
               </span>
               <span className="security-row-label-wrap">
                 <span className="security-row-label">Google Authenticator</span>
