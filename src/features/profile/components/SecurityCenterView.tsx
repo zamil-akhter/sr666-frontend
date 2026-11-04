@@ -518,9 +518,7 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
             <button
               type="button"
               className="security-row"
-              onClick={() =>
-                setNotice('Third-Party account linking is coming soon.')
-              }
+              onClick={() => onNavigate(ROUTES.THIRD_PARTY)}
             >
               <span className="security-row-left">
                 <span className="security-row-icon">

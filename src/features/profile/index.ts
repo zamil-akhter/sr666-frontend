@@ -9,6 +9,8 @@ export { ProfileView } from './components/ProfileView'
 export type { ProfileViewProps } from './components/ProfileView'
 export { SecurityCenterView } from './components/SecurityCenterView'
 export type { SecurityCenterViewProps } from './components/SecurityCenterView'
+export { ThirdPartyAccountsView } from './components/ThirdPartyAccountsView'
+export type { ThirdPartyAccountsViewProps } from './components/ThirdPartyAccountsView'
 export { WithdrawalPasswordView } from './components/WithdrawalPasswordView'
 export type { WithdrawalPasswordViewProps } from './components/WithdrawalPasswordView'
 export type {
