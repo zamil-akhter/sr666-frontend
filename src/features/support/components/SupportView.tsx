@@ -16,6 +16,7 @@ import type {
 import { HelpCenterCard } from './HelpCenterCard'
 import { MessageListCard } from './MessageListCard'
 import { OtherSupportCard } from './OtherSupportCard'
+import { RewardFeedbackTab } from './RewardFeedbackTab'
 import './Support.css'
 
 export interface SupportViewProps {
@@ -109,6 +110,8 @@ export function SupportView({ onNavigate }: SupportViewProps) {
       {activeTab === 'marquee' ? (
         <MessageListCard title="Marquee" items={MARQUEE_ITEMS} />
       ) : null}
+
+      {activeTab === 'feedback' ? <RewardFeedbackTab /> : null}
 
       <button
         type="button"

@@ -1,4 +1,9 @@
-export type MessageCenterTabId = 'support' | 'news' | 'notice' | 'marquee'
+export type MessageCenterTabId =
+  | 'support'
+  | 'news'
+  | 'notice'
+  | 'marquee'
+  | 'feedback'
 
 export interface MessageCenterTab {
   id: MessageCenterTabId
@@ -36,4 +41,21 @@ export interface MessageItem {
   summary: string
   timestamp: string
   unread?: boolean
+}
+
+export interface FeedbackAttachment {
+  id: string
+  name: string
+  kind: 'image' | 'video'
+  previewUrl?: string
+}
+
+export interface FeedbackEntry {
+  id: string
+  type: string
+  content: string
+  attachmentCount: number
+  createdAt: string
+  status: 'Pending review' | 'Adopted'
+  reward: number
 }

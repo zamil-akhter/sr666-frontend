@@ -5,6 +5,8 @@ export type {
   FaqCategory,
   FaqCategoryId,
   FaqItem,
+  FeedbackAttachment,
+  FeedbackEntry,
   MessageCenterTab,
   MessageCenterTabId,
   MessageItem,

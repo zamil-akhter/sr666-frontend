@@ -5,6 +5,16 @@ export const MESSAGE_CENTER_TABS: readonly MessageCenterTab[] = [
   { id: "news", label: "News", badge: 2 },
   { id: "notice", label: "Notice", badge: 18 },
   { id: "marquee", label: "Marquee" },
+  { id: "feedback", label: "Reward Feedback" },
+] as const;
+
+export const FEEDBACK_TYPES = [
+  "Feature Suggestion",
+  "UI / UX Improvement",
+  "Bug Report",
+  "Deposit / Withdrawal Issue",
+  "Game Issue",
+  "Other",
 ] as const;
 
 export const SUPPORT_CHANNELS: readonly SupportChannel[] = [
