@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { ClipboardEvent, FormEvent } from 'react'
 import {
   Button,
   ChevronLeftIcon,
@@ -94,6 +94,14 @@ export function SecurityQuestionView({
   const trimmedConfirm = confirmAnswer.trim()
   const answersMatch =
     trimmedConfirm.length > 0 && trimmedAnswer === trimmedConfirm
+
+  function handleBlockPaste(event: ClipboardEvent<HTMLInputElement>) {
+    event.preventDefault()
+    setStatus({
+      message: 'Pasting is disabled. Please type your security answer manually.',
+      isError: true,
+    })
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -213,6 +221,8 @@ export function SecurityQuestionView({
               className="squest-input"
               placeholder="Enter Security Answer"
               value={answer}
+              onPaste={handleBlockPaste}
+              onDrop={(event) => event.preventDefault()}
               onChange={(event) => {
                 setAnswer(event.target.value)
                 setStatus(null)
@@ -236,6 +246,8 @@ export function SecurityQuestionView({
               className="squest-input"
               placeholder="Re-enter security answer"
               value={confirmAnswer}
+              onPaste={handleBlockPaste}
+              onDrop={(event) => event.preventDefault()}
               onChange={(event) => {
                 setConfirmAnswer(event.target.value)
                 setStatus(null)
