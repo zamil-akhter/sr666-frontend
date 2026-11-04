@@ -487,7 +487,7 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
             <button
               type="button"
               className="security-row"
-              onClick={() => openAction('security-question')}
+              onClick={() => onNavigate(ROUTES.SECURITY_QUESTION)}
             >
               <span className="security-row-left">
                 <span className="security-row-icon">

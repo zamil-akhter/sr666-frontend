@@ -14,6 +14,7 @@ export const ROUTES = {
   WITHDRAWAL_PASSWORD: '/profile/security/withdrawal-password',
   GOOGLE_AUTH: '/profile/security/google-authenticator',
   THIRD_PARTY: '/profile/security/third-party',
+  SECURITY_QUESTION: '/profile/security/question',
   INVITE: '/invite',
   LOGIN: '/login',
   REGISTER: '/register',

@@ -15,6 +15,7 @@ import {
   ProfilePage,
   PromoPage,
   SecurityCenterPage,
+  SecurityQuestionPage,
   SupportPage,
   ThirdPartyPage,
   WithdrawalPasswordPage,
@@ -44,6 +45,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.GOOGLE_AUTH
     case ROUTES.THIRD_PARTY:
       return ROUTES.THIRD_PARTY
+    case ROUTES.SECURITY_QUESTION:
+      return ROUTES.SECURITY_QUESTION
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -69,7 +72,8 @@ function isProtectedRoute(path: AppRoutePath): boolean {
     path === ROUTES.LOGIN_PASSWORD ||
     path === ROUTES.WITHDRAWAL_PASSWORD ||
     path === ROUTES.GOOGLE_AUTH ||
-    path === ROUTES.THIRD_PARTY
+    path === ROUTES.THIRD_PARTY ||
+    path === ROUTES.SECURITY_QUESTION
   )
 }
 
@@ -200,6 +204,8 @@ export function AppRoutes() {
         return <GoogleAuthPage onNavigate={navigate} />
       case ROUTES.THIRD_PARTY:
         return <ThirdPartyPage onNavigate={navigate} />
+      case ROUTES.SECURITY_QUESTION:
+        return <SecurityQuestionPage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -224,6 +230,7 @@ export function AppRoutes() {
           backgroundPath === ROUTES.WITHDRAWAL_PASSWORD ||
           backgroundPath === ROUTES.GOOGLE_AUTH ||
           backgroundPath === ROUTES.THIRD_PARTY ||
+          backgroundPath === ROUTES.SECURITY_QUESTION ||
           backgroundPath === ROUTES.INVITE ||
           backgroundPath === ROUTES.SUPPORT
         }
