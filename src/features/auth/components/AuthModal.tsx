@@ -11,6 +11,7 @@ import "./AuthModal.css";
 
 export type AuthModalTab = "register" | "login";
 type AuthMethod = "password" | "code";
+type IdentifierMode = "phone" | "account";
 
 export interface AuthModalProps {
   initialTab?: AuthModalTab;
@@ -20,6 +21,20 @@ export interface AuthModalProps {
 }
 
 const STRENGTH_SEGMENTS = [1, 2, 3, 4] as const;
+const COUNTRY_CODE = "+92";
+const REQUIRED_PHONE_DIGITS = 10;
+
+function PakistanFlagIcon() {
+  return (
+    <svg width="20" height="14" viewBox="0 0 24 16" aria-hidden="true" className="auth-modal-flag">
+      <rect width="24" height="16" fill="#01411C" />
+      <rect width="6" height="16" fill="#FFFFFF" />
+      <circle cx="15" cy="8" r="4.2" fill="#FFFFFF" />
+      <circle cx="16.2" cy="7.2" r="3.6" fill="#01411C" />
+      <path d="M18.2 4.6l.45 1.25 1.3.05-1.02.82.36 1.26-1.09-.74-1.09.74.36-1.26-1.02-.82 1.3-.05z" fill="#FFFFFF" />
+    </svg>
+  );
+}
 
 /**
  * Centered login and registration modal displayed over a blurred backdrop.
@@ -27,6 +42,7 @@ const STRENGTH_SEGMENTS = [1, 2, 3, 4] as const;
 export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate }: AuthModalProps) {
   const { login, isLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<AuthModalTab>(initialTab);
+  const [identifierMode, setIdentifierMode] = useState<IdentifierMode>("phone");
   const [authMethod, setAuthMethod] = useState<AuthMethod>("password");
   const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
@@ -38,6 +54,16 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
   const [agreedTerms, setAgreedTerms] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const trimmedAccount = account.trim();
+  const isDigitsOnly = trimmedAccount.length > 0 && /^\d+$/.test(trimmedAccount);
+  const showIdentifierOptions = isDigitsOnly;
+  const isPhoneMode = isDigitsOnly && identifierMode === "phone";
+  const showAuthModeSwitch = isPhoneMode;
+  const effectiveAuthMethod: AuthMethod = showAuthModeSwitch ? authMethod : "password";
+  const showPhoneLengthError = isPhoneMode && trimmedAccount.length !== REQUIRED_PHONE_DIGITS;
+  const isRegister = activeTab === "register";
+  const showConfirmPasswordField = isRegister && !isPhoneMode;
 
   const passwordStrength = useMemo(() => getPasswordStrength(password), [password]);
 
@@ -64,10 +90,29 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     setNotice(null);
   }
 
+  function handleAccountChange(value: string) {
+    setAccount(value);
+    setError(null);
+    setNotice(null);
+  }
+
+  function handleIdentifierModeChange(nextMode: IdentifierMode) {
+    setIdentifierMode(nextMode);
+    if (nextMode === "account") {
+      setAuthMethod("password");
+    }
+    setError(null);
+    setNotice(null);
+  }
+
   function handleSendCode() {
     setError(null);
-    if (!account.trim()) {
-      setError("Please enter your phone number or account first.");
+    if (!trimmedAccount) {
+      setError("Please enter your phone number first.");
+      return;
+    }
+    if (trimmedAccount.length !== REQUIRED_PHONE_DIGITS) {
+      setError(`Area code ${COUNTRY_CODE} supports ${REQUIRED_PHONE_DIGITS}-digit phone numbers.`);
       return;
     }
     setNotice("Verification code sent (demo mode).");
@@ -91,12 +136,17 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     setError(null);
     setNotice(null);
 
-    if (!account.trim()) {
+    if (!trimmedAccount) {
       setError("Please enter your phone number or account.");
       return;
     }
 
-    if (authMethod === "code") {
+    if (showPhoneLengthError) {
+      setError(`Area code ${COUNTRY_CODE} supports ${REQUIRED_PHONE_DIGITS}-digit phone numbers.`);
+      return;
+    }
+
+    if (effectiveAuthMethod === "code") {
       if (!code.trim()) {
         setError("Please enter your verification code.");
         return;
@@ -106,7 +156,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
         setError(activeTab === "login" ? "Please enter your password." : "Please create a password.");
         return;
       }
-      if (activeTab === "register" && password !== confirmPassword) {
+      if (showConfirmPasswordField && password !== confirmPassword) {
         setError("Passwords do not match.");
         return;
       }
@@ -119,16 +169,14 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
 
     try {
       await login({
-        email: account.trim(),
-        password: authMethod === "code" ? code.trim() : password,
+        email: isPhoneMode ? `${COUNTRY_CODE}${trimmedAccount}` : trimmedAccount,
+        password: effectiveAuthMethod === "code" ? code.trim() : password,
       });
       onSuccess?.(activeTab);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
     }
   }
-
-  const isRegister = activeTab === "register";
 
   return (
     <div
@@ -187,45 +235,112 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
             <form onSubmit={handleSubmit} noValidate>
               <p className="auth-modal-support-label">{isRegister ? "Support Phone number/Account Register" : "Support Phone number/Account Login"}</p>
 
-              <div className="auth-modal-field">
-                <span className="auth-modal-field-icon">
-                  <UserIcon width={18} height={18} />
-                </span>
+              <div className={cn("auth-modal-field", showPhoneLengthError && "auth-modal-field--error")}>
+                {isPhoneMode ? (
+                  <span className="auth-modal-country-prefix" aria-label={`Country code ${COUNTRY_CODE}`}>
+                    <PakistanFlagIcon />
+                    <span>{COUNTRY_CODE}</span>
+                  </span>
+                ) : (
+                  <span className="auth-modal-field-icon">
+                    <UserIcon width={18} height={18} />
+                  </span>
+                )}
                 <span className="auth-modal-required" aria-hidden="true">
                   *
                 </span>
-                <input type="text" className="auth-modal-input" autoComplete="username" placeholder="Please enter Phone number/Account" aria-label="Phone number or account" value={account} onChange={(event) => setAccount(event.target.value)} required />
+                <input
+                  type="text"
+                  className="auth-modal-input"
+                  autoComplete={isPhoneMode ? "tel-national" : "username"}
+                  placeholder="Please enter Phone number/Account"
+                  aria-label="Phone number or account"
+                  value={account}
+                  onChange={(event) => handleAccountChange(event.target.value)}
+                  required
+                />
+                {account ? (
+                  <button
+                    type="button"
+                    className="auth-modal-clear-btn"
+                    aria-label="Clear phone number or account"
+                    onClick={() => handleAccountChange("")}
+                  >
+                    <CloseIcon width={11} height={11} />
+                  </button>
+                ) : null}
               </div>
 
-              <div className="auth-modal-modes">
-                <button
-                  type="button"
-                  className={cn("auth-modal-mode-btn", authMethod === "password" && "auth-modal-mode-btn--active")}
-                  onClick={() => {
-                    setAuthMethod("password");
-                    setError(null);
-                    setNotice(null);
-                  }}
-                >
-                  <LockIcon width={15} height={15} />
-                  <span>{isRegister ? "Password registration" : "Password Login"}</span>
-                </button>
+              {showPhoneLengthError ? (
+                <p className="auth-modal-inline-error" role="alert">
+                  <span className="auth-modal-inline-dot" aria-hidden="true" />
+                  <span>
+                    Area code {COUNTRY_CODE} supports {REQUIRED_PHONE_DIGITS}-digit phone numbers
+                  </span>
+                </p>
+              ) : null}
 
-                <button
-                  type="button"
-                  className={cn("auth-modal-mode-btn", authMethod === "code" && "auth-modal-mode-btn--active")}
-                  onClick={() => {
-                    setAuthMethod("code");
-                    setError(null);
-                    setNotice(null);
-                  }}
-                >
-                  <CodeBadgeIcon width={15} height={15} />
-                  <span>{isRegister ? "Code register" : "Code login"}</span>
-                </button>
-              </div>
+              {showIdentifierOptions ? (
+                <div className="auth-modal-id-row" role="radiogroup" aria-label="Treat input as">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={identifierMode === "phone"}
+                    className={cn("auth-modal-id-option", identifierMode === "phone" && "auth-modal-id-option--active")}
+                    onClick={() => handleIdentifierModeChange("phone")}
+                  >
+                    <span className={cn("auth-modal-checkbox auth-modal-id-checkbox", identifierMode === "phone" && "auth-modal-checkbox--checked")} aria-hidden="true">
+                      {identifierMode === "phone" ? <CheckIcon width={12} height={12} /> : null}
+                    </span>
+                    <span>Set as mobile phone</span>
+                  </button>
 
-              {authMethod === "code" ? (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={identifierMode === "account"}
+                    className={cn("auth-modal-id-option", identifierMode === "account" && "auth-modal-id-option--active")}
+                    onClick={() => handleIdentifierModeChange("account")}
+                  >
+                    <span className={cn("auth-modal-checkbox auth-modal-id-checkbox", identifierMode === "account" && "auth-modal-checkbox--checked")} aria-hidden="true">
+                      {identifierMode === "account" ? <CheckIcon width={12} height={12} /> : null}
+                    </span>
+                    <span>Set as account</span>
+                  </button>
+                </div>
+              ) : null}
+
+              {showAuthModeSwitch ? (
+                <div className="auth-modal-modes auth-modal-modes--nested">
+                  <button
+                    type="button"
+                    className={cn("auth-modal-mode-btn", effectiveAuthMethod === "password" && "auth-modal-mode-btn--active")}
+                    onClick={() => {
+                      setAuthMethod("password");
+                      setError(null);
+                      setNotice(null);
+                    }}
+                  >
+                    <LockIcon width={15} height={15} />
+                    <span>{isRegister ? "Password registration" : "Password Login"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={cn("auth-modal-mode-btn", effectiveAuthMethod === "code" && "auth-modal-mode-btn--active")}
+                    onClick={() => {
+                      setAuthMethod("code");
+                      setError(null);
+                      setNotice(null);
+                    }}
+                  >
+                    <CodeBadgeIcon width={15} height={15} />
+                    <span>{isRegister ? "Code register" : "Code login"}</span>
+                  </button>
+                </div>
+              ) : null}
+
+              {effectiveAuthMethod === "code" ? (
                 <div className="auth-modal-field">
                   <span className="auth-modal-field-icon">
                     <CodeBadgeIcon width={18} height={18} />
@@ -254,30 +369,30 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
                   </div>
 
                   {isRegister ? (
-                    <>
-                      <div className="auth-modal-strength" aria-live="polite" aria-label={passwordStrength.label ? `Password strength: ${passwordStrength.label}` : "Password strength"}>
-                        <span>Strength</span>
-                        <span className="auth-modal-strength-bars">
-                          {STRENGTH_SEGMENTS.map((segment) => (
-                            <span key={segment} className={cn("auth-modal-strength-bar", passwordStrength.score >= segment && `auth-modal-strength-bar--${passwordStrength.score}`)} />
-                          ))}
-                        </span>
-                        {passwordStrength.label ? <span className={cn("auth-modal-strength-label", `auth-modal-strength-label--${passwordStrength.score}`)}>{passwordStrength.label}</span> : null}
-                      </div>
+                    <div className="auth-modal-strength" aria-live="polite" aria-label={passwordStrength.label ? `Password strength: ${passwordStrength.label}` : "Password strength"}>
+                      <span>Strength</span>
+                      <span className="auth-modal-strength-bars">
+                        {STRENGTH_SEGMENTS.map((segment) => (
+                          <span key={segment} className={cn("auth-modal-strength-bar", passwordStrength.score >= segment && `auth-modal-strength-bar--${passwordStrength.score}`)} />
+                        ))}
+                      </span>
+                      {passwordStrength.label ? <span className={cn("auth-modal-strength-label", `auth-modal-strength-label--${passwordStrength.score}`)}>{passwordStrength.label}</span> : null}
+                    </div>
+                  ) : null}
 
-                      <div className="auth-modal-field">
-                        <span className="auth-modal-field-icon">
-                          <LockIcon width={18} height={18} />
-                        </span>
-                        <span className="auth-modal-required" aria-hidden="true">
-                          *
-                        </span>
-                        <input type={showConfirmPassword ? "text" : "password"} className="auth-modal-input" autoComplete="new-password" placeholder="Enter password again" aria-label="Confirm password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
-                        <button type="button" className="auth-modal-icon-btn" aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((prev) => !prev)}>
-                          {showConfirmPassword ? <EyeIcon width={18} height={18} /> : <EyeOffIcon width={18} height={18} />}
-                        </button>
-                      </div>
-                    </>
+                  {showConfirmPasswordField ? (
+                    <div className="auth-modal-field">
+                      <span className="auth-modal-field-icon">
+                        <LockIcon width={18} height={18} />
+                      </span>
+                      <span className="auth-modal-required" aria-hidden="true">
+                        *
+                      </span>
+                      <input type={showConfirmPassword ? "text" : "password"} className="auth-modal-input" autoComplete="new-password" placeholder="Enter password again" aria-label="Confirm password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+                      <button type="button" className="auth-modal-icon-btn" aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((prev) => !prev)}>
+                        {showConfirmPassword ? <EyeIcon width={18} height={18} /> : <EyeOffIcon width={18} height={18} />}
+                      </button>
+                    </div>
                   ) : null}
                 </>
               )}
