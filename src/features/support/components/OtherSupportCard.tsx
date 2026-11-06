@@ -4,6 +4,7 @@ import {
   Button,
   ChatBubbleIcon,
   CheckIcon,
+  ChevronRightIcon,
   CopyIcon,
   FacebookIcon,
   InstagramIcon,
@@ -48,8 +49,14 @@ export function OtherSupportCard({ onContact, onCopy }: OtherSupportCardProps) {
     <section className="support-card" aria-label="Other Support">
       <div className="support-card-head">
         <span className="support-section-tab">
-          <ChatBubbleIcon width={20} height={20} style={{ color: 'var(--color-primary)' }} />
+          <span className="support-section-icon" aria-hidden="true">
+            <ChatBubbleIcon width={17} height={17} />
+          </span>
           <span>Other Support</span>
+        </span>
+        <span className="support-live-badge">
+          <span className="support-live-dot" aria-hidden="true" />
+          <span>Official</span>
         </span>
       </div>
 
@@ -60,47 +67,50 @@ export function OtherSupportCard({ onContact, onCopy }: OtherSupportCardProps) {
 
           return (
             <div key={channel.id} className="support-channel-row">
-              <span className="support-channel-icon">
-                <Icon width={42} height={42} />
-              </span>
+              <div className="support-channel-top">
+                <span className="support-channel-icon">
+                  <Icon width={40} height={40} />
+                </span>
 
-              <div className="support-channel-info">
-                <p className="support-channel-nickname">
-                  Nickname: <strong>{channel.nickname}</strong>
-                </p>
+                <div className="support-channel-meta">
+                  <p className="support-channel-nickname">{channel.nickname}</p>
+                  <p className="support-channel-time">
+                    <span className="support-time-dot" aria-hidden="true" />
+                    <span>Online: {channel.onlineTime}</span>
+                  </p>
+                </div>
+              </div>
 
-                <span className="support-channel-handle-row">
-                  <span className="support-channel-handle">{channel.handle}</span>
-                  <button
-                    type="button"
-                    className={cn(
-                      'support-copy-btn',
-                      isCopied && 'support-copy-btn--copied',
-                    )}
-                    aria-label={isCopied ? 'Copied' : `Copy ${channel.handle}`}
-                    onClick={() => void handleCopy(channel)}
-                  >
+              <div className="support-channel-actions">
+                <button
+                  type="button"
+                  className={cn(
+                    'support-handle-chip',
+                    isCopied && 'support-handle-chip--copied',
+                  )}
+                  aria-label={isCopied ? 'Copied' : `Copy ${channel.handle}`}
+                  onClick={() => void handleCopy(channel)}
+                >
+                  <span className="support-channel-handle">
+                    {isCopied ? 'Copied!' : channel.handle}
+                  </span>
+                  <span className="support-copy-icon" aria-hidden="true">
                     {isCopied ? (
                       <CheckIcon width={14} height={14} />
                     ) : (
                       <CopyIcon width={14} height={14} />
                     )}
-                  </button>
-                </span>
+                  </span>
+                </button>
 
-                <p className="support-channel-time">
-                  Online time: {channel.onlineTime}
-                </p>
+                <Button
+                  className="support-contact-btn"
+                  onClick={() => onContact(channel)}
+                >
+                  <span>Contact Now</span>
+                  <ChevronRightIcon width={14} height={14} />
+                </Button>
               </div>
-
-              <Button
-                className="support-contact-btn"
-                onClick={() => onContact(channel)}
-              >
-                Contact
-                <br />
-                Now
-              </Button>
             </div>
           )
         })}
