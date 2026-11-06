@@ -94,6 +94,10 @@
   padding-top: var(--space-2);
 }
 
+.app-main--with-bottom-nav {
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-6));
+}
+
 /* Mobile fixed bottom navigation */
 .app-bottom-nav {
   position: fixed;
@@ -162,7 +166,8 @@
   }
 
   .app-main,
-  .app-main--flush-mobile {
+  .app-main--flush-mobile,
+  .app-main--with-bottom-nav {
     padding: var(--space-8) var(--space-6);
   }
 

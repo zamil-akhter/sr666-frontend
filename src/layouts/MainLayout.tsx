@@ -91,12 +91,16 @@ export function MainLayout({
       </header>
 
       <main
-        className={cn('app-main', hideMobileHeader && 'app-main--flush-mobile')}
+        className={cn(
+          'app-main',
+          hideMobileHeader && 'app-main--flush-mobile',
+          currentPath !== ROUTES.HOME && 'app-main--with-bottom-nav',
+        )}
       >
         {children}
       </main>
 
-      <AppFooter onNavigate={onNavigate} />
+      {currentPath === ROUTES.HOME ? <AppFooter onNavigate={onNavigate} /> : null}
 
       <nav className="app-bottom-nav" aria-label="Mobile navigation">
         {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
