@@ -30,8 +30,10 @@
   cursor: pointer;
 }
 
-.security-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .security-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .security-mobile-title {
@@ -175,16 +177,20 @@
   border-bottom: 0;
 }
 
-.security-row:hover {
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .security-row:hover {
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .security-row--static {
   cursor: default;
 }
 
-.security-row--static:hover {
-  background: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .security-row--static:hover {
+    background: transparent;
+  }
 }
 
 .security-row-left {
@@ -281,10 +287,16 @@
   cursor: pointer;
 }
 
-.security-copy-btn:hover,
 .security-copy-btn--copied {
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .security-copy-btn:hover {
+    color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .security-chevron {
@@ -346,9 +358,11 @@
   cursor: pointer;
 }
 
-.security-modal-close:hover {
-  background-color: var(--color-primary-soft);
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .security-modal-close:hover {
+    background-color: var(--color-primary-soft);
+    color: var(--color-text);
+  }
 }
 
 .security-modal-desc {

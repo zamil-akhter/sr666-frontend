@@ -30,8 +30,10 @@
   cursor: pointer;
 }
 
-.gauth-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .gauth-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .gauth-mobile-title {
@@ -114,8 +116,10 @@
   word-break: break-all;
 }
 
-.gauth-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .gauth-link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* QR section */
@@ -155,8 +159,10 @@
   cursor: pointer;
 }
 
-.gauth-toggle-key:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .gauth-toggle-key:hover {
+    text-decoration: underline;
+  }
 }
 
 .gauth-secret-box {
@@ -194,9 +200,11 @@
   cursor: pointer;
 }
 
-.gauth-copy-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .gauth-copy-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
 }
 
 /* Verification code input */
@@ -244,9 +252,11 @@
   cursor: pointer;
 }
 
-.gauth-paste-btn:hover {
-  background-color: var(--color-primary);
-  color: var(--color-primary-foreground);
+@media (hover: hover) and (pointer: fine) {
+  .gauth-paste-btn:hover {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
 }
 
 .gauth-status {

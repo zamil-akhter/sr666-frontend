@@ -92,9 +92,11 @@
   transition: color 0.15s ease;
 }
 
-.site-footer-link:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .site-footer-link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
 }
 
 /* Compliance and Contact cards row */
@@ -162,9 +164,11 @@
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-.site-footer-social-link:hover {
-  transform: translateY(-2px);
-  opacity: 0.92;
+@media (hover: hover) and (pointer: fine) {
+  .site-footer-social-link:hover {
+    transform: translateY(-2px);
+    opacity: 0.92;
+  }
 }
 
 /* Compliance disclaimer paragraph */
@@ -219,10 +223,12 @@
     color 0.15s ease;
 }
 
-.site-footer-top-btn:hover {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary);
-  color: var(--color-primary-foreground);
+@media (hover: hover) and (pointer: fine) {
+  .site-footer-top-btn:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
 }
 
 .site-footer-top-icon {

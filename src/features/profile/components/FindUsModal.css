@@ -134,9 +134,11 @@
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.findus-copy-all:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .findus-copy-all:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
 }
 
 .findus-official-heading {
@@ -211,10 +213,16 @@
   cursor: pointer;
 }
 
-.findus-copy-btn:hover,
 .findus-copy-btn--copied {
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .findus-copy-btn:hover {
+    color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 /* Download APP buttons */
@@ -250,9 +258,11 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.findus-app-btn:hover {
-  transform: translateY(-1px);
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .findus-app-btn:hover {
+    transform: translateY(-1px);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .findus-app-btn--primary {
@@ -260,8 +270,10 @@
   color: var(--color-primary-foreground);
 }
 
-.findus-app-btn--primary:hover {
-  background-color: var(--color-primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .findus-app-btn--primary:hover {
+    background-color: var(--color-primary-hover);
+  }
 }
 
 .findus-app-sub {
@@ -333,7 +345,9 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.findus-close:hover {
-  background-color: rgba(10, 22, 20, 0.65);
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .findus-close:hover {
+    background-color: rgba(10, 22, 20, 0.65);
+    transform: scale(1.05);
+  }
 }

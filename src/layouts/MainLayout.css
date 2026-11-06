@@ -31,9 +31,11 @@
   letter-spacing: 0.02em;
 }
 
-.app-brand:hover {
-  text-decoration: none;
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .app-brand:hover {
+    text-decoration: none;
+    color: var(--color-primary);
+  }
 }
 
 .app-desktop-nav {
@@ -55,10 +57,12 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.app-desktop-link:hover {
-  text-decoration: none;
-  color: var(--color-text);
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .app-desktop-link:hover {
+    text-decoration: none;
+    color: var(--color-text);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .app-desktop-link--active {
@@ -130,9 +134,11 @@
   transition: color 0.15s ease;
 }
 
-.app-bottom-link:hover {
-  text-decoration: none;
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .app-bottom-link:hover {
+    text-decoration: none;
+    color: var(--color-text);
+  }
 }
 
 .app-bottom-link--active {

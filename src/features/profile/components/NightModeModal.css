@@ -81,8 +81,10 @@
   cursor: pointer;
 }
 
-.night-modal-option:hover .night-modal-radio {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .night-modal-option:hover .night-modal-radio {
+    border-color: var(--color-primary);
+  }
 }
 
 .night-modal-radio {
@@ -166,9 +168,11 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.night-modal-close:hover {
-  background-color: rgba(10, 22, 20, 0.65);
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .night-modal-close:hover {
+    background-color: rgba(10, 22, 20, 0.65);
+    transform: scale(1.05);
+  }
 }
 
 @media (max-width: 360px) {

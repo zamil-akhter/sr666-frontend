@@ -31,8 +31,10 @@
   transition: border-color 0.15s ease;
 }
 
-.support-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .support-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .support-mobile-title {
@@ -82,8 +84,10 @@
   transition: color 0.15s ease;
 }
 
-.support-tab:hover {
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .support-tab:hover {
+    color: var(--color-text);
+  }
 }
 
 .support-tab--active {
@@ -256,9 +260,11 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.support-copy-btn:hover {
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .support-copy-btn:hover {
+    color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .support-copy-btn--copied {
@@ -373,9 +379,11 @@
     color 0.15s ease;
 }
 
-.help-category-pill:hover {
-  border-color: var(--color-primary);
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .help-category-pill:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+  }
 }
 
 .help-category-pill--active {
@@ -415,8 +423,10 @@
   transition: color 0.15s ease;
 }
 
-.help-faq-trigger:hover {
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .help-faq-trigger:hover {
+    color: var(--color-primary);
+  }
 }
 
 .help-faq-chevron {
@@ -518,8 +528,10 @@
   transition: transform 0.15s ease;
 }
 
-.support-floating-btn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .support-floating-btn:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .support-floating-circle {

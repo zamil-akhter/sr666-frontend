@@ -26,8 +26,10 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.profile-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .profile-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 /* Top account header card */
@@ -169,9 +171,11 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.profile-quick-btn:hover {
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .profile-quick-btn:hover {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
 }
 
 .profile-quick-icon-wrap {
@@ -233,8 +237,10 @@
   border-bottom: 0;
 }
 
-.profile-menu-row:hover {
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .profile-menu-row:hover {
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .profile-menu-left {
@@ -301,8 +307,10 @@
   color: var(--color-danger);
 }
 
-.profile-menu-row--danger:hover {
-  background-color: rgba(220, 38, 38, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .profile-menu-row--danger:hover {
+    background-color: rgba(220, 38, 38, 0.08);
+  }
 }
 
 /* Subtle feedback toast when tapping placeholder actions */

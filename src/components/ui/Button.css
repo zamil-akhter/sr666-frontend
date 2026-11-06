@@ -21,8 +21,10 @@
   color: var(--color-primary-foreground);
 }
 
-.ui-button--primary:hover:not(:disabled) {
-  background-color: var(--color-primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .ui-button--primary:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+  }
 }
 
 .ui-button--secondary {
@@ -31,8 +33,10 @@
   color: var(--color-text);
 }
 
-.ui-button--secondary:hover:not(:disabled) {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .ui-button--secondary:hover:not(:disabled) {
+    border-color: var(--color-primary);
+  }
 }
 
 .ui-button--danger {

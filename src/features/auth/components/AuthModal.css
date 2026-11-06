@@ -123,8 +123,10 @@
   transition: color 0.15s ease;
 }
 
-.auth-modal-tab:hover {
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-tab:hover {
+    color: var(--color-text);
+  }
 }
 
 .auth-modal-tab--active {
@@ -231,9 +233,11 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.auth-modal-clear-btn:hover {
-  background-color: var(--color-primary);
-  color: var(--color-primary-foreground);
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-clear-btn:hover {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
 }
 
 .auth-modal-inline-error {
@@ -328,8 +332,10 @@
   flex-shrink: 0;
 }
 
-.auth-modal-icon-btn:hover {
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-icon-btn:hover {
+    color: var(--color-text);
+  }
 }
 
 .auth-modal-code-btn {
@@ -344,9 +350,11 @@
   cursor: pointer;
 }
 
-.auth-modal-code-btn:hover {
-  background-color: var(--color-primary);
-  color: var(--color-primary-foreground);
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-code-btn:hover {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
 }
 
 /* Password / Code login toggle row */
@@ -446,8 +454,10 @@
   font-weight: 700;
 }
 
-.auth-modal-agreement-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-agreement-link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* Password strength meter */
@@ -583,8 +593,10 @@
   animation-delay: 1s;
 }
 
-.auth-modal-submit:hover:not(:disabled) {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-submit:hover:not(:disabled) {
+    animation-play-state: paused;
+  }
 }
 
 .auth-modal-submit:disabled {
@@ -645,9 +657,11 @@
   cursor: pointer;
 }
 
-.auth-modal-link:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
 }
 
 /* Quick login divider and circular icons */
@@ -696,9 +710,11 @@
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
-.auth-modal-quick-btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-quick-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-primary);
+  }
 }
 
 .auth-modal-quick-btn--primary {
@@ -727,9 +743,11 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.auth-modal-close:hover {
-  background-color: rgba(10, 22, 20, 0.65);
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal-close:hover {
+    background-color: rgba(10, 22, 20, 0.65);
+    transform: scale(1.05);
+  }
 }
 
 @media (max-width: 420px) {

@@ -30,8 +30,10 @@
   cursor: pointer;
 }
 
-.thirdparty-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .thirdparty-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .thirdparty-mobile-title {
@@ -98,9 +100,11 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.thirdparty-item:hover {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .thirdparty-item:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .thirdparty-item-left {

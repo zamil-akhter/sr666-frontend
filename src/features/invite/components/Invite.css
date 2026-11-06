@@ -30,8 +30,10 @@
   cursor: pointer;
 }
 
-.invite-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .invite-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .invite-mobile-title {
@@ -77,8 +79,10 @@
   transition: color 0.15s ease;
 }
 
-.invite-tab:hover {
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .invite-tab:hover {
+    color: var(--color-text);
+  }
 }
 
 .invite-tab--active {
@@ -131,8 +135,10 @@
   animation-direction: reverse;
 }
 
-.invite-tickers:hover .invite-ticker-track {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .invite-tickers:hover .invite-ticker-track {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes invite-scroll {
@@ -239,9 +245,11 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.invite-carousel-arrow:hover {
-  background-color: rgba(0, 0, 0, 0.65);
-  transform: translateY(-50%) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .invite-carousel-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.65);
+    transform: translateY(-50%) scale(1.06);
+  }
 }
 
 .invite-carousel-arrow--prev {
@@ -404,8 +412,10 @@
   cursor: pointer;
 }
 
-.invite-save-btn:hover {
-  background-color: #c6e9e0;
+@media (hover: hover) and (pointer: fine) {
+  .invite-save-btn:hover {
+    background-color: #c6e9e0;
+  }
 }
 
 .invite-share-right {
@@ -456,10 +466,16 @@
   cursor: pointer;
 }
 
-.invite-copy-btn:hover,
 .invite-copy-btn--copied {
   border-color: var(--color-primary);
   color: var(--color-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .invite-copy-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
 }
 
 .invite-social-grid {
@@ -484,9 +500,11 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.invite-social-btn:hover {
-  background-color: var(--color-primary-soft);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .invite-social-btn:hover {
+    background-color: var(--color-primary-soft);
+    transform: translateY(-1px);
+  }
 }
 
 .invite-share-icon-circle {
@@ -518,9 +536,11 @@
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-.invite-rate-cta:hover {
-  transform: translateY(-1px);
-  opacity: 0.95;
+@media (hover: hover) and (pointer: fine) {
+  .invite-rate-cta:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+  }
 }
 
 .invite-rate-left {

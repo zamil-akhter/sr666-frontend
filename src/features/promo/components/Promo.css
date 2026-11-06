@@ -29,8 +29,10 @@
   cursor: pointer;
 }
 
-.promo-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .promo-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .promo-tabs {
@@ -61,8 +63,10 @@
   transition: color 0.15s ease;
 }
 
-.promo-tab:hover {
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .promo-tab:hover {
+    color: var(--color-text);
+  }
 }
 
 .promo-tab--active {
@@ -129,9 +133,11 @@
     color 0.15s ease;
 }
 
-.promo-cat-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .promo-cat-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+  }
 }
 
 .promo-cat-btn--active {
@@ -166,9 +172,11 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.promo-side-action:hover {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .promo-side-action:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .promo-refresh-spin {
@@ -207,9 +215,11 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.promo-event-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) and (pointer: fine) {
+  .promo-event-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .promo-event-card::after {

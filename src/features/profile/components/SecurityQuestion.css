@@ -30,8 +30,10 @@
   cursor: pointer;
 }
 
-.squest-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .squest-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .squest-mobile-title {
@@ -102,10 +104,16 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.squest-select-trigger:hover,
 .squest-select-trigger--open {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .squest-select-trigger:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-soft);
+  }
 }
 
 .squest-select-left {
@@ -166,9 +174,11 @@
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.squest-option:hover {
-  background-color: var(--color-primary-soft);
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .squest-option:hover {
+    background-color: var(--color-primary-soft);
+    color: var(--color-text);
+  }
 }
 
 .squest-option--selected {

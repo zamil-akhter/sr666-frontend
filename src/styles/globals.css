@@ -9,6 +9,7 @@
   -moz-user-select: none;
   -ms-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -45,8 +46,37 @@ a {
   text-decoration: none;
 }
 
-a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+a,
+button,
+[role='button'],
+[role='tab'],
+[role='radio'],
+[role='checkbox'],
+[role='option'] {
+  touch-action: manipulation;
+}
+
+/* Subtle tactile feedback applied only for genuine taps, never during scrolling. */
+[data-tap-active='true'] {
+  opacity: 0.96;
+  scale: 0.994;
+  box-shadow: inset 0 0 0 999px rgba(20, 184, 166, 0.06);
+  transition:
+    scale 0.08s ease,
+    opacity 0.08s ease,
+    box-shadow 0.08s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tap-active='true'] {
+    scale: 1;
+  }
 }
 
 button,

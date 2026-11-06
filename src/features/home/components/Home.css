@@ -31,9 +31,11 @@
   cursor: pointer;
 }
 
-.home-download-close:hover {
-  color: var(--color-text);
-  background-color: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .home-download-close:hover {
+    color: var(--color-text);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .home-download-text {
@@ -143,9 +145,11 @@
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.home-quick-item:hover {
-  border-color: var(--color-primary);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .home-quick-item:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-1px);
+  }
 }
 
 .home-quick-icon {
@@ -242,9 +246,11 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.home-carousel-arrow:hover {
-  background-color: rgba(0, 0, 0, 0.65);
-  transform: translateY(-50%) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .home-carousel-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.65);
+    transform: translateY(-50%) scale(1.06);
+  }
 }
 
 .home-carousel-arrow--prev {
@@ -301,8 +307,10 @@
   box-shadow: var(--shadow-sm);
 }
 
-.home-banner-cta:hover {
-  opacity: 0.92;
+@media (hover: hover) and (pointer: fine) {
+  .home-banner-cta:hover {
+    opacity: 0.92;
+  }
 }
 
 .home-banner-badge {
@@ -384,8 +392,10 @@
   transition: transform 0.15s ease;
 }
 
-.home-partner-tile:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .home-partner-tile:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .home-partner-tag {
@@ -432,8 +442,10 @@
   animation: home-marquee 20s linear infinite;
 }
 
-.home-ticker:hover .home-ticker-track {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .home-ticker:hover .home-ticker-track {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes home-marquee {
@@ -509,8 +521,10 @@
   transition: color 0.15s ease;
 }
 
-.home-category-btn:hover {
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .home-category-btn:hover {
+    color: var(--color-text);
+  }
 }
 
 .home-category-btn--active {
@@ -587,9 +601,11 @@
   border-right: 0;
 }
 
-.home-control-btn:hover {
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .home-control-btn:hover {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
 }
 
 .home-control-btn--active {
@@ -621,9 +637,11 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.home-game-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) and (pointer: fine) {
+  .home-game-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .home-game-top {
@@ -657,8 +675,10 @@
   transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-.home-game-fav:hover {
-  transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+  .home-game-fav:hover {
+    transform: scale(1.1);
+  }
 }
 
 .home-game-fav--active {

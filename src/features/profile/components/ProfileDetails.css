@@ -30,8 +30,10 @@
   cursor: pointer;
 }
 
-.pdetails-back-btn:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+  .pdetails-back-btn:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .pdetails-mobile-title {
@@ -149,10 +151,16 @@
   cursor: pointer;
 }
 
-.pdetails-inline-copy:hover,
 .pdetails-inline-copy--copied {
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pdetails-inline-copy:hover {
+    color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .pdetails-nickname-row {
