@@ -294,56 +294,133 @@
 
 .help-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.help-title-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  gap: var(--space-2);
 }
 
 .help-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 700;
   color: var(--color-text);
+}
+
+.help-result-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .help-search {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 180px;
-  max-width: 260px;
-  border: 1px solid var(--color-border);
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 46px;
+  padding: 0.3rem 0.45rem 0.3rem 0.45rem;
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-full);
   background-color: var(--color-bg);
-  padding: 0 var(--space-3);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
 }
 
-.help-search:focus-within {
+@media (hover: hover) and (pointer: fine) {
+  .help-search:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.help-search:focus-within,
+.help-search--filled {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-soft);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-primary-soft), var(--shadow-sm);
+}
+
+.help-search-icon-wrap {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.help-search:focus-within .help-search-icon-wrap {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.help-search-icon {
+  flex-shrink: 0;
 }
 
 .help-search-input {
   flex: 1;
   min-width: 0;
-  padding: 0.45rem 0;
+  padding: 0.45rem 0.25rem;
   border: 0;
   background: transparent;
   color: var(--color-text);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
+  font-weight: 500;
   outline: none;
 }
 
 .help-search-input::placeholder {
   color: var(--color-text-muted);
+  font-weight: 400;
 }
 
-.help-search-icon {
+/* Hide browser-default clear button on search inputs */
+.help-search-input::-webkit-search-cancel-button,
+.help-search-input::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.help-search-clear {
   flex-shrink: 0;
-  color: var(--color-text-muted);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .help-search-clear:hover {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
 }
 
 /* Scrollable category pills */
@@ -451,10 +528,37 @@
 }
 
 .help-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-6) var(--space-2);
   text-align: center;
   color: var(--color-text-muted);
   font-size: 0.875rem;
+}
+
+.help-empty-text {
+  margin: 0;
+}
+
+.help-empty-reset {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .help-empty-reset:hover {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
 }
 
 /* News / Notice / Marquee message list */

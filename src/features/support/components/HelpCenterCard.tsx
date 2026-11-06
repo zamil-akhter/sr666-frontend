@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ComponentType } from 'react'
 import {
   ChevronRightIcon,
+  CloseIcon,
   FaqIcon,
   GamepadIcon,
   SearchIcon,
@@ -48,19 +49,39 @@ export function HelpCenterCard() {
     <section className="support-card" aria-label="Help Center">
       <div className="help-card-body">
         <div className="help-header">
-          <h2 className="help-title">Help Center</h2>
+          <div className="help-title-row">
+            <h2 className="help-title">Help Center</h2>
+            {debouncedQuery ? (
+              <span className="help-result-badge" aria-live="polite">
+                {filteredFaqs.length}{' '}
+                {filteredFaqs.length === 1 ? 'result' : 'results'}
+              </span>
+            ) : null}
+          </div>
 
-          <label className="help-search">
+          <div className={cn('help-search', query && 'help-search--filled')}>
+            <span className="help-search-icon-wrap" aria-hidden="true">
+              <SearchIcon width={17} height={17} className="help-search-icon" />
+            </span>
             <input
               type="search"
               className="help-search-input"
-              placeholder="Enter your question"
+              placeholder="Enter your question..."
               aria-label="Search help center questions"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <SearchIcon width={16} height={16} className="help-search-icon" />
-          </label>
+            {query ? (
+              <button
+                type="button"
+                className="help-search-clear"
+                aria-label="Clear search"
+                onClick={() => setQuery('')}
+              >
+                <CloseIcon width={13} height={13} />
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <div className="help-categories" role="tablist" aria-label="FAQ categories">
@@ -93,9 +114,18 @@ export function HelpCenterCard() {
 
         <div className="help-faq-list">
           {filteredFaqs.length === 0 ? (
-            <p className="help-empty">
-              No matching questions found for &ldquo;{query}&rdquo;.
-            </p>
+            <div className="help-empty">
+              <p className="help-empty-text">
+                No matching questions found for &ldquo;{query}&rdquo;.
+              </p>
+              <button
+                type="button"
+                className="help-empty-reset"
+                onClick={() => setQuery('')}
+              >
+                Clear search
+              </button>
+            </div>
           ) : (
             filteredFaqs.map((item, index) => {
               const isOpen = expandedId === item.id
