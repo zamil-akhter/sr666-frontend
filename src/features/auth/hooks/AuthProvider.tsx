@@ -1,14 +1,42 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { authApi } from '../api/auth.api'
 import { AuthContext } from './AuthContext'
-import type { LoginCredentials, User } from '../types/auth.types'
+import type {
+  BackendUser,
+  LoginCredentials,
+  RegisterPayload,
+  User,
+} from '../types/auth.types'
 
-const AUTH_STORAGE_KEY = 'sr666-auth-user'
+const AUTH_USER_STORAGE_KEY = 'sr666-auth-user'
+const AUTH_TOKEN_STORAGE_KEY = 'sr666-auth-token'
+
+function mapBackendUser(backendUser: BackendUser): User {
+  const phoneDisplay =
+    backendUser.countryCode && backendUser.phoneNumber
+      ? `${backendUser.countryCode}${backendUser.phoneNumber}`
+      : undefined
+  const emailName = backendUser.email?.split('@')[0]
+
+  return {
+    id: backendUser.id,
+    name: backendUser.nickName || backendUser.accountId || phoneDisplay || emailName || 'User',
+    email: backendUser.email ?? phoneDisplay ?? backendUser.accountId ?? '',
+    registerAs: backendUser.registerAs,
+    countryCode: backendUser.countryCode,
+    phoneNumber: backendUser.phoneNumber,
+    accountId: backendUser.accountId,
+    isPhoneVerified: backendUser.isPhoneVerified,
+    isEmailVerified: backendUser.isEmailVerified,
+    nickName: backendUser.nickName,
+  }
+}
 
 function loadStoredUser(): User | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY)
+    const raw = window.localStorage.getItem(AUTH_USER_STORAGE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<User>
     if (
@@ -20,6 +48,13 @@ function loadStoredUser(): User | null {
         id: parsed.id,
         name: parsed.name,
         email: parsed.email,
+        registerAs: parsed.registerAs,
+        countryCode: parsed.countryCode,
+        phoneNumber: parsed.phoneNumber,
+        accountId: parsed.accountId,
+        isPhoneVerified: parsed.isPhoneVerified,
+        isEmailVerified: parsed.isEmailVerified,
+        nickName: parsed.nickName,
       }
     }
   } catch {
@@ -28,13 +63,27 @@ function loadStoredUser(): User | null {
   return null
 }
 
-function saveStoredUser(user: User | null): void {
+function loadStoredToken(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+function saveStoredSession(user: User | null, token: string | null): void {
   if (typeof window === 'undefined') return
   try {
     if (user) {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user))
+      window.localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(user))
     } else {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY)
+      window.localStorage.removeItem(AUTH_USER_STORAGE_KEY)
+    }
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token)
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY)
     }
   } catch {
     // Ignore storage quota or privacy-mode errors gracefully.
@@ -47,16 +96,23 @@ export interface AuthProviderProps {
 
 /**
  * Manages authentication state and persists the active session across page refreshes.
- * Replace the demo sign-in handler with `authApi.login` once the backend is connected.
+ * Registration calls the live backend API; login stays in demo mode until wired.
  */
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(() => loadStoredUser())
+  const [accessToken, setAccessToken] = useState<string | null>(() =>
+    loadStoredToken(),
+  )
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     function handleStorage(event: StorageEvent) {
-      if (event.key === AUTH_STORAGE_KEY) {
+      if (
+        event.key === AUTH_USER_STORAGE_KEY ||
+        event.key === AUTH_TOKEN_STORAGE_KEY
+      ) {
         setUser(loadStoredUser())
+        setAccessToken(loadStoredToken())
       }
     }
 
@@ -66,10 +122,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
+  const register = useCallback(async (payload: RegisterPayload) => {
+    setIsLoading(true)
+    try {
+      const response = await authApi.register(payload)
+      const nextUser = mapBackendUser(response.data.user)
+      const nextToken = response.data.accessToken
+      setUser(nextUser)
+      setAccessToken(nextToken)
+      saveStoredSession(nextUser, nextToken)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
   const login = useCallback(async (credentials: LoginCredentials) => {
     setIsLoading(true)
     try {
-      // Placeholder session for local scaffolding before connecting the API.
+      // Placeholder session for local scaffolding until the login API is wired.
       const displayName = credentials.email.split('@')[0] || 'User'
       const nextUser: User = {
         id: 'demo-user',
@@ -77,7 +147,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         email: credentials.email,
       }
       setUser(nextUser)
-      saveStoredUser(nextUser)
+      setAccessToken(null)
+      saveStoredSession(nextUser, null)
     } finally {
       setIsLoading(false)
     }
@@ -85,18 +156,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(() => {
     setUser(null)
-    saveStoredUser(null)
+    setAccessToken(null)
+    saveStoredSession(null, null)
   }, [])
 
   const value = useMemo(
     () => ({
       user,
+      accessToken,
       isAuthenticated: user !== null,
       isLoading,
+      register,
       login,
       logout,
     }),
-    [user, isLoading, login, logout],
+    [user, accessToken, isLoading, register, login, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

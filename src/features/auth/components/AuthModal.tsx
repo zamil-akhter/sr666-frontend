@@ -6,8 +6,18 @@ import { ROUTES } from "@/constants";
 import type { AppRoutePath } from "@/constants";
 import { cn } from "@/utils";
 import { useAuth } from "../hooks/useAuth";
+import { REGISTER_AS } from "../types/auth.types";
+import type { RegisterPayload } from "../types/auth.types";
 import { getPasswordStrength } from "../utils/passwordStrength";
 import "./AuthModal.css";
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (err && typeof err === "object" && "message" in err && typeof err.message === "string") {
+    return err.message;
+  }
+  return fallback;
+}
 
 export type AuthModalTab = "register" | "login";
 type AuthMethod = "password" | "code";
@@ -40,7 +50,7 @@ function PakistanFlagIcon() {
  * Centered login and registration modal displayed over a blurred backdrop.
  */
 export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate }: AuthModalProps) {
-  const { login, isLoading } = useAuth();
+  const { register, login, isLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<AuthModalTab>(initialTab);
   const [identifierMode, setIdentifierMode] = useState<IdentifierMode>("phone");
   const [authMethod, setAuthMethod] = useState<AuthMethod>("password");
@@ -156,6 +166,10 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
         setError(activeTab === "login" ? "Please enter your password." : "Please create a password.");
         return;
       }
+      if (isRegister && password.length < 6) {
+        setError("Password must be at least 6 characters long.");
+        return;
+      }
       if (showConfirmPasswordField && password !== confirmPassword) {
         setError("Passwords do not match.");
         return;
@@ -168,13 +182,34 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     }
 
     try {
-      await login({
-        email: isPhoneMode ? `${COUNTRY_CODE}${trimmedAccount}` : trimmedAccount,
-        password: effectiveAuthMethod === "code" ? code.trim() : password,
-      });
+      if (isRegister) {
+        const payload: RegisterPayload = isPhoneMode
+          ? {
+              registerAs: REGISTER_AS.PHONE,
+              countryCode: COUNTRY_CODE,
+              phoneNumber: trimmedAccount,
+              ...(effectiveAuthMethod === "code"
+                ? { verificationCode: code.trim() }
+                : { password }),
+              agreedToTerms: agreedTerms,
+            }
+          : {
+              registerAs: REGISTER_AS.ACCOUNT,
+              accountId: trimmedAccount,
+              password,
+              agreedToTerms: agreedTerms,
+            };
+
+        await register(payload);
+      } else {
+        await login({
+          email: isPhoneMode ? `${COUNTRY_CODE}${trimmedAccount}` : trimmedAccount,
+          password: effectiveAuthMethod === "code" ? code.trim() : password,
+        });
+      }
       onSuccess?.(activeTab);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed.");
+      setError(extractErrorMessage(err, isRegister ? "Registration failed." : "Authentication failed."));
     }
   }
 

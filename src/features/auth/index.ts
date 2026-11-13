@@ -17,4 +17,13 @@ export type {
   PasswordStrengthResult,
   PasswordStrengthScore,
 } from './utils/passwordStrength'
-export type { AuthSession, LoginCredentials, User } from './types/auth.types'
+export { REGISTER_AS } from './types/auth.types'
+export type {
+  AuthSession,
+  BackendUser,
+  LoginCredentials,
+  RegisterAs,
+  RegisterPayload,
+  RegisterResponseData,
+  User,
+} from './types/auth.types'

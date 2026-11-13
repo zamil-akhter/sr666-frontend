@@ -2,6 +2,7 @@
  * Standard envelope returned by backend API endpoints.
  */
 export interface ApiResponse<T> {
+  statusCode?: number
   data: T
   message?: string
 }

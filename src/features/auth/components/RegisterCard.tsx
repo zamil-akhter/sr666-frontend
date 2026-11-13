@@ -3,6 +3,20 @@ import type { FormEvent } from 'react'
 import { Button } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { useAuth } from '../hooks/useAuth'
+import { REGISTER_AS } from '../types/auth.types'
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message
+  if (
+    err &&
+    typeof err === 'object' &&
+    'message' in err &&
+    typeof err.message === 'string'
+  ) {
+    return err.message
+  }
+  return fallback
+}
 
 export interface RegisterCardProps {
   onSuccess?: () => void
@@ -13,7 +27,7 @@ export interface RegisterCardProps {
  * Feature-owned registration form component.
  */
 export function RegisterCard({ onSuccess, onNavigateLogin }: RegisterCardProps) {
-  const { login, isLoading } = useAuth()
+  const { register, isLoading } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -33,10 +47,18 @@ export function RegisterCard({ onSuccess, onNavigateLogin }: RegisterCardProps) 
     }
 
     try {
-      await login({ email: email.trim(), password })
+      const normalizedEmail = email.trim().toLowerCase()
+      const derivedAccountId = normalizedEmail.split('@')[0] || normalizedEmail
+      await register({
+        registerAs: REGISTER_AS.ACCOUNT,
+        accountId: derivedAccountId,
+        email: normalizedEmail,
+        password,
+        agreedToTerms: true,
+      })
       onSuccess?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create account.')
+      setError(extractErrorMessage(err, 'Unable to create account.'))
     }
   }
 
