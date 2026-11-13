@@ -73,6 +73,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
   const effectiveAuthMethod: AuthMethod = showAuthModeSwitch ? authMethod : "password";
   const showPhoneLengthError = isPhoneMode && trimmedAccount.length !== REQUIRED_PHONE_DIGITS;
   const isRegister = activeTab === "register";
+  const showAccountAtError = isRegister && !isPhoneMode && trimmedAccount.includes("@");
   const showConfirmPasswordField = isRegister && !isPhoneMode;
 
   const passwordStrength = useMemo(() => getPasswordStrength(password), [password]);
@@ -153,6 +154,11 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
 
     if (showPhoneLengthError) {
       setError(`Area code ${COUNTRY_CODE} supports ${REQUIRED_PHONE_DIGITS}-digit phone numbers.`);
+      return;
+    }
+
+    if (showAccountAtError) {
+      setError('Account ID cannot contain "@". Please use an account ID instead of an email.');
       return;
     }
 
@@ -270,7 +276,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
             <form onSubmit={handleSubmit} noValidate>
               <p className="auth-modal-support-label">{isRegister ? "Support Phone number/Account Register" : "Support Phone number/Account Login"}</p>
 
-              <div className={cn("auth-modal-field", showPhoneLengthError && "auth-modal-field--error")}>
+              <div className={cn("auth-modal-field", (showPhoneLengthError || showAccountAtError) && "auth-modal-field--error")}>
                 {isPhoneMode ? (
                   <span className="auth-modal-country-prefix" aria-label={`Country code ${COUNTRY_CODE}`}>
                     <PakistanFlagIcon />
@@ -312,6 +318,13 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
                   <span>
                     Area code {COUNTRY_CODE} supports {REQUIRED_PHONE_DIGITS}-digit phone numbers
                   </span>
+                </p>
+              ) : null}
+
+              {showAccountAtError ? (
+                <p className="auth-modal-inline-error" role="alert">
+                  <span className="auth-modal-inline-dot" aria-hidden="true" />
+                  <span>Account ID cannot contain &ldquo;@&rdquo;. Please use an account ID instead of an email.</span>
                 </p>
               ) : null}
 
