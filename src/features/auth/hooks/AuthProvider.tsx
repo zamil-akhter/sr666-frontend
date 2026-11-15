@@ -4,7 +4,7 @@ import { authApi } from '../api/auth.api'
 import { AuthContext } from './AuthContext'
 import type {
   BackendUser,
-  LoginCredentials,
+  LoginPayload,
   RegisterPayload,
   User,
 } from '../types/auth.types'
@@ -96,7 +96,7 @@ export interface AuthProviderProps {
 
 /**
  * Manages authentication state and persists the active session across page refreshes.
- * Registration calls the live backend API; login stays in demo mode until wired.
+ * Both register and login call the live backend API and store the returned JWT token.
  */
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(() => loadStoredUser())
@@ -136,22 +136,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
-  const login = useCallback(async (credentials: LoginCredentials) => {
+  const login = useCallback(async (payload: LoginPayload) => {
     setIsLoading(true)
     try {
-      // Placeholder session for local scaffolding until the login API is wired.
-      const displayName = credentials.email.split('@')[0] || 'User'
-      const nextUser: User = {
-        id: 'demo-user',
-        name: displayName,
-        email: credentials.email,
-      }
+      const response = await authApi.login(payload)
+      const nextUser = mapBackendUser(response.data.user)
+      const nextToken = response.data.accessToken
       setUser(nextUser)
-      setAccessToken(null)
-      saveStoredSession(nextUser, null)
+      setAccessToken(nextToken)
+      saveStoredSession(nextUser, nextToken)
     } finally {
       setIsLoading(false)
     }
+  }, [])
+
+  const demoLogin = useCallback(() => {
+    const nextUser: User = {
+      id: 'demo-user',
+      name: 'demo',
+      email: 'demo@sr666.app',
+    }
+    setUser(nextUser)
+    setAccessToken(null)
+    saveStoredSession(nextUser, null)
   }, [])
 
   const logout = useCallback(() => {
@@ -168,9 +175,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isLoading,
       register,
       login,
+      demoLogin,
       logout,
     }),
-    [user, accessToken, isLoading, register, login, logout],
+    [user, accessToken, isLoading, register, login, demoLogin, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

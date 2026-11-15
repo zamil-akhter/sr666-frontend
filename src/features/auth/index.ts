@@ -19,9 +19,11 @@ export type {
 } from './utils/passwordStrength'
 export { REGISTER_AS } from './types/auth.types'
 export type {
+  AuthResponseData,
   AuthSession,
   BackendUser,
   LoginCredentials,
+  LoginPayload,
   RegisterAs,
   RegisterPayload,
   RegisterResponseData,

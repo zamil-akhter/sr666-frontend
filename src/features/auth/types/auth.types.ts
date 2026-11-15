@@ -53,9 +53,19 @@ export interface RegisterPayload {
   agreedToTerms: boolean
 }
 
-export interface RegisterResponseData {
+export interface AuthResponseData {
   accessToken: string
   user: BackendUser
+}
+
+export type RegisterResponseData = AuthResponseData
+
+export interface LoginPayload {
+  loginAs: RegisterAs
+  countryCode?: string
+  phoneNumber?: string
+  accountId?: string
+  password: string
 }
 
 export interface LoginCredentials {

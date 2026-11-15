@@ -7,7 +7,7 @@ import type { AppRoutePath } from "@/constants";
 import { cn } from "@/utils";
 import { useAuth } from "../hooks/useAuth";
 import { REGISTER_AS } from "../types/auth.types";
-import type { RegisterPayload } from "../types/auth.types";
+import type { LoginPayload, RegisterPayload } from "../types/auth.types";
 import { getPasswordStrength } from "../utils/passwordStrength";
 import "./AuthModal.css";
 
@@ -50,7 +50,7 @@ function PakistanFlagIcon() {
  * Centered login and registration modal displayed over a blurred backdrop.
  */
 export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate }: AuthModalProps) {
-  const { register, login, isLoading } = useAuth();
+  const { register, login, demoLogin, isLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<AuthModalTab>(initialTab);
   const [identifierMode, setIdentifierMode] = useState<IdentifierMode>("phone");
   const [authMethod, setAuthMethod] = useState<AuthMethod>("password");
@@ -129,10 +129,10 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     setNotice("Verification code sent (demo mode).");
   }
 
-  async function handleDemoLogin() {
+  function handleDemoLogin() {
     setError(null);
     setNotice(null);
-    await login({ email: "demo@sr666.app", password: "demo-password" });
+    demoLogin();
     onSuccess?.(activeTab);
   }
 
@@ -208,10 +208,25 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
 
         await register(payload);
       } else {
-        await login({
-          email: isPhoneMode ? `${COUNTRY_CODE}${trimmedAccount}` : trimmedAccount,
-          password: effectiveAuthMethod === "code" ? code.trim() : password,
-        });
+        if (effectiveAuthMethod === "code") {
+          setError("Code login is coming soon. Please use password login.");
+          return;
+        }
+
+        const payload: LoginPayload = isPhoneMode
+          ? {
+              loginAs: REGISTER_AS.PHONE,
+              countryCode: COUNTRY_CODE,
+              phoneNumber: trimmedAccount,
+              password,
+            }
+          : {
+              loginAs: REGISTER_AS.ACCOUNT,
+              accountId: trimmedAccount,
+              password,
+            };
+
+        await login(payload);
       }
       onSuccess?.(activeTab);
     } catch (err) {

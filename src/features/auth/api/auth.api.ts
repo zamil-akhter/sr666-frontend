@@ -1,10 +1,10 @@
 import { apiClient } from '@/lib/apiClient'
 import type { ApiResponse } from '@/types'
 import type {
+  AuthResponseData,
   AuthSession,
-  LoginCredentials,
+  LoginPayload,
   RegisterPayload,
-  RegisterResponseData,
 } from '../types/auth.types'
 
 /**
@@ -12,10 +12,10 @@ import type {
  */
 export const authApi = {
   register: (payload: RegisterPayload) =>
-    apiClient.post<ApiResponse<RegisterResponseData>>('/auth/register', payload),
+    apiClient.post<ApiResponse<AuthResponseData>>('/auth/register', payload),
 
-  login: (credentials: LoginCredentials) =>
-    apiClient.post<ApiResponse<AuthSession>>('/auth/login', credentials),
+  login: (payload: LoginPayload) =>
+    apiClient.post<ApiResponse<AuthResponseData>>('/auth/login', payload),
 
   logout: (token: string) =>
     apiClient.post<void>('/auth/logout', undefined, { token }),

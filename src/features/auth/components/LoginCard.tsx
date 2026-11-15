@@ -3,6 +3,21 @@ import type { FormEvent } from 'react'
 import { Button } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { useAuth } from '../hooks/useAuth'
+import { REGISTER_AS } from '../types/auth.types'
+import type { LoginPayload } from '../types/auth.types'
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message
+  if (
+    err &&
+    typeof err === 'object' &&
+    'message' in err &&
+    typeof err.message === 'string'
+  ) {
+    return err.message
+  }
+  return fallback
+}
 
 export interface LoginCardProps {
   onSuccess?: () => void
@@ -14,7 +29,7 @@ export interface LoginCardProps {
  */
 export function LoginCard({ onSuccess, onNavigateRegister }: LoginCardProps) {
   const { login, isLoading } = useAuth()
-  const [email, setEmail] = useState('')
+  const [identifierInput, setIdentifierInput] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -22,16 +37,30 @@ export function LoginCard({ onSuccess, onNavigateRegister }: LoginCardProps) {
     event.preventDefault()
     setError(null)
 
-    if (!email.trim() || !password.trim()) {
-      setError('Please enter both your email and password.')
+    if (!identifierInput.trim() || !password.trim()) {
+      setError('Please enter both your account/phone and password.')
       return
     }
 
     try {
-      await login({ email: email.trim(), password })
+      const identifier = identifierInput.trim()
+      const payload: LoginPayload = /^\d+$/.test(identifier)
+        ? {
+            loginAs: REGISTER_AS.PHONE,
+            countryCode: '+92',
+            phoneNumber: identifier,
+            password,
+          }
+        : {
+            loginAs: REGISTER_AS.ACCOUNT,
+            accountId: identifier,
+            password,
+          }
+
+      await login(payload)
       onSuccess?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in.')
+      setError(extractErrorMessage(err, 'Unable to sign in.'))
     }
   }
 
@@ -39,19 +68,19 @@ export function LoginCard({ onSuccess, onNavigateRegister }: LoginCardProps) {
     <form className="card auth-card" onSubmit={handleSubmit} noValidate>
       <h1 style={{ marginTop: 0, marginBottom: '0.25rem' }}>Sign in</h1>
       <p className="text-muted" style={{ marginTop: 0, marginBottom: '1.5rem' }}>
-        Demo authentication form powered by the <code>auth</code> feature module.
+        Sign in with your account ID or phone number.
       </p>
 
       <div className="field">
-        <label htmlFor="auth-email">Email</label>
+        <label htmlFor="auth-identifier">Account ID or Phone</label>
         <input
-          id="auth-email"
+          id="auth-identifier"
           className="field-input"
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          type="text"
+          autoComplete="username"
+          placeholder="demo123 or 9876543210"
+          value={identifierInput}
+          onChange={(event) => setIdentifierInput(event.target.value)}
           required
         />
       </div>
