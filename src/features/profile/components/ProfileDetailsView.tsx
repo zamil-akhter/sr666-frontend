@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   Button,
@@ -40,7 +40,24 @@ const AVATAR_GRADIENTS = [
 ] as const
 
 const STORAGE_KEY_PREFIX = 'sr666-profile-details:'
-const MEMBER_ID = '202713715'
+
+function formatIsoDate(value?: string): string {
+  if (!value) return ''
+  return value.length >= 10 ? value.slice(0, 10) : value
+}
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message
+  if (
+    err &&
+    typeof err === 'object' &&
+    'message' in err &&
+    typeof err.message === 'string'
+  ) {
+    return err.message
+  }
+  return fallback
+}
 
 function getEighteenYearsAgoDate(): { iso: string; display: string } {
   const date = new Date()
@@ -87,18 +104,74 @@ export interface ProfileDetailsViewProps {
  * Editable profile details screen accessible to signed-in users from Profile -> Profile.
  */
 export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
-  const { user } = useAuth()
-  const displayName = user?.name ?? 'SR666 Member'
+  const { user, accessToken, refreshUser } = useAuth()
+  const displayName = user?.accountId || user?.name || 'SR666 Member'
+  const memberId = user?.id ?? '—'
   const storageKey = `${STORAGE_KEY_PREFIX}${user?.id ?? 'guest'}`
 
   const [details, setDetails] = useState<StoredProfileDetails>(() =>
     loadStoredDetails(storageKey),
   )
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [isFetching, setIsFetching] = useState(false)
   const [status, setStatus] = useState<{
     message: string
     isError?: boolean
   } | null>(null)
+
+  useEffect(() => {
+    if (!accessToken) return
+
+    let isCancelled = false
+
+    Promise.resolve()
+      .then(() => {
+        if (!isCancelled) {
+          setIsFetching(true)
+        }
+        return refreshUser()
+      })
+      .then((backendUser) => {
+        if (isCancelled || !backendUser) return
+
+        const formattedDob = formatIsoDate(backendUser.dateOfBirth)
+        const formattedPhone =
+          backendUser.countryCode && backendUser.phoneNumber
+            ? `${backendUser.countryCode} ${backendUser.phoneNumber}`
+            : ''
+
+        setDetails((prev) => {
+          const nextDetails: StoredProfileDetails = {
+            ...prev,
+            nickname: backendUser.nickName ?? prev.nickname,
+            phone: formattedPhone || prev.phone,
+            whatsapp: backendUser.socialAccounts?.whatsapp ?? prev.whatsapp,
+            facebook: backendUser.socialAccounts?.facebook ?? prev.facebook,
+            telegram: backendUser.socialAccounts?.telegram ?? prev.telegram,
+            dateOfBirth: formattedDob || prev.dateOfBirth,
+            dobLocked: Boolean(formattedDob || prev.dobLocked),
+          }
+          window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
+          return nextDetails
+        })
+      })
+      .catch((err: unknown) => {
+        if (isCancelled) return
+        setStatus({
+          message: extractErrorMessage(err, 'Failed to load profile details.'),
+          isError: true,
+        })
+      })
+      .finally(() => {
+        if (!isCancelled) {
+          setIsFetching(false)
+        }
+      })
+
+    return () => {
+      isCancelled = true
+    }
+  }, [accessToken, refreshUser, storageKey])
 
   const cutoff = useMemo(() => getEighteenYearsAgoDate(), [])
   const avatarInitial = displayName.trim().charAt(0).toUpperCase() || 'U'
@@ -199,7 +272,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                 <CrownIcon width={11} height={11} filled />
                 VIP 0
               </span>
-              <span className="pdetails-id-text">ID: {MEMBER_ID}</span>
+              <span className="pdetails-id-text">ID: {memberId}</span>
               <button
                 type="button"
                 className={cn(
@@ -207,7 +280,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                   copiedKey === 'id' && 'pdetails-inline-copy--copied',
                 )}
                 aria-label="Copy member ID"
-                onClick={() => void handleCopy('id', MEMBER_ID, 'member ID')}
+                onClick={() => void handleCopy('id', memberId, 'member ID')}
               >
                 {copiedKey === 'id' ? (
                   <CheckIcon width={14} height={14} />
@@ -232,7 +305,11 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         </div>
       </section>
 
-      {status ? (
+      {isFetching ? (
+        <p className="pdetails-status" role="status">
+          Loading profile details...
+        </p>
+      ) : status ? (
         <p
           className={cn(
             'pdetails-status',

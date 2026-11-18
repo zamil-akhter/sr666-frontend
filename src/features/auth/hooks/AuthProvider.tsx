@@ -150,6 +150,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
+  const refreshUser = useCallback(async (): Promise<BackendUser | null> => {
+    if (!accessToken) {
+      return null
+    }
+    const response = await authApi.getCurrentUser(accessToken)
+    const backendUser = response.data
+    const nextUser = mapBackendUser(backendUser)
+    setUser(nextUser)
+    saveStoredSession(nextUser, accessToken)
+    return backendUser
+  }, [accessToken])
+
   const demoLogin = useCallback(() => {
     const nextUser: User = {
       id: 'demo-user',
@@ -175,10 +187,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isLoading,
       register,
       login,
+      refreshUser,
       demoLogin,
       logout,
     }),
-    [user, accessToken, isLoading, register, login, demoLogin, logout],
+    [user, accessToken, isLoading, register, login, refreshUser, demoLogin, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

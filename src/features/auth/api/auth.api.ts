@@ -2,7 +2,7 @@ import { apiClient } from '@/lib/apiClient'
 import type { ApiResponse } from '@/types'
 import type {
   AuthResponseData,
-  AuthSession,
+  BackendUser,
   LoginPayload,
   RegisterPayload,
 } from '../types/auth.types'
@@ -21,5 +21,5 @@ export const authApi = {
     apiClient.post<void>('/auth/logout', undefined, { token }),
 
   getCurrentUser: (token: string) =>
-    apiClient.get<ApiResponse<AuthSession['user']>>('/auth/me', { token }),
+    apiClient.get<ApiResponse<BackendUser>>('/user/me', { token }),
 } as const
