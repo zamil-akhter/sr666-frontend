@@ -3,6 +3,7 @@ import type {
   BackendUser,
   LoginPayload,
   RegisterPayload,
+  UpdateMePayload,
   User,
 } from '../types/auth.types'
 
@@ -14,6 +15,7 @@ export interface AuthContextValue {
   register: (payload: RegisterPayload) => Promise<void>
   login: (payload: LoginPayload) => Promise<void>
   refreshUser: () => Promise<BackendUser | null>
+  updateUser: (payload: UpdateMePayload) => Promise<BackendUser | null>
   demoLogin: () => void
   logout: () => void
 }

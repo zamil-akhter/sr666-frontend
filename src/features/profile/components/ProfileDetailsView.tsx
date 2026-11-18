@@ -18,6 +18,7 @@ import {
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { useAuth } from '@/features/auth'
+import type { UpdateMePayload } from '@/features/auth'
 import { cn, copyToClipboard } from '@/utils'
 import './ProfileDetails.css'
 
@@ -104,7 +105,7 @@ export interface ProfileDetailsViewProps {
  * Editable profile details screen accessible to signed-in users from Profile -> Profile.
  */
 export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
-  const { user, accessToken, refreshUser } = useAuth()
+  const { user, accessToken, refreshUser, updateUser } = useAuth()
   const displayName = user?.accountId || user?.name || 'SR666 Member'
   const memberId = user?.id ?? '—'
   const storageKey = `${STORAGE_KEY_PREFIX}${user?.id ?? 'guest'}`
@@ -114,6 +115,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
   )
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [isFetching, setIsFetching] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [status, setStatus] = useState<{
     message: string
     isError?: boolean
@@ -204,8 +206,17 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
     updateField('avatarIndex', (details.avatarIndex + 1) % AVATAR_GRADIENTS.length)
   }
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    const trimmedNickname = details.nickname.trim()
+    if (trimmedNickname && trimmedNickname.length < 2) {
+      setStatus({
+        message: 'Nickname must be at least 2 characters long.',
+        isError: true,
+      })
+      return
+    }
 
     if (details.dateOfBirth && !details.dobLocked) {
       if (details.dateOfBirth > cutoff.iso) {
@@ -217,14 +228,63 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       }
     }
 
-    const nextDetails: StoredProfileDetails = {
-      ...details,
-      dobLocked: Boolean(details.dobLocked || details.dateOfBirth),
+    if (!accessToken) {
+      const nextDetails: StoredProfileDetails = {
+        ...details,
+        nickname: trimmedNickname,
+        dobLocked: Boolean(details.dobLocked || details.dateOfBirth),
+      }
+      setDetails(nextDetails)
+      window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
+      setStatus({ message: 'Profile details saved locally (demo mode).' })
+      return
     }
 
-    setDetails(nextDetails)
-    window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
-    setStatus({ message: 'Profile details saved successfully.' })
+    const socialAccounts: NonNullable<UpdateMePayload['socialAccounts']> = {}
+    if (details.whatsapp.trim()) socialAccounts.whatsapp = details.whatsapp.trim()
+    if (details.facebook.trim()) socialAccounts.facebook = details.facebook.trim()
+    if (details.telegram.trim()) socialAccounts.telegram = details.telegram.trim()
+
+    const payload: UpdateMePayload = {
+      ...(trimmedNickname ? { nickName: trimmedNickname } : {}),
+      ...(!details.dobLocked && details.dateOfBirth
+        ? { dateOfBirth: details.dateOfBirth }
+        : {}),
+      ...(Object.keys(socialAccounts).length > 0 ? { socialAccounts } : {}),
+    }
+
+    setIsSaving(true)
+    setStatus(null)
+    try {
+      const updatedUser = await updateUser(payload)
+      if (updatedUser) {
+        const formattedDob = formatIsoDate(updatedUser.dateOfBirth)
+        const formattedPhone =
+          updatedUser.countryCode && updatedUser.phoneNumber
+            ? `${updatedUser.countryCode} ${updatedUser.phoneNumber}`
+            : ''
+        const nextDetails: StoredProfileDetails = {
+          ...details,
+          nickname: updatedUser.nickName ?? details.nickname,
+          phone: formattedPhone || details.phone,
+          whatsapp: updatedUser.socialAccounts?.whatsapp ?? details.whatsapp,
+          facebook: updatedUser.socialAccounts?.facebook ?? details.facebook,
+          telegram: updatedUser.socialAccounts?.telegram ?? details.telegram,
+          dateOfBirth: formattedDob || details.dateOfBirth,
+          dobLocked: Boolean(formattedDob || details.dobLocked),
+        }
+        setDetails(nextDetails)
+        window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
+      }
+      setStatus({ message: 'Profile details saved successfully.' })
+    } catch (err) {
+      setStatus({
+        message: extractErrorMessage(err, 'Failed to save profile details.'),
+        isError: true,
+      })
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -490,8 +550,8 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         >
           Back
         </Button>
-        <Button type="submit" className="pdetails-action-btn">
-          Save
+        <Button type="submit" className="pdetails-action-btn" disabled={isSaving}>
+          {isSaving ? 'Saving...' : 'Save'}
         </Button>
       </div>
     </form>

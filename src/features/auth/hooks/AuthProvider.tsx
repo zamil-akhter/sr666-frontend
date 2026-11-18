@@ -6,6 +6,7 @@ import type {
   BackendUser,
   LoginPayload,
   RegisterPayload,
+  UpdateMePayload,
   User,
 } from '../types/auth.types'
 
@@ -162,6 +163,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return backendUser
   }, [accessToken])
 
+  const updateUser = useCallback(
+    async (payload: UpdateMePayload): Promise<BackendUser | null> => {
+      if (!accessToken) {
+        return null
+      }
+      const response = await authApi.updateCurrentUser(accessToken, payload)
+      const backendUser = response.data
+      const nextUser = mapBackendUser(backendUser)
+      setUser(nextUser)
+      saveStoredSession(nextUser, accessToken)
+      return backendUser
+    },
+    [accessToken],
+  )
+
   const demoLogin = useCallback(() => {
     const nextUser: User = {
       id: 'demo-user',
@@ -188,10 +204,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       register,
       login,
       refreshUser,
+      updateUser,
       demoLogin,
       logout,
     }),
-    [user, accessToken, isLoading, register, login, refreshUser, demoLogin, logout],
+    [user, accessToken, isLoading, register, login, refreshUser, updateUser, demoLogin, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

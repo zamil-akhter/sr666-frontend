@@ -27,5 +27,6 @@ export type {
   RegisterAs,
   RegisterPayload,
   RegisterResponseData,
+  UpdateMePayload,
   User,
 } from './types/auth.types'

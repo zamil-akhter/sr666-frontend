@@ -5,6 +5,7 @@ import type {
   BackendUser,
   LoginPayload,
   RegisterPayload,
+  UpdateMePayload,
 } from '../types/auth.types'
 
 /**
@@ -22,4 +23,7 @@ export const authApi = {
 
   getCurrentUser: (token: string) =>
     apiClient.get<ApiResponse<BackendUser>>('/user/me', { token }),
+
+  updateCurrentUser: (token: string, payload: UpdateMePayload) =>
+    apiClient.patch<ApiResponse<BackendUser>>('/user/me', payload, { token }),
 } as const

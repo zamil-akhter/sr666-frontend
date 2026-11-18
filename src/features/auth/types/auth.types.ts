@@ -73,6 +73,19 @@ export interface LoginCredentials {
   password: string
 }
 
+export interface UpdateMePayload {
+  nickName?: string
+  email?: string
+  dateOfBirth?: string
+  profilePic?: string
+  socialAccounts?: {
+    whatsapp?: string
+    facebook?: string
+    telegram?: string
+    instagram?: string
+  }
+}
+
 export interface AuthSession {
   user: User
   accessToken: string
