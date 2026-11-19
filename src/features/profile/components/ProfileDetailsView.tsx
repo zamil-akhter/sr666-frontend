@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import {
   Button,
   CheckIcon,
@@ -116,10 +117,6 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [status, setStatus] = useState<{
-    message: string
-    isError?: boolean
-  } | null>(null)
 
   useEffect(() => {
     if (!accessToken) return
@@ -159,10 +156,9 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       })
       .catch((err: unknown) => {
         if (isCancelled) return
-        setStatus({
-          message: extractErrorMessage(err, 'Failed to load profile details.'),
-          isError: true,
-        })
+        toast.error(
+          extractErrorMessage(err, 'Failed to load profile details.'),
+        )
       })
       .finally(() => {
         if (!isCancelled) {
@@ -183,22 +179,18 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
     value: StoredProfileDetails[K],
   ) {
     setDetails((prev) => ({ ...prev, [key]: value }))
-    setStatus(null)
   }
 
   async function handleCopy(key: string, value: string, label: string) {
     const success = await copyToClipboard(value)
     if (success) {
       setCopiedKey(key)
-      setStatus({ message: `Copied ${label} to clipboard.` })
+      toast.success(`Copied ${label} to clipboard.`)
       window.setTimeout(() => {
         setCopiedKey((prev) => (prev === key ? null : prev))
       }, 1800)
     } else {
-      setStatus({
-        message: `Could not copy ${label}. Please try again.`,
-        isError: true,
-      })
+      toast.error(`Could not copy ${label}. Please try again.`)
     }
   }
 
@@ -211,19 +203,15 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
 
     const trimmedNickname = details.nickname.trim()
     if (trimmedNickname && trimmedNickname.length < 2) {
-      setStatus({
-        message: 'Nickname must be at least 2 characters long.',
-        isError: true,
-      })
+      toast.error('Nickname must be at least 2 characters long.')
       return
     }
 
     if (details.dateOfBirth && !details.dobLocked) {
       if (details.dateOfBirth > cutoff.iso) {
-        setStatus({
-          message: `You must be at least 18 years old (born on or before ${cutoff.display}).`,
-          isError: true,
-        })
+        toast.error(
+          `You must be at least 18 years old (born on or before ${cutoff.display}).`,
+        )
         return
       }
     }
@@ -236,7 +224,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       }
       setDetails(nextDetails)
       window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
-      setStatus({ message: 'Profile details saved locally (demo mode).' })
+      toast.success('Profile details saved locally (demo mode).')
       return
     }
 
@@ -254,7 +242,6 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
     }
 
     setIsSaving(true)
-    setStatus(null)
     try {
       const updatedUser = await updateUser(payload)
       if (updatedUser) {
@@ -275,13 +262,12 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         }
         setDetails(nextDetails)
         window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
+        toast.success('Profile details saved successfully.')
       }
-      setStatus({ message: 'Profile details saved successfully.' })
     } catch (err) {
-      setStatus({
-        message: extractErrorMessage(err, 'Failed to save profile details.'),
-        isError: true,
-      })
+      toast.error(
+        extractErrorMessage(err, 'Failed to save profile details.'),
+      )
     } finally {
       setIsSaving(false)
     }
@@ -368,16 +354,6 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       {isFetching ? (
         <p className="pdetails-status" role="status">
           Loading profile details...
-        </p>
-      ) : status ? (
-        <p
-          className={cn(
-            'pdetails-status',
-            status.isError && 'pdetails-status--error',
-          )}
-          role={status.isError ? 'alert' : 'status'}
-        >
-          {status.message}
         </p>
       ) : null}
 
