@@ -144,6 +144,7 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
           onConfirm={() => {
             setIsLogoutModalOpen(false)
             logout()
+            window.scrollTo({ top: 0, behavior: 'smooth' })
           }}
         />
       ) : null}
