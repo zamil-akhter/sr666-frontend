@@ -104,6 +104,13 @@ export function AppRoutes() {
     null,
   )
 
+  const needsAuthRedirect = !isAuthenticated && isProtectedRoute(backgroundPath)
+  const effectiveBackgroundPath = needsAuthRedirect
+    ? ROUTES.PROFILE
+    : backgroundPath
+  const effectiveAuthModalTab =
+    authModalTab ?? (needsAuthRedirect ? 'login' : null)
+
   useEffect(() => {
     function handlePopState() {
       const next = resolveRoutePath(window.location.pathname)
@@ -162,10 +169,17 @@ export function AppRoutes() {
   const closeAuthModal = useCallback(() => {
     setAuthModalTab(null)
     setPendingPath(null)
+    if (needsAuthRedirect) {
+      setBackgroundPath(ROUTES.PROFILE)
+      if (window.location.pathname !== ROUTES.PROFILE) {
+        window.history.replaceState(null, '', ROUTES.PROFILE)
+      }
+      return
+    }
     if (window.location.pathname !== backgroundPath) {
       window.history.replaceState(null, '', backgroundPath)
     }
-  }, [backgroundPath])
+  }, [backgroundPath, needsAuthRedirect])
 
   const handleAuthSuccess = useCallback(
     (mode: AuthModalTab) => {
@@ -183,7 +197,7 @@ export function AppRoutes() {
   )
 
   function renderPage() {
-    switch (backgroundPath) {
+    switch (effectiveBackgroundPath) {
       case ROUTES.PROMO:
         return <PromoPage onNavigate={navigate} />
       case ROUTES.DEPOSIT:
@@ -218,30 +232,30 @@ export function AppRoutes() {
   return (
     <>
       <MainLayout
-        currentPath={backgroundPath}
+        currentPath={effectiveBackgroundPath}
         onNavigate={navigate}
         hideMobileHeader={
-          backgroundPath === ROUTES.HOME ||
-          backgroundPath === ROUTES.PROMO ||
-          backgroundPath === ROUTES.PROFILE ||
-          backgroundPath === ROUTES.PROFILE_EDIT ||
-          backgroundPath === ROUTES.SECURITY ||
-          backgroundPath === ROUTES.LOGIN_PASSWORD ||
-          backgroundPath === ROUTES.WITHDRAWAL_PASSWORD ||
-          backgroundPath === ROUTES.GOOGLE_AUTH ||
-          backgroundPath === ROUTES.THIRD_PARTY ||
-          backgroundPath === ROUTES.SECURITY_QUESTION ||
-          backgroundPath === ROUTES.INVITE ||
-          backgroundPath === ROUTES.SUPPORT
+          effectiveBackgroundPath === ROUTES.HOME ||
+          effectiveBackgroundPath === ROUTES.PROMO ||
+          effectiveBackgroundPath === ROUTES.PROFILE ||
+          effectiveBackgroundPath === ROUTES.PROFILE_EDIT ||
+          effectiveBackgroundPath === ROUTES.SECURITY ||
+          effectiveBackgroundPath === ROUTES.LOGIN_PASSWORD ||
+          effectiveBackgroundPath === ROUTES.WITHDRAWAL_PASSWORD ||
+          effectiveBackgroundPath === ROUTES.GOOGLE_AUTH ||
+          effectiveBackgroundPath === ROUTES.THIRD_PARTY ||
+          effectiveBackgroundPath === ROUTES.SECURITY_QUESTION ||
+          effectiveBackgroundPath === ROUTES.INVITE ||
+          effectiveBackgroundPath === ROUTES.SUPPORT
         }
       >
         {renderPage()}
       </MainLayout>
 
-      {authModalTab ? (
+      {effectiveAuthModalTab ? (
         <AuthModal
-          key={authModalTab}
-          initialTab={authModalTab}
+          key={effectiveAuthModalTab}
+          initialTab={effectiveAuthModalTab}
           onClose={closeAuthModal}
           onSuccess={handleAuthSuccess}
           onNavigate={navigate}

@@ -12,10 +12,12 @@ export interface AuthContextValue {
   accessToken: string | null
   isAuthenticated: boolean
   isLoading: boolean
+  sessionNotice: string | null
   register: (payload: RegisterPayload) => Promise<void>
   login: (payload: LoginPayload) => Promise<void>
   refreshUser: () => Promise<BackendUser | null>
   updateUser: (payload: UpdateMePayload) => Promise<BackendUser | null>
+  clearSessionNotice: () => void
   demoLogin: () => void
   logout: () => void
 }

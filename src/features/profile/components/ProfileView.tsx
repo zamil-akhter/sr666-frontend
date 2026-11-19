@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeftIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
@@ -29,12 +29,20 @@ export interface ProfileViewProps {
  * Responsive profile overview matching the mobile layout and adapting to a two-column desktop view.
  */
 export function ProfileView({ onNavigate }: ProfileViewProps) {
-  const { isAuthenticated, logout } = useAuth()
+  const { isAuthenticated, accessToken, refreshUser, logout, sessionNotice } =
+    useAuth()
   const { preference, schedule, setPreference } = useTheme()
   const [notice, setNotice] = useState<string | null>(null)
   const [isNightModalOpen, setIsNightModalOpen] = useState(false)
   const [isFindUsModalOpen, setIsFindUsModalOpen] = useState(false)
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
+
+  useEffect(() => {
+    if (!accessToken) return
+    refreshUser().catch(() => {
+      // Ignore transient network errors here; 401/deleted users auto-logout inside AuthProvider.
+    })
+  }, [accessToken, refreshUser])
 
   const visibleMenuItems = isAuthenticated
     ? PROFILE_MENU_ITEMS
@@ -94,9 +102,9 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
 
       <ProfileHeader onNavigate={onNavigate} />
 
-      {notice ? (
+      {notice || sessionNotice ? (
         <div className="profile-feedback-banner" role="status">
-          {notice}
+          {notice ?? sessionNotice}
         </div>
       ) : null}
 

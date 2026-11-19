@@ -12,6 +12,31 @@ import type {
 
 const AUTH_USER_STORAGE_KEY = 'sr666-auth-user'
 const AUTH_TOKEN_STORAGE_KEY = 'sr666-auth-token'
+const PROFILE_DETAILS_STORAGE_PREFIX = 'sr666-profile-details:'
+const DELETED_OR_EXPIRED_NOTICE =
+  'Your account was removed or your session has expired. Please sign in again.'
+
+function isUnauthorizedOrDeletedError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false
+  const candidate = err as { status?: unknown; message?: unknown }
+  if (candidate.status === 401) return true
+  if (
+    typeof candidate.message === 'string' &&
+    candidate.message.toLowerCase().includes('user not found')
+  ) {
+    return true
+  }
+  return false
+}
+
+function clearCachedProfileDetails(userId?: string): void {
+  if (typeof window === 'undefined' || !userId) return
+  try {
+    window.localStorage.removeItem(`${PROFILE_DETAILS_STORAGE_PREFIX}${userId}`)
+  } catch {
+    // Ignore storage errors gracefully.
+  }
+}
 
 function mapBackendUser(backendUser: BackendUser): User {
   const phoneDisplay =
@@ -104,6 +129,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [accessToken, setAccessToken] = useState<string | null>(() =>
     loadStoredToken(),
   )
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
@@ -123,6 +149,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
+  const clearSessionNotice = useCallback(() => {
+    setSessionNotice(null)
+  }, [])
+
+  const invalidateSession = useCallback(
+    (noticeMessage?: string) => {
+      clearCachedProfileDetails(user?.id)
+      setUser(null)
+      setAccessToken(null)
+      saveStoredSession(null, null)
+      if (noticeMessage) {
+        setSessionNotice(noticeMessage)
+      }
+    },
+    [user?.id],
+  )
+
   const register = useCallback(async (payload: RegisterPayload) => {
     setIsLoading(true)
     try {
@@ -131,6 +174,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const nextToken = response.data.accessToken
       setUser(nextUser)
       setAccessToken(nextToken)
+      setSessionNotice(null)
       saveStoredSession(nextUser, nextToken)
     } finally {
       setIsLoading(false)
@@ -145,6 +189,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const nextToken = response.data.accessToken
       setUser(nextUser)
       setAccessToken(nextToken)
+      setSessionNotice(null)
       saveStoredSession(nextUser, nextToken)
     } finally {
       setIsLoading(false)
@@ -155,27 +200,43 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!accessToken) {
       return null
     }
-    const response = await authApi.getCurrentUser(accessToken)
-    const backendUser = response.data
-    const nextUser = mapBackendUser(backendUser)
-    setUser(nextUser)
-    saveStoredSession(nextUser, accessToken)
-    return backendUser
-  }, [accessToken])
+    try {
+      const response = await authApi.getCurrentUser(accessToken)
+      const backendUser = response.data
+      const nextUser = mapBackendUser(backendUser)
+      setUser(nextUser)
+      saveStoredSession(nextUser, accessToken)
+      return backendUser
+    } catch (err) {
+      if (isUnauthorizedOrDeletedError(err)) {
+        invalidateSession(DELETED_OR_EXPIRED_NOTICE)
+        return null
+      }
+      throw err
+    }
+  }, [accessToken, invalidateSession])
 
   const updateUser = useCallback(
     async (payload: UpdateMePayload): Promise<BackendUser | null> => {
       if (!accessToken) {
         return null
       }
-      const response = await authApi.updateCurrentUser(accessToken, payload)
-      const backendUser = response.data
-      const nextUser = mapBackendUser(backendUser)
-      setUser(nextUser)
-      saveStoredSession(nextUser, accessToken)
-      return backendUser
+      try {
+        const response = await authApi.updateCurrentUser(accessToken, payload)
+        const backendUser = response.data
+        const nextUser = mapBackendUser(backendUser)
+        setUser(nextUser)
+        saveStoredSession(nextUser, accessToken)
+        return backendUser
+      } catch (err) {
+        if (isUnauthorizedOrDeletedError(err)) {
+          invalidateSession(DELETED_OR_EXPIRED_NOTICE)
+          return null
+        }
+        throw err
+      }
     },
-    [accessToken],
+    [accessToken, invalidateSession],
   )
 
   const demoLogin = useCallback(() => {
@@ -186,14 +247,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
     setUser(nextUser)
     setAccessToken(null)
+    setSessionNotice(null)
     saveStoredSession(nextUser, null)
   }, [])
 
   const logout = useCallback(() => {
-    setUser(null)
-    setAccessToken(null)
-    saveStoredSession(null, null)
-  }, [])
+    setSessionNotice(null)
+    invalidateSession()
+  }, [invalidateSession])
 
   const value = useMemo(
     () => ({
@@ -201,14 +262,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
       accessToken,
       isAuthenticated: user !== null,
       isLoading,
+      sessionNotice,
       register,
       login,
       refreshUser,
       updateUser,
+      clearSessionNotice,
       demoLogin,
       logout,
     }),
-    [user, accessToken, isLoading, register, login, refreshUser, updateUser, demoLogin, logout],
+    [
+      user,
+      accessToken,
+      isLoading,
+      sessionNotice,
+      register,
+      login,
+      refreshUser,
+      updateUser,
+      clearSessionNotice,
+      demoLogin,
+      logout,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

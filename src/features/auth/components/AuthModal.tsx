@@ -50,7 +50,7 @@ function PakistanFlagIcon() {
  * Centered login and registration modal displayed over a blurred backdrop.
  */
 export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate }: AuthModalProps) {
-  const { register, login, demoLogin, isLoading } = useAuth();
+  const { register, login, demoLogin, isLoading, sessionNotice, clearSessionNotice } = useAuth();
   const [activeTab, setActiveTab] = useState<AuthModalTab>(initialTab);
   const [identifierMode, setIdentifierMode] = useState<IdentifierMode>("phone");
   const [authMethod, setAuthMethod] = useState<AuthMethod>("password");
@@ -84,6 +84,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        clearSessionNotice();
         onClose();
       }
     }
@@ -93,7 +94,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, clearSessionNotice]);
 
   function handleTabChange(nextTab: AuthModalTab) {
     setActiveTab(nextTab);
@@ -490,6 +491,10 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
               {error ? (
                 <p className="auth-modal-error" role="alert">
                   {error}
+                </p>
+              ) : sessionNotice ? (
+                <p className="auth-modal-error" role="alert">
+                  {sessionNotice}
                 </p>
               ) : null}
 
