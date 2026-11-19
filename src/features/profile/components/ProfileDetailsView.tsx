@@ -467,9 +467,12 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                   className="pdetails-input"
                   placeholder="Enter your WhatsApp ID"
                   aria-label="WhatsApp ID"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={details.whatsapp}
                   onChange={(event) =>
-                    updateField('whatsapp', event.target.value)
+                    updateField('whatsapp', event.target.value.toLowerCase())
                   }
                 />
               </div>
@@ -487,9 +490,12 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                   className="pdetails-input"
                   placeholder="Please enter Facebook account"
                   aria-label="Facebook account"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={details.facebook}
                   onChange={(event) =>
-                    updateField('facebook', event.target.value)
+                    updateField('facebook', event.target.value.toLowerCase())
                   }
                 />
               </div>
@@ -507,9 +513,12 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                   className="pdetails-input"
                   placeholder="Enter Telegram account, e.g. @xxxx"
                   aria-label="Telegram account"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={details.telegram}
                   onChange={(event) =>
-                    updateField('telegram', event.target.value)
+                    updateField('telegram', event.target.value.toLowerCase())
                   }
                 />
               </div>
