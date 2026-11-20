@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { authApi } from '../api/auth.api'
 import { AuthContext } from './AuthContext'
+import { DISPLAY_NAME_PREFERENCE } from '../types/auth.types'
 import type {
   BackendUser,
+  DisplayNamePreference,
   LoginPayload,
   RegisterPayload,
   UpdateMePayload,
@@ -38,16 +40,49 @@ function clearCachedProfileDetails(userId?: string): void {
   }
 }
 
+function resolveDisplayName(
+  backendUser: BackendUser,
+  preference: DisplayNamePreference,
+  phoneDisplay?: string,
+  emailName?: string,
+): string {
+  const fallback =
+    backendUser.nickName ||
+    backendUser.accountId ||
+    phoneDisplay ||
+    emailName ||
+    backendUser.id
+
+  switch (preference) {
+    case DISPLAY_NAME_PREFERENCE.ID:
+      return backendUser.id
+    case DISPLAY_NAME_PREFERENCE.PHONE:
+      return phoneDisplay || fallback
+    case DISPLAY_NAME_PREFERENCE.ACCOUNT_ID:
+      return backendUser.accountId || fallback
+    case DISPLAY_NAME_PREFERENCE.NICKNAME:
+    default:
+      return backendUser.nickName || fallback
+  }
+}
+
 function mapBackendUser(backendUser: BackendUser): User {
   const phoneDisplay =
     backendUser.countryCode && backendUser.phoneNumber
       ? `${backendUser.countryCode}${backendUser.phoneNumber}`
       : undefined
   const emailName = backendUser.email?.split('@')[0]
+  const displayNamePreference =
+    backendUser.displayNamePreference ?? DISPLAY_NAME_PREFERENCE.NICKNAME
 
   return {
     id: backendUser.id,
-    name: backendUser.nickName || backendUser.accountId || phoneDisplay || emailName || 'User',
+    name: resolveDisplayName(
+      backendUser,
+      displayNamePreference,
+      phoneDisplay,
+      emailName,
+    ),
     email: backendUser.email ?? phoneDisplay ?? backendUser.accountId ?? '',
     registerAs: backendUser.registerAs,
     countryCode: backendUser.countryCode,
@@ -56,6 +91,7 @@ function mapBackendUser(backendUser: BackendUser): User {
     isPhoneVerified: backendUser.isPhoneVerified,
     isEmailVerified: backendUser.isEmailVerified,
     nickName: backendUser.nickName,
+    displayNamePreference,
   }
 }
 
@@ -81,6 +117,7 @@ function loadStoredUser(): User | null {
         isPhoneVerified: parsed.isPhoneVerified,
         isEmailVerified: parsed.isEmailVerified,
         nickName: parsed.nickName,
+        displayNamePreference: parsed.displayNamePreference,
       }
     }
   } catch {

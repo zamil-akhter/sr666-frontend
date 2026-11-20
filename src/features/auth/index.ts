@@ -17,11 +17,12 @@ export type {
   PasswordStrengthResult,
   PasswordStrengthScore,
 } from './utils/passwordStrength'
-export { REGISTER_AS } from './types/auth.types'
+export { DISPLAY_NAME_PREFERENCE, REGISTER_AS } from './types/auth.types'
 export type {
   AuthResponseData,
   AuthSession,
   BackendUser,
+  DisplayNamePreference,
   LoginCredentials,
   LoginPayload,
   RegisterAs,

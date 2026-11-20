@@ -5,6 +5,16 @@ export const REGISTER_AS = {
 
 export type RegisterAs = (typeof REGISTER_AS)[keyof typeof REGISTER_AS]
 
+export const DISPLAY_NAME_PREFERENCE = {
+  NICKNAME: 'NICKNAME',
+  ID: 'ID',
+  PHONE: 'PHONE',
+  ACCOUNT_ID: 'ACCOUNT_ID',
+} as const
+
+export type DisplayNamePreference =
+  (typeof DISPLAY_NAME_PREFERENCE)[keyof typeof DISPLAY_NAME_PREFERENCE]
+
 export interface User {
   id: string
   name: string
@@ -16,6 +26,7 @@ export interface User {
   isPhoneVerified?: boolean
   isEmailVerified?: boolean
   nickName?: string
+  displayNamePreference?: DisplayNamePreference
 }
 
 export interface BackendUser {
@@ -30,6 +41,7 @@ export interface BackendUser {
   agreedToTerms: boolean
   agreedToTermsAt: string
   nickName?: string
+  displayNamePreference?: DisplayNamePreference
   dateOfBirth?: string
   socialAccounts: {
     whatsapp?: string
@@ -75,6 +87,7 @@ export interface LoginCredentials {
 
 export interface UpdateMePayload {
   nickName?: string
+  displayNamePreference?: DisplayNamePreference
   email?: string
   dateOfBirth?: string
   profilePic?: string

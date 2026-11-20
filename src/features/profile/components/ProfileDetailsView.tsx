@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { toast } from 'react-toastify'
 import {
   Button,
   CheckIcon,
   ChevronLeftIcon,
+  ChevronRightIcon,
   CopyIcon,
   CrownIcon,
   DeviceIcon,
@@ -18,14 +19,15 @@ import {
 } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
-import { useAuth } from '@/features/auth'
-import type { UpdateMePayload } from '@/features/auth'
+import { DISPLAY_NAME_PREFERENCE, useAuth } from '@/features/auth'
+import type { DisplayNamePreference, UpdateMePayload } from '@/features/auth'
 import { cn, copyToClipboard } from '@/utils'
 import './ProfileDetails.css'
 
 interface StoredProfileDetails {
   avatarIndex: number
   nickname: string
+  displayNamePreference: DisplayNamePreference
   phone: string
   whatsapp: string
   facebook: string
@@ -77,6 +79,7 @@ function loadStoredDetails(storageKey: string): StoredProfileDetails {
   const defaults: StoredProfileDetails = {
     avatarIndex: 0,
     nickname: '',
+    displayNamePreference: DISPLAY_NAME_PREFERENCE.NICKNAME,
     phone: '',
     whatsapp: '',
     facebook: '',
@@ -107,7 +110,6 @@ export interface ProfileDetailsViewProps {
  */
 export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
   const { user, accessToken, refreshUser, updateUser } = useAuth()
-  const displayName = user?.accountId || user?.name || 'SR666 Member'
   const memberId = user?.id ?? '—'
   const storageKey = `${STORAGE_KEY_PREFIX}${user?.id ?? 'guest'}`
 
@@ -115,8 +117,91 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
     loadStoredDetails(storageKey),
   )
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [isDisplayMenuOpen, setIsDisplayMenuOpen] = useState(false)
   const [isFetching, setIsFetching] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const displayDropdownRef = useRef<HTMLDivElement | null>(null)
+
+  const displayNameOptions = useMemo(() => {
+    const phoneValue = details.phone.trim()
+    const accountIdValue = user?.accountId?.trim() ?? ''
+    const nicknameValue = details.nickname.trim()
+
+    return [
+      {
+        value: DISPLAY_NAME_PREFERENCE.NICKNAME,
+        label: 'Nickname (Default)',
+        preview: nicknameValue || 'Not set yet',
+        available: true,
+      },
+      {
+        value: DISPLAY_NAME_PREFERENCE.ID,
+        label: 'User ID (_id)',
+        preview: memberId,
+        available: Boolean(user?.id),
+      },
+      {
+        value: DISPLAY_NAME_PREFERENCE.PHONE,
+        label: 'Phone Number',
+        preview: phoneValue || 'Not linked',
+        available: Boolean(phoneValue),
+      },
+      {
+        value: DISPLAY_NAME_PREFERENCE.ACCOUNT_ID,
+        label: 'Account ID',
+        preview: accountIdValue || 'Not linked',
+        available: Boolean(accountIdValue),
+      },
+    ] as const
+  }, [details.nickname, details.phone, memberId, user?.accountId, user?.id])
+
+  const selectedDisplayName = useMemo(() => {
+    const phoneValue = details.phone.trim()
+    const accountIdValue = user?.accountId?.trim() ?? ''
+    const nicknameValue = details.nickname.trim()
+    const fallback =
+      nicknameValue || accountIdValue || phoneValue || user?.name || 'SR666 Member'
+
+    switch (details.displayNamePreference) {
+      case DISPLAY_NAME_PREFERENCE.ID:
+        return memberId
+      case DISPLAY_NAME_PREFERENCE.PHONE:
+        return phoneValue || fallback
+      case DISPLAY_NAME_PREFERENCE.ACCOUNT_ID:
+        return accountIdValue || fallback
+      case DISPLAY_NAME_PREFERENCE.NICKNAME:
+      default:
+        return nicknameValue || fallback
+    }
+  }, [details.displayNamePreference, details.nickname, details.phone, memberId, user?.accountId, user?.name])
+
+  const displayName = selectedDisplayName
+
+  useEffect(() => {
+    if (!isDisplayMenuOpen) return
+
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        displayDropdownRef.current &&
+        !displayDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDisplayMenuOpen(false)
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsDisplayMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isDisplayMenuOpen])
 
   useEffect(() => {
     if (!accessToken) return
@@ -143,6 +228,9 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
           const nextDetails: StoredProfileDetails = {
             ...prev,
             nickname: backendUser.nickName ?? prev.nickname,
+            displayNamePreference:
+              backendUser.displayNamePreference ??
+              DISPLAY_NAME_PREFERENCE.NICKNAME,
             phone: formattedPhone || prev.phone,
             whatsapp: backendUser.socialAccounts?.whatsapp ?? prev.whatsapp,
             facebook: backendUser.socialAccounts?.facebook ?? prev.facebook,
@@ -235,6 +323,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
 
     const payload: UpdateMePayload = {
       ...(trimmedNickname ? { nickName: trimmedNickname } : {}),
+      displayNamePreference: details.displayNamePreference,
       ...(!details.dobLocked && details.dateOfBirth
         ? { dateOfBirth: details.dateOfBirth }
         : {}),
@@ -253,6 +342,8 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         const nextDetails: StoredProfileDetails = {
           ...details,
           nickname: updatedUser.nickName ?? details.nickname,
+          displayNamePreference:
+            updatedUser.displayNamePreference ?? details.displayNamePreference,
           phone: formattedPhone || details.phone,
           whatsapp: updatedUser.socialAccounts?.whatsapp ?? details.whatsapp,
           facebook: updatedUser.socialAccounts?.facebook ?? details.facebook,
@@ -359,38 +450,108 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
 
       <div className="pdetails-grid">
         <section className="pdetails-card" aria-label="Basic information">
-          <div>
-            <label htmlFor="profile-display-name" className="pdetails-section-label">
-              Display Name
-            </label>
-            <div className="pdetails-field pdetails-field--readonly">
-              <span className="pdetails-field-icon">
-                <UserIcon width={18} height={18} filled />
-              </span>
-              <input
-                id="profile-display-name"
-                type="text"
-                className="pdetails-input"
-                value={displayName}
-                readOnly
-              />
-              <button
-                type="button"
+          <div ref={displayDropdownRef}>
+            <span className="pdetails-section-label">Display Name</span>
+            <div className="pdetails-select-wrap">
+              <div
                 className={cn(
-                  'pdetails-inline-copy',
-                  copiedKey === 'name' && 'pdetails-inline-copy--copied',
+                  'pdetails-select-trigger',
+                  isDisplayMenuOpen && 'pdetails-select-trigger--open',
                 )}
-                aria-label="Copy display name"
-                onClick={() =>
-                  void handleCopy('name', displayName, 'display name')
-                }
               >
-                {copiedKey === 'name' ? (
-                  <CheckIcon width={14} height={14} />
-                ) : (
-                  <CopyIcon width={14} height={14} />
-                )}
-              </button>
+                <button
+                  type="button"
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--space-2)',
+                    border: 0,
+                    background: 'transparent',
+                    padding: '0.65rem 0',
+                    textAlign: 'left',
+                    color: 'inherit',
+                    cursor: 'pointer',
+                  }}
+                  aria-haspopup="listbox"
+                  aria-expanded={isDisplayMenuOpen}
+                  onClick={() => setIsDisplayMenuOpen((prev) => !prev)}
+                >
+                  <span className="pdetails-field-icon">
+                    <UserIcon width={18} height={18} filled />
+                  </span>
+                  <span className="pdetails-select-value">{displayName}</span>
+                  <ChevronRightIcon
+                    width={16}
+                    height={16}
+                    className={cn(
+                      'pdetails-select-chevron',
+                      isDisplayMenuOpen && 'pdetails-select-chevron--open',
+                    )}
+                  />
+                </button>
+                <button
+                  type="button"
+                  className={cn(
+                    'pdetails-inline-copy',
+                    copiedKey === 'name' && 'pdetails-inline-copy--copied',
+                  )}
+                  aria-label="Copy display name"
+                  onClick={() =>
+                    void handleCopy('name', displayName, 'display name')
+                  }
+                >
+                  {copiedKey === 'name' ? (
+                    <CheckIcon width={14} height={14} />
+                  ) : (
+                    <CopyIcon width={14} height={14} />
+                  )}
+                </button>
+              </div>
+
+              {isDisplayMenuOpen ? (
+                <ul
+                  className="pdetails-dropdown"
+                  role="listbox"
+                  aria-label="Choose what to show as Display Name"
+                >
+                  {displayNameOptions.map((option) => {
+                    const isSelected =
+                      details.displayNamePreference === option.value
+                    return (
+                      <li
+                        key={option.value}
+                        role="option"
+                        aria-selected={isSelected}
+                      >
+                        <button
+                          type="button"
+                          disabled={!option.available}
+                          className={cn(
+                            'pdetails-option',
+                            isSelected && 'pdetails-option--selected',
+                          )}
+                          onClick={() => {
+                            updateField('displayNamePreference', option.value)
+                            setIsDisplayMenuOpen(false)
+                          }}
+                        >
+                          <span className="pdetails-option-meta">
+                            <span className="pdetails-option-label">
+                              {option.label}
+                            </span>
+                            <span className="pdetails-option-preview">
+                              {option.preview}
+                            </span>
+                          </span>
+                          {isSelected ? <CheckIcon width={16} height={16} /> : null}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : null}
             </div>
           </div>
 
