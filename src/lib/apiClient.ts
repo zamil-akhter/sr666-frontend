@@ -1,4 +1,5 @@
 import { env } from '@/config/env'
+import { getDeviceHeaders } from '@/utils'
 import type { ApiError } from '@/types'
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
@@ -18,6 +19,12 @@ async function request<T>(
   const url = `${env.apiBaseUrl.replace(/\/$/, '')}/${endpoint.replace(/^\//, '')}`
 
   const requestHeaders = new Headers(headers)
+  const deviceHeaders = getDeviceHeaders()
+  for (const [key, value] of Object.entries(deviceHeaders)) {
+    if (!requestHeaders.has(key)) {
+      requestHeaders.set(key, value)
+    }
+  }
   if (!requestHeaders.has('Content-Type') && body !== undefined) {
     requestHeaders.set('Content-Type', 'application/json')
   }

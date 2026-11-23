@@ -1,4 +1,5 @@
 export { cn } from './cn'
 export { copyToClipboard } from './copyToClipboard'
+export { getDeviceHeaders } from './deviceMetadata'
 export { formatDate } from './formatDate'
 export { installTapFeedback } from './tapFeedback'
