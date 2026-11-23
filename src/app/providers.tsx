@@ -20,7 +20,7 @@ export function AppProviders({ children }: AppProvidersProps) {
       <AuthProvider>
         {children}
         <ToastContainer
-          position="top-center"
+          position="top-right"
           autoClose={2500}
           hideProgressBar={false}
           newestOnTop
