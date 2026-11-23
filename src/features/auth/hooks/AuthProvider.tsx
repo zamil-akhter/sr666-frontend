@@ -92,6 +92,8 @@ function mapBackendUser(backendUser: BackendUser): User {
     isEmailVerified: backendUser.isEmailVerified,
     nickName: backendUser.nickName,
     displayNamePreference,
+    themePreference: backendUser.themePreference,
+    themeSchedule: backendUser.themeSchedule,
   }
 }
 
@@ -118,6 +120,8 @@ function loadStoredUser(): User | null {
         isEmailVerified: parsed.isEmailVerified,
         nickName: parsed.nickName,
         displayNamePreference: parsed.displayNamePreference,
+        themePreference: parsed.themePreference,
+        themeSchedule: parsed.themeSchedule,
       }
     }
   } catch {

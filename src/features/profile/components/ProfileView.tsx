@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
 import { ChevronLeftIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
-import { useAuth } from '@/features/auth'
+import { THEME_PREFERENCE, useAuth } from '@/features/auth'
+import type { BackendThemePreference } from '@/features/auth'
 import { useTheme } from '@/hooks'
 import type { ThemePreference, ThemeSchedule } from '@/hooks'
 import {
@@ -25,12 +27,46 @@ export interface ProfileViewProps {
   onNavigate: (path: AppRoutePath) => void
 }
 
+function toBackendTheme(preference: ThemePreference): BackendThemePreference {
+  switch (preference) {
+    case 'light':
+      return THEME_PREFERENCE.LIGHT
+    case 'dark':
+      return THEME_PREFERENCE.DARK
+    case 'scheduled':
+      return THEME_PREFERENCE.SCHEDULED
+    case 'system':
+    default:
+      return THEME_PREFERENCE.SYSTEM
+  }
+}
+
+function fromBackendTheme(preference: BackendThemePreference): ThemePreference {
+  switch (preference) {
+    case THEME_PREFERENCE.LIGHT:
+      return 'light'
+    case THEME_PREFERENCE.DARK:
+      return 'dark'
+    case THEME_PREFERENCE.SCHEDULED:
+      return 'scheduled'
+    case THEME_PREFERENCE.SYSTEM:
+    default:
+      return 'system'
+  }
+}
+
 /**
  * Responsive profile overview matching the mobile layout and adapting to a two-column desktop view.
  */
 export function ProfileView({ onNavigate }: ProfileViewProps) {
-  const { isAuthenticated, accessToken, refreshUser, logout, sessionNotice } =
-    useAuth()
+  const {
+    isAuthenticated,
+    accessToken,
+    refreshUser,
+    updateUser,
+    logout,
+    sessionNotice,
+  } = useAuth()
   const { preference, schedule, setPreference } = useTheme()
   const [notice, setNotice] = useState<string | null>(null)
   const [isNightModalOpen, setIsNightModalOpen] = useState(false)
@@ -39,10 +75,19 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
 
   useEffect(() => {
     if (!accessToken) return
-    refreshUser().catch(() => {
-      // Ignore transient network errors here; 401/deleted users auto-logout inside AuthProvider.
-    })
-  }, [accessToken, refreshUser])
+    refreshUser()
+      .then((backendUser) => {
+        if (backendUser?.themePreference) {
+          setPreference(
+            fromBackendTheme(backendUser.themePreference),
+            backendUser.themeSchedule,
+          )
+        }
+      })
+      .catch(() => {
+        // Ignore transient network errors here; 401/deleted users auto-logout inside AuthProvider.
+      })
+  }, [accessToken, refreshUser, setPreference])
 
   const visibleMenuItems = isAuthenticated
     ? PROFILE_MENU_ITEMS
@@ -79,12 +124,24 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
     setNotice(`${item.label} section is coming soon.`)
   }
 
-  function handleConfirmNightMode(
+  async function handleConfirmNightMode(
     nextPreference: ThemePreference,
     nextSchedule: ThemeSchedule,
   ) {
     setPreference(nextPreference, nextSchedule)
     setIsNightModalOpen(false)
+
+    if (!accessToken) return
+
+    try {
+      await updateUser({
+        themePreference: toBackendTheme(nextPreference),
+        themeSchedule: nextSchedule,
+      })
+      toast.success('Theme preference saved.')
+    } catch {
+      toast.error('Could not sync theme preference with server.')
+    }
   }
 
   return (

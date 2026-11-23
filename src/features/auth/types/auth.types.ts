@@ -15,6 +15,21 @@ export const DISPLAY_NAME_PREFERENCE = {
 export type DisplayNamePreference =
   (typeof DISPLAY_NAME_PREFERENCE)[keyof typeof DISPLAY_NAME_PREFERENCE]
 
+export const THEME_PREFERENCE = {
+  LIGHT: 'LIGHT',
+  DARK: 'DARK',
+  SYSTEM: 'SYSTEM',
+  SCHEDULED: 'SCHEDULED',
+} as const
+
+export type BackendThemePreference =
+  (typeof THEME_PREFERENCE)[keyof typeof THEME_PREFERENCE]
+
+export interface UserThemeSchedule {
+  start: string
+  end: string
+}
+
 export interface User {
   id: string
   name: string
@@ -27,6 +42,8 @@ export interface User {
   isEmailVerified?: boolean
   nickName?: string
   displayNamePreference?: DisplayNamePreference
+  themePreference?: BackendThemePreference
+  themeSchedule?: UserThemeSchedule
 }
 
 export interface BackendUser {
@@ -42,6 +59,8 @@ export interface BackendUser {
   agreedToTermsAt: string
   nickName?: string
   displayNamePreference?: DisplayNamePreference
+  themePreference?: BackendThemePreference
+  themeSchedule?: UserThemeSchedule
   dateOfBirth?: string
   socialAccounts: {
     whatsapp?: string
@@ -88,6 +107,8 @@ export interface LoginCredentials {
 export interface UpdateMePayload {
   nickName?: string
   displayNamePreference?: DisplayNamePreference
+  themePreference?: BackendThemePreference
+  themeSchedule?: Partial<UserThemeSchedule>
   email?: string
   dateOfBirth?: string
   profilePic?: string

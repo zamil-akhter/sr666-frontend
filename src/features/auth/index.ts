@@ -17,10 +17,15 @@ export type {
   PasswordStrengthResult,
   PasswordStrengthScore,
 } from './utils/passwordStrength'
-export { DISPLAY_NAME_PREFERENCE, REGISTER_AS } from './types/auth.types'
+export {
+  DISPLAY_NAME_PREFERENCE,
+  REGISTER_AS,
+  THEME_PREFERENCE,
+} from './types/auth.types'
 export type {
   AuthResponseData,
   AuthSession,
+  BackendThemePreference,
   BackendUser,
   DisplayNamePreference,
   LoginCredentials,
@@ -30,4 +35,5 @@ export type {
   RegisterResponseData,
   UpdateMePayload,
   User,
+  UserThemeSchedule,
 } from './types/auth.types'
