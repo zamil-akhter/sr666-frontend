@@ -124,3 +124,46 @@ export interface AuthSession {
   user: User
   accessToken: string
 }
+
+export interface UserSessionItem {
+  id: string
+  userId: string
+  deviceId?: string
+  clientName?: string
+  clientVersion?: string
+  deviceType: string
+  deviceBrand?: string
+  deviceModel?: string
+  browserName?: string
+  browserVersion?: string
+  browserEngine?: string
+  operatingSystem?: string
+  osVersion?: string
+  userAgent?: string
+  screenResolution?: string
+  language?: string
+  timezone?: string
+  connectionType?: string
+  ipAddress?: string
+  country?: string
+  countryCode?: string
+  state?: string
+  city?: string
+  region?: string
+  latitude?: number
+  longitude?: number
+  loginAt: string
+  lastActiveAt: string
+  expiresAt: string
+  revokedAt?: string
+  revokeReason?: string
+  isActive: boolean
+  isCurrentDevice: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface RevokeSessionResult {
+  id: string
+  isCurrentDevice: boolean
+}

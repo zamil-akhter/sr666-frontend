@@ -5,7 +5,9 @@ import type {
   BackendUser,
   LoginPayload,
   RegisterPayload,
+  RevokeSessionResult,
   UpdateMePayload,
+  UserSessionItem,
 } from '../types/auth.types'
 
 /**
@@ -26,4 +28,19 @@ export const authApi = {
 
   updateCurrentUser: (token: string, payload: UpdateMePayload) =>
     apiClient.patch<ApiResponse<BackendUser>>('/user/me', payload, { token }),
+
+  getSessions: (token: string) =>
+    apiClient.get<ApiResponse<UserSessionItem[]>>('/auth/sessions', { token }),
+
+  getSessionById: (token: string, id: string) =>
+    apiClient.get<ApiResponse<UserSessionItem>>(
+      `/auth/sessions/${encodeURIComponent(id)}`,
+      { token },
+    ),
+
+  revokeSession: (token: string, id: string) =>
+    apiClient.delete<ApiResponse<RevokeSessionResult>>(
+      `/auth/sessions/${encodeURIComponent(id)}`,
+      { token },
+    ),
 } as const

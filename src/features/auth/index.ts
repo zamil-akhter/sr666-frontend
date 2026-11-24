@@ -33,7 +33,9 @@ export type {
   RegisterAs,
   RegisterPayload,
   RegisterResponseData,
+  RevokeSessionResult,
   UpdateMePayload,
   User,
+  UserSessionItem,
   UserThemeSchedule,
 } from './types/auth.types'

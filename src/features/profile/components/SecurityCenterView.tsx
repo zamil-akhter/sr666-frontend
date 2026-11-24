@@ -21,6 +21,7 @@ import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { useAuth } from '@/features/auth'
 import { cn, copyToClipboard } from '@/utils'
+import { ActiveDevicesCard } from './ActiveDevicesCard'
 import './SecurityCenter.css'
 
 type SecurityActionId =
@@ -538,6 +539,8 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
           </section>
         </div>
       </div>
+
+      <ActiveDevicesCard />
 
       {activeAction && activeMeta ? (
         <div
