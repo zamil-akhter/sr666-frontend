@@ -167,3 +167,7 @@ export interface RevokeSessionResult {
   id: string
   isCurrentDevice: boolean
 }
+
+export interface RevokeAllSessionsResult {
+  revokedCount: number
+}

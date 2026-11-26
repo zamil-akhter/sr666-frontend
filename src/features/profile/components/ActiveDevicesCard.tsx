@@ -48,6 +48,7 @@ export function ActiveDevicesCard() {
   const [sessions, setSessions] = useState<UserSessionItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [revokingId, setRevokingId] = useState<string | null>(null)
+  const [isRevokingAll, setIsRevokingAll] = useState(false)
 
   useEffect(() => {
     if (!accessToken) return
@@ -104,6 +105,26 @@ export function ActiveDevicesCard() {
     }
   }
 
+  async function handleRevokeAll() {
+    if (!accessToken) return
+
+    setIsRevokingAll(true)
+    try {
+      const response = await authApi.revokeAllSessions(accessToken)
+      toast.success(
+        response.message ?? 'Logged out from all devices successfully.',
+      )
+      logout()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      toast.error(
+        extractErrorMessage(err, 'Could not log out from all devices.'),
+      )
+    } finally {
+      setIsRevokingAll(false)
+    }
+  }
+
   if (!accessToken) {
     return null
   }
@@ -116,8 +137,18 @@ export function ActiveDevicesCard() {
             <DeviceIcon width={20} height={20} />
           </span>
           <span className="security-row-label">Logged-in Devices</span>
+          <span className="security-devices-count">{sessions.length}</span>
         </span>
-        <span className="security-devices-count">{sessions.length}</span>
+        {sessions.length > 0 ? (
+          <Button
+            variant="secondary"
+            className="security-device-logout-btn security-device-logout-all-btn"
+            disabled={isRevokingAll || revokingId !== null}
+            onClick={() => void handleRevokeAll()}
+          >
+            {isRevokingAll ? 'Logging out...' : 'Log out all'}
+          </Button>
+        ) : null}
       </div>
 
       {isLoading ? (
@@ -143,7 +174,7 @@ export function ActiveDevicesCard() {
               <Button
                 variant="secondary"
                 className="security-device-logout-btn"
-                disabled={revokingId === session.id}
+                disabled={isRevokingAll || revokingId === session.id}
                 onClick={() => void handleRevoke(session)}
               >
                 {revokingId === session.id ? 'Logging out...' : 'Log out'}

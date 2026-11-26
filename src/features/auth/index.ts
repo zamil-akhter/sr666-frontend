@@ -33,6 +33,7 @@ export type {
   RegisterAs,
   RegisterPayload,
   RegisterResponseData,
+  RevokeAllSessionsResult,
   RevokeSessionResult,
   UpdateMePayload,
   User,

@@ -485,6 +485,11 @@
   white-space: nowrap;
 }
 
+.security-device-logout-all-btn {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
 /* Desktop layout */
 @media (min-width: 768px) {
   .security-mobile-bar {

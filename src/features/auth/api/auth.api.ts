@@ -5,6 +5,7 @@ import type {
   BackendUser,
   LoginPayload,
   RegisterPayload,
+  RevokeAllSessionsResult,
   RevokeSessionResult,
   UpdateMePayload,
   UserSessionItem,
@@ -43,4 +44,9 @@ export const authApi = {
       `/auth/sessions/${encodeURIComponent(id)}`,
       { token },
     ),
+
+  revokeAllSessions: (token: string) =>
+    apiClient.delete<ApiResponse<RevokeAllSessionsResult>>('/auth/sessions', {
+      token,
+    }),
 } as const
