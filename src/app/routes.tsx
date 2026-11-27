@@ -9,6 +9,7 @@ import {
   GoogleAuthPage,
   HomePage,
   InvitePage,
+  LoginDevicePage,
   LoginPasswordPage,
   NotFoundPage,
   ProfileEditPage,
@@ -47,6 +48,8 @@ function resolveRoutePath(pathname: string): AppRoutePath {
       return ROUTES.THIRD_PARTY
     case ROUTES.SECURITY_QUESTION:
       return ROUTES.SECURITY_QUESTION
+    case ROUTES.LOGIN_DEVICE:
+      return ROUTES.LOGIN_DEVICE
     case ROUTES.INVITE:
       return ROUTES.INVITE
     case ROUTES.LOGIN:
@@ -73,7 +76,8 @@ function isProtectedRoute(path: AppRoutePath): boolean {
     path === ROUTES.WITHDRAWAL_PASSWORD ||
     path === ROUTES.GOOGLE_AUTH ||
     path === ROUTES.THIRD_PARTY ||
-    path === ROUTES.SECURITY_QUESTION
+    path === ROUTES.SECURITY_QUESTION ||
+    path === ROUTES.LOGIN_DEVICE
   )
 }
 
@@ -220,6 +224,8 @@ export function AppRoutes() {
         return <ThirdPartyPage onNavigate={navigate} />
       case ROUTES.SECURITY_QUESTION:
         return <SecurityQuestionPage onNavigate={navigate} />
+      case ROUTES.LOGIN_DEVICE:
+        return <LoginDevicePage onNavigate={navigate} />
       case ROUTES.INVITE:
         return <InvitePage onNavigate={navigate} />
       case ROUTES.HOME:
@@ -245,6 +251,7 @@ export function AppRoutes() {
           effectiveBackgroundPath === ROUTES.GOOGLE_AUTH ||
           effectiveBackgroundPath === ROUTES.THIRD_PARTY ||
           effectiveBackgroundPath === ROUTES.SECURITY_QUESTION ||
+          effectiveBackgroundPath === ROUTES.LOGIN_DEVICE ||
           effectiveBackgroundPath === ROUTES.INVITE ||
           effectiveBackgroundPath === ROUTES.SUPPORT
         }

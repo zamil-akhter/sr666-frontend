@@ -70,6 +70,7 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
   {
     id: 'login-device',
     label: 'Login device',
+    targetRoute: ROUTES.LOGIN_DEVICE,
   },
   {
     id: 'night-mode',

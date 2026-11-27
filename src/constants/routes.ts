@@ -15,6 +15,7 @@ export const ROUTES = {
   GOOGLE_AUTH: '/profile/security/google-authenticator',
   THIRD_PARTY: '/profile/security/third-party',
   SECURITY_QUESTION: '/profile/security/question',
+  LOGIN_DEVICE: '/profile/devices',
   INVITE: '/invite',
   LOGIN: '/login',
   REGISTER: '/register',
