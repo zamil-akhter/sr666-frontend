@@ -313,6 +313,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       setDetails(nextDetails)
       window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
       toast.success('Profile details saved locally (demo mode).')
+      onNavigate(ROUTES.PROFILE)
       return
     }
 
@@ -354,6 +355,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         setDetails(nextDetails)
         window.localStorage.setItem(storageKey, JSON.stringify(nextDetails))
         toast.success('Profile details saved successfully.')
+        onNavigate(ROUTES.PROFILE)
       }
     } catch (err) {
       toast.error(
