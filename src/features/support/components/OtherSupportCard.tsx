@@ -55,7 +55,6 @@ export function OtherSupportCard({ onContact, onCopy }: OtherSupportCardProps) {
           <span>Other Support</span>
         </span>
         <span className="support-live-badge">
-          <span className="support-live-dot" aria-hidden="true" />
           <span>Official</span>
         </span>
       </div>
@@ -76,7 +75,7 @@ export function OtherSupportCard({ onContact, onCopy }: OtherSupportCardProps) {
                   <p className="support-channel-nickname">{channel.nickname}</p>
                   <p className="support-channel-time">
                     <span className="support-time-dot" aria-hidden="true" />
-                    <span>Online: {channel.onlineTime}</span>
+                    <span>Online now</span>
                   </p>
                 </div>
               </div>

@@ -194,9 +194,8 @@
 .support-live-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
   margin-bottom: var(--space-3);
-  padding: 0.18rem 0.55rem;
+  padding: 0.2rem 0.62rem;
   border-radius: var(--radius-full);
   background-color: var(--color-primary-soft);
   color: var(--color-primary);
@@ -205,41 +204,49 @@
   white-space: nowrap;
 }
 
-.support-live-dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-full);
-  background-color: #16a34a;
-  flex-shrink: 0;
-}
-
-.support-live-dot::after,
+.support-time-dot::before,
 .support-time-dot::after {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: var(--radius-full);
-  border: 1.5px solid #22c55e;
+  background-color: rgba(34, 197, 94, 0.28);
+  border: 1px solid rgba(34, 197, 94, 0.7);
   opacity: 0;
   pointer-events: none;
-  animation: support-online-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: support-online-ripple 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-@keyframes support-online-pulse {
+.support-time-dot::after {
+  animation-delay: 1.1s;
+}
+
+@keyframes support-core-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 4px rgba(34, 197, 94, 0.55);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 9px rgba(34, 197, 94, 0.85);
+  }
+}
+
+@keyframes support-online-ripple {
   0% {
     transform: scale(1);
-    opacity: 0.85;
+    opacity: 0.75;
   }
-  75%,
   100% {
-    transform: scale(2.4);
+    transform: scale(2.8);
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .support-live-dot::after,
+  .support-time-dot,
+  .support-time-dot::before,
   .support-time-dot::after {
     animation: none;
   }
@@ -311,7 +318,7 @@
   margin: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.45rem;
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--color-text-muted);
@@ -322,8 +329,10 @@
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
-  background-color: #16a34a;
+  background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a);
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.65);
   flex-shrink: 0;
+  animation: support-core-breathe 2.2s ease-in-out infinite;
 }
 
 .support-channel-actions {
