@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Button, CheckIcon, CloseIcon } from '@/components/ui'
-import type { ThemePreference, ThemeSchedule } from '@/hooks'
+import type {
+  ThemePreference,
+  ThemeRevealOrigin,
+  ThemeSchedule,
+} from '@/hooks'
 import { cn } from '@/utils'
 import './NightModeModal.css'
 
@@ -20,7 +24,11 @@ export interface NightModeModalProps {
   initialPreference: ThemePreference
   initialSchedule: ThemeSchedule
   onClose: () => void
-  onConfirm: (preference: ThemePreference, schedule: ThemeSchedule) => void
+  onConfirm: (
+    preference: ThemePreference,
+    schedule: ThemeSchedule,
+    origin: ThemeRevealOrigin,
+  ) => void
 }
 
 /**
@@ -149,7 +157,18 @@ export function NightModeModal({
             </Button>
             <Button
               className="night-modal-btn"
-              onClick={() => onConfirm(selected, schedule)}
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect()
+                const x =
+                  event.clientX > 0
+                    ? event.clientX
+                    : rect.left + rect.width / 2
+                const y =
+                  event.clientY > 0
+                    ? event.clientY
+                    : rect.top + rect.height / 2
+                onConfirm(selected, schedule, { x, y })
+              }}
             >
               Confirm
             </Button>

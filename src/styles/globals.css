@@ -152,3 +152,18 @@ code {
   min-height: 240px;
   color: var(--color-text-muted);
 }
+
+/* Disable default crossfade so circular View Transition reveal animates cleanly. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}

@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 
 export type ThemeMode = 'light' | 'dark'
 export type ThemePreference = 'light' | 'dark' | 'system' | 'scheduled'
@@ -6,6 +7,19 @@ export type ThemePreference = 'light' | 'dark' | 'system' | 'scheduled'
 export interface ThemeSchedule {
   start: string
   end: string
+}
+
+export interface ThemeRevealOrigin {
+  x: number
+  y: number
+}
+
+interface ViewTransitionLike {
+  ready: Promise<void>
+}
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (callback: () => void) => ViewTransitionLike
 }
 
 interface ThemeState {
@@ -163,6 +177,60 @@ function subscribe(listener: () => void): () => void {
   }
 }
 
+function applyThemeWithReveal(
+  update: () => void,
+  origin?: ThemeRevealOrigin,
+  willChangeTheme = true,
+): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    update()
+    return
+  }
+
+  const doc = document as DocumentWithViewTransition
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches
+
+  if (!willChangeTheme || !origin || !doc.startViewTransition || prefersReducedMotion) {
+    update()
+    return
+  }
+
+  const x = Math.max(0, Math.min(origin.x, window.innerWidth))
+  const y = Math.max(0, Math.min(origin.y, window.innerHeight))
+  const endRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y),
+  )
+
+  const transition = doc.startViewTransition(() => {
+    flushSync(() => {
+      update()
+    })
+  })
+
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 520,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      )
+    })
+    .catch(() => {
+      // Transition was skipped or interrupted; state update has already been applied.
+    })
+}
+
 /**
  * Manages light, dark, system-following, and scheduled theme preferences.
  */
@@ -174,27 +242,45 @@ export function useTheme() {
   )
 
   const setPreference = useCallback(
-    (preference: ThemePreference, nextSchedule?: ThemeSchedule) => {
+    (
+      preference: ThemePreference,
+      nextSchedule?: ThemeSchedule,
+      origin?: ThemeRevealOrigin,
+      onApply?: () => void,
+    ) => {
       const schedule = nextSchedule ?? currentState.schedule
       const resolvedTheme = resolveTheme(preference, schedule)
+      const willChangeTheme = resolvedTheme !== currentState.resolvedTheme
 
-      currentState = { preference, schedule, resolvedTheme }
-      applyTheme(resolvedTheme)
+      const commit = () => {
+        currentState = { preference, schedule, resolvedTheme }
+        applyTheme(resolvedTheme)
 
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(PREFERENCE_KEY, preference)
-        window.localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule))
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(PREFERENCE_KEY, preference)
+          window.localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule))
+        }
+
+        syncBackgroundWatchers()
+        notifyListeners()
+        onApply?.()
       }
 
-      syncBackgroundWatchers()
-      notifyListeners()
+      applyThemeWithReveal(commit, origin, willChangeTheme)
     },
     [],
   )
 
-  const toggleTheme = useCallback(() => {
-    setPreference(currentState.resolvedTheme === 'dark' ? 'light' : 'dark')
-  }, [setPreference])
+  const toggleTheme = useCallback(
+    (origin?: ThemeRevealOrigin) => {
+      setPreference(
+        currentState.resolvedTheme === 'dark' ? 'light' : 'dark',
+        undefined,
+        origin,
+      )
+    },
+    [setPreference],
+  )
 
   return {
     theme: state.resolvedTheme,

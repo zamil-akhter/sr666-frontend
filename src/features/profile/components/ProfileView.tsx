@@ -6,7 +6,11 @@ import type { AppRoutePath } from '@/constants'
 import { THEME_PREFERENCE, useAuth } from '@/features/auth'
 import type { BackendThemePreference } from '@/features/auth'
 import { useTheme } from '@/hooks'
-import type { ThemePreference, ThemeSchedule } from '@/hooks'
+import type {
+  ThemePreference,
+  ThemeRevealOrigin,
+  ThemeSchedule,
+} from '@/hooks'
 import {
   PROFILE_ACCOUNT_ITEMS,
   PROFILE_MENU_ITEMS,
@@ -127,9 +131,11 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
   async function handleConfirmNightMode(
     nextPreference: ThemePreference,
     nextSchedule: ThemeSchedule,
+    origin: ThemeRevealOrigin,
   ) {
-    setPreference(nextPreference, nextSchedule)
-    setIsNightModalOpen(false)
+    setPreference(nextPreference, nextSchedule, origin, () => {
+      setIsNightModalOpen(false)
+    })
 
     if (!accessToken) return
 
