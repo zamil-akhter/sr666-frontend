@@ -57,6 +57,7 @@ function formatThemeLabel(
 
 export interface ProfileMenuProps {
   title: string
+  showTitle?: boolean
   items: readonly ProfileMenuItem[]
   onSelect: (item: ProfileMenuItem) => void
 }
@@ -64,11 +65,26 @@ export interface ProfileMenuProps {
 /**
  * Grouped list of profile navigation rows.
  */
-export function ProfileMenu({ title, items, onSelect }: ProfileMenuProps) {
+export function ProfileMenu({
+  title,
+  showTitle = false,
+  items,
+  onSelect,
+}: ProfileMenuProps) {
   const { preference, schedule } = useTheme()
+  const headingId = `profile-menu-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
   return (
-    <section className="profile-card" aria-label={title}>
+    <section
+      className="profile-card"
+      aria-labelledby={showTitle ? headingId : undefined}
+      aria-label={showTitle ? undefined : title}
+    >
+      {showTitle ? (
+        <h2 id={headingId} className="profile-section-heading">
+          {title}
+        </h2>
+      ) : null}
       <div className="profile-menu-list">
         {items.map((item) => {
           const Icon = MENU_ICONS[item.id]

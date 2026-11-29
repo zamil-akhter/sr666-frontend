@@ -78,17 +78,55 @@
   font-weight: 600;
 }
 
+.profile-user-meta {
+  min-width: 0;
+}
+
 .profile-user-name {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .profile-user-email {
   margin: 0.125rem 0 0;
   font-size: 0.875rem;
   color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-hero-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.profile-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.profile-hero-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .profile-auth-actions {
@@ -131,10 +169,22 @@
   gap: var(--space-4);
 }
 
-.profile-primary-col {
+.profile-primary-col,
+.profile-secondary-col {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.profile-section-heading {
+  margin: 0;
+  padding: 0.65rem var(--space-4) 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 /* Quick action bar */
@@ -191,9 +241,9 @@
 
 .profile-quick-badge {
   position: absolute;
-  top: -7px;
-  right: -12px;
-  padding: 0.1rem 0.38rem;
+  top: -8px;
+  left: 55%;
+  padding: 0.12rem 0.38rem;
   border-radius: var(--radius-full);
   font-size: 0.65rem;
   font-weight: 700;
@@ -247,7 +297,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-width: 0;
+  flex-shrink: 0;
 }
 
 .profile-menu-icon {
@@ -334,13 +384,20 @@
     height: 48px;
   }
 
-  .profile-auth-actions {
+  .profile-auth-actions,
+  .profile-hero-summary {
     width: 100%;
-    justify-content: flex-end;
+    justify-content: flex-start;
+  }
+
+  .profile-hero-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .profile-menu-subtitle {
-    max-width: 165px;
+    max-width: 150px;
   }
 }
 

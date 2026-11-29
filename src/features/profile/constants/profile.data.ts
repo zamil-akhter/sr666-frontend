@@ -7,7 +7,7 @@ export const PROFILE_QUICK_ACTIONS: readonly ProfileQuickAction[] = [
     id: 'deposit',
     label: 'Deposit',
     badge: '+3%',
-    badgeTone: 'danger',
+    badgeTone: 'primary',
     targetRoute: ROUTES.DEPOSIT,
   },
   { id: 'interest', label: 'Interest', badge: '200%', badgeTone: 'primary' },
@@ -26,12 +26,11 @@ export const PROFILE_ACCOUNT_ITEMS: readonly ProfileMenuItem[] = [
   },
 ] as const
 
-export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
+export const PROFILE_REWARD_ITEMS: readonly ProfileMenuItem[] = [
   {
     id: 'invite',
     label: 'Invite',
-    subtitle: 'Invite 1 person Rs 5,000',
-    highlight: true,
+    rewardBadge: 'Rs 5,000',
     targetRoute: ROUTES.INVITE,
   },
   {
@@ -48,10 +47,13 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
     hasDot: true,
     targetRoute: ROUTES.SECURITY,
   },
+] as const
+
+export const PROFILE_SUPPORT_ITEMS: readonly ProfileMenuItem[] = [
   {
     id: 'find-us',
     label: 'Find us',
-    subtitle: 'Prevent it from opening',
+    subtitle: 'Official links',
   },
   {
     id: 'language',
@@ -67,6 +69,9 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
     id: 'feedback',
     label: 'Reward Feedback',
   },
+] as const
+
+export const PROFILE_SESSION_ITEMS: readonly ProfileMenuItem[] = [
   {
     id: 'login-device',
     label: 'Login device',
@@ -80,4 +85,10 @@ export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
     id: 'logout',
     label: 'Logout',
   },
+] as const
+
+export const PROFILE_MENU_ITEMS: readonly ProfileMenuItem[] = [
+  ...PROFILE_REWARD_ITEMS,
+  ...PROFILE_SUPPORT_ITEMS,
+  ...PROFILE_SESSION_ITEMS,
 ] as const

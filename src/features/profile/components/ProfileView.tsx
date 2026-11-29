@@ -13,7 +13,9 @@ import type {
 } from '@/hooks'
 import {
   PROFILE_ACCOUNT_ITEMS,
-  PROFILE_MENU_ITEMS,
+  PROFILE_REWARD_ITEMS,
+  PROFILE_SESSION_ITEMS,
+  PROFILE_SUPPORT_ITEMS,
 } from '../constants/profile.data'
 import type {
   ProfileMenuItem,
@@ -93,9 +95,9 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       })
   }, [accessToken, refreshUser, setPreference])
 
-  const visibleMenuItems = isAuthenticated
-    ? PROFILE_MENU_ITEMS
-    : PROFILE_MENU_ITEMS.filter((item) => item.id !== 'logout')
+  const visibleSessionItems = isAuthenticated
+    ? PROFILE_SESSION_ITEMS
+    : PROFILE_SESSION_ITEMS.filter((item) => item.id !== 'logout')
 
   function handleQuickAction(action: ProfileQuickAction) {
     if (action.targetRoute) {
@@ -181,11 +183,26 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
           />
         </div>
 
-        <ProfileMenu
-          title="Profile settings and menu"
-          items={visibleMenuItems}
-          onSelect={handleMenuSelect}
-        />
+        <div className="profile-secondary-col">
+          <ProfileMenu
+            title="Rewards & account"
+            showTitle
+            items={PROFILE_REWARD_ITEMS}
+            onSelect={handleMenuSelect}
+          />
+          <ProfileMenu
+            title="Support & tools"
+            showTitle
+            items={PROFILE_SUPPORT_ITEMS}
+            onSelect={handleMenuSelect}
+          />
+          <ProfileMenu
+            title="Device & session"
+            showTitle
+            items={visibleSessionItems}
+            onSelect={handleMenuSelect}
+          />
+        </div>
       </div>
 
       {isNightModalOpen ? (
