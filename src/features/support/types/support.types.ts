@@ -43,19 +43,91 @@ export interface MessageItem {
   unread?: boolean
 }
 
-export interface FeedbackAttachment {
-  id: string
+export const FeedbackTypeEnum = {
+  FEATURE_SUGGESTION: 'FEATURE_SUGGESTION',
+  UI_UX: 'UI_UX',
+  BUG_REPORT: 'BUG_REPORT',
+  DEPOSIT_WITHDRAWAL: 'DEPOSIT_WITHDRAWAL',
+  GAME_ISSUE: 'GAME_ISSUE',
+  OTHER: 'OTHER',
+} as const
+export type FeedbackTypeEnum =
+  (typeof FeedbackTypeEnum)[keyof typeof FeedbackTypeEnum]
+
+export const FeedbackStatusEnum = {
+  PENDING: 'PENDING',
+  ADOPTED: 'ADOPTED',
+  REJECTED: 'REJECTED',
+} as const
+export type FeedbackStatusEnum =
+  (typeof FeedbackStatusEnum)[keyof typeof FeedbackStatusEnum]
+
+export const FeedbackAttachmentKindEnum = {
+  IMAGE: 'IMAGE',
+  VIDEO: 'VIDEO',
+} as const
+export type FeedbackAttachmentKindEnum =
+  (typeof FeedbackAttachmentKindEnum)[keyof typeof FeedbackAttachmentKindEnum]
+
+export interface FeedbackTypeOption {
+  value: FeedbackTypeEnum
+  label: string
+}
+
+export interface FeedbackAttachmentMetadata {
+  url: string
+  kind: FeedbackAttachmentKindEnum
   name: string
-  kind: 'image' | 'video'
+  sizeBytes: number
+}
+
+export interface FeedbackAttachment extends FeedbackAttachmentMetadata {
+  id: string
   previewUrl?: string
+}
+
+export interface CreateFeedbackPayload {
+  type: FeedbackTypeEnum
+  content: string
+  attachments?: FeedbackAttachmentMetadata[]
 }
 
 export interface FeedbackEntry {
   id: string
-  type: string
+  userId: string
+  type: FeedbackTypeEnum
   content: string
-  attachmentCount: number
-  createdAt: string
-  status: 'Pending review' | 'Adopted'
-  reward: number
+  attachments: FeedbackAttachmentMetadata[]
+  status: FeedbackStatusEnum
+  rewardAmount: string
+  isRewardClaimed: boolean
+  claimedAt?: string
+  adminNote?: string
+  reviewedBy?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface FeedbackPaginationMeta {
+  limit: number
+  nextCursor: string | null
+  hasNextPage: boolean
+}
+
+export interface PaginatedFeedbacksData {
+  items: FeedbackEntry[]
+  pagination: FeedbackPaginationMeta
+}
+
+export interface GetMyFeedbacksParams {
+  cursor?: string | null
+  limit?: number
+  status?: FeedbackStatusEnum
+}
+
+export interface ClaimFeedbackRewardData {
+  feedback: FeedbackEntry
+  creditedAmount: string
+  availableBalance: string
+  transactionReferenceId: string
 }

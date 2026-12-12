@@ -1,4 +1,5 @@
-import type { FaqCategory, FaqItem, MessageCenterTab, MessageItem, SupportChannel } from "../types/support.types";
+import { FeedbackTypeEnum } from '../types/support.types'
+import type { FaqCategory, FaqItem, FeedbackTypeOption, MessageCenterTab, MessageItem, SupportChannel } from "../types/support.types";
 
 export const MESSAGE_CENTER_TABS: readonly MessageCenterTab[] = [
   { id: "support", label: "Support" },
@@ -8,14 +9,23 @@ export const MESSAGE_CENTER_TABS: readonly MessageCenterTab[] = [
   { id: "feedback", label: "Reward Feedback" },
 ] as const;
 
-export const FEEDBACK_TYPES = [
-  "Feature Suggestion",
-  "UI / UX Improvement",
-  "Bug Report",
-  "Deposit / Withdrawal Issue",
-  "Game Issue",
-  "Other",
+export const FEEDBACK_TYPE_OPTIONS: readonly FeedbackTypeOption[] = [
+  { value: FeedbackTypeEnum.FEATURE_SUGGESTION, label: "Feature Suggestion" },
+  { value: FeedbackTypeEnum.UI_UX, label: "UI / UX Improvement" },
+  { value: FeedbackTypeEnum.BUG_REPORT, label: "Bug Report" },
+  { value: FeedbackTypeEnum.DEPOSIT_WITHDRAWAL, label: "Deposit / Withdrawal Issue" },
+  { value: FeedbackTypeEnum.GAME_ISSUE, label: "Game Issue" },
+  { value: FeedbackTypeEnum.OTHER, label: "Other" },
 ] as const;
+
+export const FEEDBACK_TYPE_LABELS: Record<FeedbackTypeEnum, string> = {
+  [FeedbackTypeEnum.FEATURE_SUGGESTION]: "Feature Suggestion",
+  [FeedbackTypeEnum.UI_UX]: "UI / UX Improvement",
+  [FeedbackTypeEnum.BUG_REPORT]: "Bug Report",
+  [FeedbackTypeEnum.DEPOSIT_WITHDRAWAL]: "Deposit / Withdrawal Issue",
+  [FeedbackTypeEnum.GAME_ISSUE]: "Game Issue",
+  [FeedbackTypeEnum.OTHER]: "Other",
+};
 
 export const SUPPORT_CHANNELS: readonly SupportChannel[] = [
   {

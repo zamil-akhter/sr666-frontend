@@ -25,7 +25,8 @@ async function request<T>(
       requestHeaders.set(key, value)
     }
   }
-  if (!requestHeaders.has('Content-Type') && body !== undefined) {
+  const isFormData = body instanceof FormData
+  if (!requestHeaders.has('Content-Type') && body !== undefined && !isFormData) {
     requestHeaders.set('Content-Type', 'application/json')
   }
   if (token) {
@@ -35,7 +36,12 @@ async function request<T>(
   const response = await fetch(url, {
     ...rest,
     headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body === undefined
+        ? undefined
+        : isFormData
+          ? body
+          : JSON.stringify(body),
   })
 
   if (!response.ok) {
