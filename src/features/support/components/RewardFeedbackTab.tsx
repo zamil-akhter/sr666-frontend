@@ -1,44 +1,57 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import { Button, ChevronRightIcon, CloseIcon } from '@/components/ui'
+import { useAuth } from '@/features/auth'
 import { cn } from '@/utils'
-import { FEEDBACK_TYPES } from '../constants/support.data'
+import { feedbackApi, resolveFeedbackAssetUrl } from '../api/feedback.api'
+import {
+  FEEDBACK_TYPE_LABELS,
+  FEEDBACK_TYPE_OPTIONS,
+} from '../constants/support.data'
+import {
+  FeedbackAttachmentKindEnum,
+  FeedbackStatusEnum,
+} from '../types/support.types'
 import type {
   FeedbackAttachment,
   FeedbackEntry,
+  FeedbackTypeEnum,
 } from '../types/support.types'
 import './RewardFeedback.css'
 
 type FeedbackSubTab = 'create' | 'mine'
 
-const STORAGE_KEY = 'sr666-feedback-entries'
 const MAX_CONTENT_LENGTH = 1000
+const MAX_ATTACHMENTS = 5
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 const MAX_VIDEO_BYTES = 20 * 1024 * 1024
 
-function loadFeedbackEntries(): FeedbackEntry[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as unknown
-    return Array.isArray(parsed) ? (parsed as FeedbackEntry[]) : []
-  } catch {
-    return []
-  }
+function formatFeedbackDate(value?: string): string {
+  if (!value) return 'Just now'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString()
+}
+
+function getStatusLabel(status: FeedbackStatusEnum): string {
+  if (status === FeedbackStatusEnum.ADOPTED) return 'Adopted'
+  if (status === FeedbackStatusEnum.REJECTED) return 'Rejected'
+  return 'Pending review'
 }
 
 /**
  * Reward Feedback module inside Message Center featuring Create Feedback and My Feedback sub-tabs.
  */
 export function RewardFeedbackTab() {
+  const { accessToken, isAuthenticated } = useAuth()
   const [subTab, setSubTab] = useState<FeedbackSubTab>('create')
-  const [feedbackType, setFeedbackType] = useState('')
+  const [feedbackType, setFeedbackType] = useState<FeedbackTypeEnum | ''>('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [content, setContent] = useState('')
   const [attachments, setAttachments] = useState<FeedbackAttachment[]>([])
-  const [entries, setEntries] = useState<FeedbackEntry[]>(() =>
-    loadFeedbackEntries(),
-  )
+  const [isUploading, setIsUploading] = useState(false)
+  const [entries, setEntries] = useState<FeedbackEntry[]>([])
   const [status, setStatus] = useState<{
     message: string
     isError?: boolean
@@ -73,110 +86,132 @@ export function RewardFeedbackTab() {
     }
   }, [isDropdownOpen])
 
-  const unclaimedTotal = entries.reduce((sum, entry) => sum + entry.reward, 0)
+  const unclaimedTotal = entries.reduce((sum, entry) => {
+    if (
+      entry.status === FeedbackStatusEnum.ADOPTED &&
+      !entry.isRewardClaimed
+    ) {
+      return sum + Number(entry.rewardAmount || 0)
+    }
+    return sum
+  }, 0)
 
-  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
     event.target.value = ''
     if (files.length === 0) return
 
-    const accepted: FeedbackAttachment[] = []
+    if (!isAuthenticated || !accessToken) {
+      toast.info('Please log in to upload feedback attachments.')
+      return
+    }
 
-    for (const file of files) {
+    const remainingSlots = MAX_ATTACHMENTS - attachments.length
+    if (remainingSlots <= 0) {
+      toast.error(`You can attach up to ${MAX_ATTACHMENTS} files.`)
+      return
+    }
+
+    const selectedFiles = files.slice(0, remainingSlots)
+    if (files.length > remainingSlots) {
+      toast.info(`Only the first ${remainingSlots} file(s) will be uploaded.`)
+    }
+
+    for (const file of selectedFiles) {
       const isImage = file.type === 'image/png' || file.type === 'image/jpeg'
       const isVideo = file.type === 'video/mp4'
 
       if (!isImage && !isVideo) {
-        setStatus({
-          message: `"${file.name}" is unsupported. Use PNG, JPG, JPEG, or MP4.`,
-          isError: true,
-        })
+        toast.error(`"${file.name}" is unsupported. Use PNG, JPG, JPEG, or MP4.`)
         return
       }
 
       if (isImage && file.size > MAX_IMAGE_BYTES) {
-        setStatus({
-          message: `Image "${file.name}" exceeds the 10MB limit.`,
-          isError: true,
-        })
+        toast.error(`Image "${file.name}" exceeds the 10MB limit.`)
         return
       }
 
       if (isVideo && file.size > MAX_VIDEO_BYTES) {
-        setStatus({
-          message: `Video "${file.name}" exceeds the 20MB limit.`,
-          isError: true,
-        })
+        toast.error(`Video "${file.name}" exceeds the 20MB limit.`)
         return
       }
-
-      accepted.push({
-        id: `${file.name}-${Date.now()}-${Math.random()}`,
-        name: file.name,
-        kind: isVideo ? 'video' : 'image',
-        previewUrl: isImage ? URL.createObjectURL(file) : undefined,
-      })
     }
 
-    setAttachments((prev) => [...prev, ...accepted])
+    setIsUploading(true)
     setStatus(null)
+    try {
+      const uploadedItems: FeedbackAttachment[] = []
+      for (const file of selectedFiles) {
+        const res = await feedbackApi.uploadAttachment(accessToken, file)
+        const meta = res.data
+        if (!meta) continue
+        uploadedItems.push({
+          ...meta,
+          id: `${meta.url}-${Date.now()}-${Math.random()}`,
+          previewUrl:
+            meta.kind === FeedbackAttachmentKindEnum.IMAGE
+              ? resolveFeedbackAssetUrl(meta.url)
+              : undefined,
+        })
+      }
+      setAttachments((prev) => [...prev, ...uploadedItems])
+      if (uploadedItems.length > 0) {
+        toast.success(
+          `${uploadedItems.length} attachment${uploadedItems.length === 1 ? '' : 's'} uploaded`,
+        )
+      }
+    } catch (error: unknown) {
+      const message =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Failed to upload attachment.'
+      toast.error(message)
+      setStatus({ message, isError: true })
+    } finally {
+      setIsUploading(false)
+    }
   }
 
   function handleRemoveAttachment(id: string) {
-    setAttachments((prev) => {
-      const target = prev.find((item) => item.id === id)
-      if (target?.previewUrl) {
-        URL.revokeObjectURL(target.previewUrl)
-      }
-      return prev.filter((item) => item.id !== id)
-    })
+    setAttachments((prev) => prev.filter((item) => item.id !== id))
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!feedbackType) {
-      setStatus({
-        message: 'Please select a feedback type.',
-        isError: true,
-      })
+      setStatus({ message: 'Please select a feedback type.', isError: true })
       return
     }
 
     if (!content.trim()) {
-      setStatus({
-        message: 'Please enter your feedback content.',
-        isError: true,
-      })
+      setStatus({ message: 'Please enter your feedback content.', isError: true })
       return
     }
 
     const newEntry: FeedbackEntry = {
       id: `fb-${Date.now()}`,
+      userId: 'pending',
       type: feedbackType,
       content: content.trim(),
-      attachmentCount: attachments.length,
-      createdAt: new Date().toLocaleString(),
-      status: 'Pending review',
-      reward: 0,
+      attachments: attachments.map(({ url, kind, name, sizeBytes }) => ({
+        url,
+        kind,
+        name,
+        sizeBytes,
+      })),
+      status: FeedbackStatusEnum.PENDING,
+      rewardAmount: '0',
+      isRewardClaimed: false,
+      createdAt: new Date().toISOString(),
     }
 
-    const nextEntries = [newEntry, ...entries]
-    setEntries(nextEntries)
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextEntries))
-    } catch {
-      // Ignore storage quota or privacy-mode errors gracefully.
-    }
-
-    attachments.forEach((item) => {
-      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl)
-    })
+    setEntries((prev) => [newEntry, ...prev])
     setFeedbackType('')
     setContent('')
     setAttachments([])
     setStatus({
-      message: 'Feedback submitted successfully! Check My Feedback for updates.',
+      message: 'Feedback submitted! Check My Feedback for updates.',
     })
   }
 
@@ -224,9 +259,6 @@ export function RewardFeedbackTab() {
             <Button
               className="rfb-receive-btn"
               disabled={unclaimedTotal <= 0}
-              onClick={() =>
-                setStatus({ message: 'Rewards received (demo mode).' })
-              }
             >
               Receive
             </Button>
@@ -264,7 +296,11 @@ export function RewardFeedbackTab() {
                 aria-expanded={isDropdownOpen}
                 onClick={() => setIsDropdownOpen((prev) => !prev)}
               >
-                <span>{feedbackType || 'Please select feedback type'}</span>
+                <span>
+                  {feedbackType
+                    ? FEEDBACK_TYPE_LABELS[feedbackType]
+                    : 'Please select feedback type'}
+                </span>
                 <ChevronRightIcon
                   width={18}
                   height={18}
@@ -281,25 +317,26 @@ export function RewardFeedbackTab() {
                   role="listbox"
                   aria-label="Feedback types"
                 >
-                  {FEEDBACK_TYPES.map((type) => (
+                  {FEEDBACK_TYPE_OPTIONS.map((option) => (
                     <li
-                      key={type}
+                      key={option.value}
                       role="option"
-                      aria-selected={feedbackType === type}
+                      aria-selected={feedbackType === option.value}
                     >
                       <button
                         type="button"
                         className={cn(
                           'rfb-option',
-                          feedbackType === type && 'rfb-option--selected',
+                          feedbackType === option.value &&
+                            'rfb-option--selected',
                         )}
                         onClick={() => {
-                          setFeedbackType(type)
+                          setFeedbackType(option.value)
                           setIsDropdownOpen(false)
                           setStatus(null)
                         }}
                       >
-                        {type}
+                        {option.label}
                       </button>
                     </li>
                   ))}
@@ -336,7 +373,9 @@ export function RewardFeedbackTab() {
           <div className="rfb-group">
             <span className="rfb-label">
               Pictures don&apos;t lie{' '}
-              <span className="rfb-label-hint">(Easier to be adopted)</span>
+              <span className="rfb-label-hint">
+                (Easier to be adopted · {attachments.length}/{MAX_ATTACHMENTS})
+              </span>
             </span>
 
             <input
@@ -345,13 +384,14 @@ export function RewardFeedbackTab() {
               accept="image/png,image/jpeg,video/mp4"
               multiple
               hidden
-              onChange={handleFileChange}
+              onChange={(event) => void handleFileChange(event)}
             />
 
             <div className="rfb-upload-grid">
               {attachments.map((item) => (
                 <div key={item.id} className="rfb-upload-tile">
-                  {item.kind === 'image' && item.previewUrl ? (
+                  {item.kind === FeedbackAttachmentKindEnum.IMAGE &&
+                  item.previewUrl ? (
                     <img
                       src={item.previewUrl}
                       alt={item.name}
@@ -371,21 +411,25 @@ export function RewardFeedbackTab() {
                 </div>
               ))}
 
-              <button
-                type="button"
-                className="rfb-upload-tile"
-                aria-label="Upload image or video"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <span className="rfb-plus" aria-hidden="true">
-                  +
-                </span>
-              </button>
+              {attachments.length < MAX_ATTACHMENTS ? (
+                <button
+                  type="button"
+                  className="rfb-upload-tile"
+                  aria-label="Upload image or video"
+                  disabled={isUploading}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <span className="rfb-plus" aria-hidden="true">
+                    {isUploading ? '…' : '+'}
+                  </span>
+                </button>
+              ) : null}
             </div>
 
             <p className="rfb-upload-hint">
-              Supports image and video uploads. Images: PNG, JPG, JPEG, up to
-              10MB each; videos: MP4, up to 20MB each.
+              {isUploading
+                ? 'Uploading attachment...'
+                : 'Supports image and video uploads. Images: PNG, JPG, JPEG, up to 10MB each; videos: MP4, up to 20MB each (max 5 files).'}
             </p>
           </div>
 
@@ -399,7 +443,7 @@ export function RewardFeedbackTab() {
             </p>
           </div>
 
-          <Button type="submit" className="rfb-submit">
+          <Button type="submit" className="rfb-submit" disabled={isUploading}>
             Submit feedback
           </Button>
         </form>
@@ -428,15 +472,19 @@ export function RewardFeedbackTab() {
           {entries.map((entry) => (
             <article key={entry.id} className="rfb-entry">
               <div className="rfb-entry-head">
-                <span className="rfb-entry-type">{entry.type}</span>
-                <span className="rfb-entry-status">{entry.status}</span>
+                <span className="rfb-entry-type">
+                  {FEEDBACK_TYPE_LABELS[entry.type]}
+                </span>
+                <span className="rfb-entry-status">
+                  {getStatusLabel(entry.status)}
+                </span>
               </div>
               <p className="rfb-entry-content">{entry.content}</p>
               <div className="rfb-entry-meta">
-                <span>{entry.createdAt}</span>
+                <span>{formatFeedbackDate(entry.createdAt)}</span>
                 <span>
-                  {entry.attachmentCount}{' '}
-                  {entry.attachmentCount === 1 ? 'attachment' : 'attachments'}
+                  {entry.attachments.length}{' '}
+                  {entry.attachments.length === 1 ? 'attachment' : 'attachments'}
                 </span>
               </div>
             </article>
