@@ -52,6 +52,13 @@ export function RewardFeedbackTab() {
   const [attachments, setAttachments] = useState<FeedbackAttachment[]>([])
   const [isUploading, setIsUploading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoadingList, setIsLoadingList] = useState(false)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<FeedbackStatusEnum | 'ALL'>(
+    'ALL',
+  )
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [hasNextPage, setHasNextPage] = useState(false)
   const [entries, setEntries] = useState<FeedbackEntry[]>([])
   const [status, setStatus] = useState<{
     message: string
@@ -86,6 +93,60 @@ export function RewardFeedbackTab() {
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [isDropdownOpen])
+
+  useEffect(() => {
+    if (subTab !== 'mine' || !isAuthenticated || !accessToken) return
+
+    let cancelled = false
+    feedbackApi
+      .getMyFeedbacks(accessToken, {
+        limit: 10,
+        status: statusFilter === 'ALL' ? undefined : statusFilter,
+      })
+      .then((res) => {
+        if (cancelled) return
+        setEntries(res.data?.items ?? [])
+        setNextCursor(res.data?.pagination.nextCursor ?? null)
+        setHasNextPage(Boolean(res.data?.pagination.hasNextPage))
+        setIsLoadingList(false)
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        const message =
+          error && typeof error === 'object' && 'message' in error
+            ? String(error.message)
+            : 'Failed to load feedbacks.'
+        setStatus({ message, isError: true })
+        setIsLoadingList(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [subTab, isAuthenticated, accessToken, statusFilter])
+
+  async function handleLoadMore() {
+    if (!accessToken || !nextCursor || isLoadingMore) return
+    setIsLoadingMore(true)
+    try {
+      const res = await feedbackApi.getMyFeedbacks(accessToken, {
+        cursor: nextCursor,
+        limit: 10,
+        status: statusFilter === 'ALL' ? undefined : statusFilter,
+      })
+      setEntries((prev) => [...prev, ...(res.data?.items ?? [])])
+      setNextCursor(res.data?.pagination.nextCursor ?? null)
+      setHasNextPage(Boolean(res.data?.pagination.hasNextPage))
+    } catch (error: unknown) {
+      const message =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Failed to load more feedbacks.'
+      toast.error(message)
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }
 
   const unclaimedTotal = entries.reduce((sum, entry) => {
     if (
@@ -262,6 +323,9 @@ export function RewardFeedbackTab() {
             onClick={() => {
               setSubTab('mine')
               setStatus(null)
+              if (isAuthenticated && accessToken) {
+                setIsLoadingList(true)
+              }
             }}
           >
             My Feedback
@@ -471,48 +535,112 @@ export function RewardFeedbackTab() {
             {isSubmitting ? 'Submitting...' : 'Submit feedback'}
           </Button>
         </form>
-      ) : entries.length === 0 ? (
+      ) : !isAuthenticated ? (
         <div className="rfb-empty">
-          <svg
-            width={72}
-            height={72}
-            viewBox="0 0 64 64"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            style={{ opacity: 0.45 }}
-          >
-            <path d="M12 28l8-12h24l8 12v20a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V28z" />
-            <path d="M12 28h14l3 6h6l3-6h14" />
-            <path d="M26 14l14-6-4 14-4-5-6-3z" opacity={0.65} />
-          </svg>
-          <p className="rfb-empty-text">No feedback yet</p>
+          <p className="rfb-empty-text">Log in to view your feedback history</p>
         </div>
       ) : (
         <div className="rfb-entry-list">
-          {entries.map((entry) => (
-            <article key={entry.id} className="rfb-entry">
-              <div className="rfb-entry-head">
-                <span className="rfb-entry-type">
-                  {FEEDBACK_TYPE_LABELS[entry.type]}
-                </span>
-                <span className="rfb-entry-status">
-                  {getStatusLabel(entry.status)}
-                </span>
-              </div>
-              <p className="rfb-entry-content">{entry.content}</p>
-              <div className="rfb-entry-meta">
-                <span>{formatFeedbackDate(entry.createdAt)}</span>
-                <span>
-                  {entry.attachments.length}{' '}
-                  {entry.attachments.length === 1 ? 'attachment' : 'attachments'}
-                </span>
-              </div>
-            </article>
-          ))}
+          <div className="rfb-filter-row" role="tablist" aria-label="Filter by status">
+            {(
+              [
+                { value: 'ALL', label: 'All' },
+                { value: FeedbackStatusEnum.PENDING, label: 'Pending' },
+                { value: FeedbackStatusEnum.ADOPTED, label: 'Adopted' },
+                { value: FeedbackStatusEnum.REJECTED, label: 'Rejected' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === item.value}
+                className={cn(
+                  'rfb-filter-chip',
+                  statusFilter === item.value && 'rfb-filter-chip--active',
+                )}
+                onClick={() => {
+                  if (statusFilter === item.value) return
+                  setStatusFilter(item.value)
+                  setIsLoadingList(true)
+                  setStatus(null)
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {isLoadingList ? (
+            <div className="rfb-empty">
+              <p className="rfb-empty-text">Loading feedback...</p>
+            </div>
+          ) : entries.length === 0 ? (
+            <div className="rfb-empty">
+              <svg
+                width={72}
+                height={72}
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                style={{ opacity: 0.45 }}
+              >
+                <path d="M12 28l8-12h24l8 12v20a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V28z" />
+                <path d="M12 28h14l3 6h6l3-6h14" />
+                <path d="M26 14l14-6-4 14-4-5-6-3z" opacity={0.65} />
+              </svg>
+              <p className="rfb-empty-text">No feedback yet</p>
+            </div>
+          ) : (
+            <>
+              {entries.map((entry) => (
+                <article key={entry.id} className="rfb-entry">
+                  <div className="rfb-entry-head">
+                    <span className="rfb-entry-type">
+                      {FEEDBACK_TYPE_LABELS[entry.type]}
+                    </span>
+                    <span
+                      className={cn(
+                        'rfb-entry-status',
+                        entry.status === FeedbackStatusEnum.ADOPTED &&
+                          'rfb-entry-status--adopted',
+                        entry.status === FeedbackStatusEnum.REJECTED &&
+                          'rfb-entry-status--rejected',
+                      )}
+                    >
+                      {getStatusLabel(entry.status)}
+                    </span>
+                  </div>
+                  <p className="rfb-entry-content">{entry.content}</p>
+                  <div className="rfb-entry-meta">
+                    <span>{formatFeedbackDate(entry.createdAt)}</span>
+                    <span>
+                      {entry.attachments.length}{' '}
+                      {entry.attachments.length === 1
+                        ? 'attachment'
+                        : 'attachments'}
+                    </span>
+                  </div>
+                </article>
+              ))}
+
+              {hasNextPage ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="rfb-load-more"
+                  disabled={isLoadingMore}
+                  onClick={() => void handleLoadMore()}
+                >
+                  {isLoadingMore ? 'Loading...' : 'Load more'}
+                </Button>
+              ) : null}
+            </>
+          )}
         </div>
       )}
     </div>

@@ -433,6 +433,48 @@
   color: var(--color-text-muted);
 }
 
+.rfb-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.rfb-filter-chip {
+  padding: 0.32rem 0.72rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rfb-filter-chip--active {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.rfb-entry-status--adopted {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+:root[data-theme='dark'] .rfb-entry-status--adopted {
+  color: #34d399;
+}
+
+.rfb-entry-status--rejected {
+  background-color: rgba(220, 38, 38, 0.14);
+  color: var(--color-danger);
+}
+
+.rfb-load-more {
+  width: 100%;
+  min-height: 42px;
+}
+
 @media (min-width: 768px) {
   .rfb-card {
     padding: var(--space-5);
