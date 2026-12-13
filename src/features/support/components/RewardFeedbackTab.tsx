@@ -51,6 +51,7 @@ export function RewardFeedbackTab() {
   const [content, setContent] = useState('')
   const [attachments, setAttachments] = useState<FeedbackAttachment[]>([])
   const [isUploading, setIsUploading] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [entries, setEntries] = useState<FeedbackEntry[]>([])
   const [status, setStatus] = useState<{
     message: string
@@ -176,8 +177,17 @@ export function RewardFeedbackTab() {
     setAttachments((prev) => prev.filter((item) => item.id !== id))
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (!isAuthenticated || !accessToken) {
+      toast.info('Please log in to submit feedback.')
+      setStatus({
+        message: 'Please log in to submit feedback.',
+        isError: true,
+      })
+      return
+    }
 
     if (!feedbackType) {
       setStatus({ message: 'Please select a feedback type.', isError: true })
@@ -189,30 +199,40 @@ export function RewardFeedbackTab() {
       return
     }
 
-    const newEntry: FeedbackEntry = {
-      id: `fb-${Date.now()}`,
-      userId: 'pending',
-      type: feedbackType,
-      content: content.trim(),
-      attachments: attachments.map(({ url, kind, name, sizeBytes }) => ({
-        url,
-        kind,
-        name,
-        sizeBytes,
-      })),
-      status: FeedbackStatusEnum.PENDING,
-      rewardAmount: '0',
-      isRewardClaimed: false,
-      createdAt: new Date().toISOString(),
-    }
+    setIsSubmitting(true)
+    setStatus(null)
+    try {
+      const res = await feedbackApi.createFeedback(accessToken, {
+        type: feedbackType,
+        content: content.trim(),
+        attachments: attachments.map(({ url, kind, name, sizeBytes }) => ({
+          url,
+          kind,
+          name,
+          sizeBytes,
+        })),
+      })
 
-    setEntries((prev) => [newEntry, ...prev])
-    setFeedbackType('')
-    setContent('')
-    setAttachments([])
-    setStatus({
-      message: 'Feedback submitted! Check My Feedback for updates.',
-    })
+      if (res.data) {
+        setEntries((prev) => [res.data!, ...prev])
+      }
+      setFeedbackType('')
+      setContent('')
+      setAttachments([])
+      toast.success(res.message || 'Feedback submitted successfully!')
+      setStatus({
+        message: 'Feedback submitted! Check My Feedback for updates.',
+      })
+    } catch (error: unknown) {
+      const message =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Failed to submit feedback.'
+      toast.error(message)
+      setStatus({ message, isError: true })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -443,8 +463,12 @@ export function RewardFeedbackTab() {
             </p>
           </div>
 
-          <Button type="submit" className="rfb-submit" disabled={isUploading}>
-            Submit feedback
+          <Button
+            type="submit"
+            className="rfb-submit"
+            disabled={isUploading || isSubmitting}
+          >
+            {isSubmitting ? 'Submitting...' : 'Submit feedback'}
           </Button>
         </form>
       ) : entries.length === 0 ? (
