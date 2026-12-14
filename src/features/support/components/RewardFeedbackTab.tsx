@@ -60,6 +60,10 @@ export function RewardFeedbackTab() {
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [hasNextPage, setHasNextPage] = useState(false)
   const [entries, setEntries] = useState<FeedbackEntry[]>([])
+  const [selectedDetail, setSelectedDetail] = useState<FeedbackEntry | null>(
+    null,
+  )
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false)
   const [status, setStatus] = useState<{
     message: string
     isError?: boolean
@@ -236,6 +240,25 @@ export function RewardFeedbackTab() {
 
   function handleRemoveAttachment(id: string) {
     setAttachments((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  async function handleOpenDetail(entryId: string) {
+    if (!accessToken) return
+    setIsLoadingDetail(true)
+    try {
+      const res = await feedbackApi.getFeedbackById(accessToken, entryId)
+      if (res.data) {
+        setSelectedDetail(res.data)
+      }
+    } catch (error: unknown) {
+      const message =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Failed to load feedback details.'
+      toast.error(message)
+    } finally {
+      setIsLoadingDetail(false)
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -618,12 +641,18 @@ export function RewardFeedbackTab() {
                   <p className="rfb-entry-content">{entry.content}</p>
                   <div className="rfb-entry-meta">
                     <span>{formatFeedbackDate(entry.createdAt)}</span>
-                    <span>
+                    <button
+                      type="button"
+                      className="rfb-text-action"
+                      disabled={isLoadingDetail}
+                      onClick={() => void handleOpenDetail(entry.id)}
+                    >
                       {entry.attachments.length}{' '}
                       {entry.attachments.length === 1
                         ? 'attachment'
-                        : 'attachments'}
-                    </span>
+                        : 'attachments'}{' '}
+                      · View
+                    </button>
                   </div>
                 </article>
               ))}
@@ -643,6 +672,99 @@ export function RewardFeedbackTab() {
           )}
         </div>
       )}
+
+      {selectedDetail ? (
+        <div
+          className="rfb-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Feedback details"
+          onClick={() => setSelectedDetail(null)}
+        >
+          <div
+            className="rfb-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="rfb-modal-head">
+              <div>
+                <h3 className="rfb-modal-title">
+                  {FEEDBACK_TYPE_LABELS[selectedDetail.type]}
+                </h3>
+                <span className="rfb-modal-date">
+                  {formatFeedbackDate(selectedDetail.createdAt)}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="rfb-modal-close"
+                aria-label="Close feedback details"
+                onClick={() => setSelectedDetail(null)}
+              >
+                <CloseIcon width={16} height={16} />
+              </button>
+            </div>
+
+            <div className="rfb-modal-body">
+              <div className="rfb-entry-head">
+                <span
+                  className={cn(
+                    'rfb-entry-status',
+                    selectedDetail.status === FeedbackStatusEnum.ADOPTED &&
+                      'rfb-entry-status--adopted',
+                    selectedDetail.status === FeedbackStatusEnum.REJECTED &&
+                      'rfb-entry-status--rejected',
+                  )}
+                >
+                  {getStatusLabel(selectedDetail.status)}
+                </span>
+                {Number(selectedDetail.rewardAmount || 0) > 0 ? (
+                  <span className="rfb-reward-pill">
+                    Reward: {Number(selectedDetail.rewardAmount).toFixed(2)}
+                    {selectedDetail.isRewardClaimed ? ' (Claimed)' : ''}
+                  </span>
+                ) : null}
+              </div>
+
+              <p className="rfb-entry-content">{selectedDetail.content}</p>
+
+              {selectedDetail.attachments.length > 0 ? (
+                <div className="rfb-detail-media">
+                  {selectedDetail.attachments.map((att) => {
+                    const assetUrl = resolveFeedbackAssetUrl(att.url)
+                    return att.kind === FeedbackAttachmentKindEnum.IMAGE ? (
+                      <a
+                        key={att.url}
+                        href={assetUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rfb-detail-thumb"
+                      >
+                        <img src={assetUrl} alt={att.name} />
+                      </a>
+                    ) : (
+                      <a
+                        key={att.url}
+                        href={assetUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rfb-video-link"
+                      >
+                        MP4 · {att.name}
+                      </a>
+                    )
+                  })}
+                </div>
+              ) : null}
+
+              {selectedDetail.adminNote ? (
+                <div className="rfb-admin-note">
+                  <strong>Team note:</strong> {selectedDetail.adminNote}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
