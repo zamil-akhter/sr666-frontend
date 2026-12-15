@@ -64,6 +64,7 @@ export function RewardFeedbackTab() {
     null,
   )
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
+  const [claimingId, setClaimingId] = useState<string | null>(null)
   const [status, setStatus] = useState<{
     message: string
     isError?: boolean
@@ -242,6 +243,46 @@ export function RewardFeedbackTab() {
     setAttachments((prev) => prev.filter((item) => item.id !== id))
   }
 
+  async function handleClaimReward(entryId: string) {
+    if (!accessToken || claimingId) return
+    setClaimingId(entryId)
+    try {
+      const res = await feedbackApi.claimReward(accessToken, entryId)
+      const data = res.data
+      if (data?.feedback) {
+        setEntries((prev) =>
+          prev.map((item) => (item.id === entryId ? data.feedback : item)),
+        )
+        setSelectedDetail((prev) =>
+          prev && prev.id === entryId ? data.feedback : prev,
+        )
+        toast.success(
+          `Reward ${Number(data.creditedAmount).toFixed(2)} claimed! Balance: ${Number(data.availableBalance).toFixed(2)}`,
+        )
+      }
+    } catch (error: unknown) {
+      const message =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Failed to claim reward.'
+      toast.error(message)
+    } finally {
+      setClaimingId(null)
+    }
+  }
+
+  async function handleReceiveAll() {
+    if (!accessToken || claimingId) return
+    const firstClaimable = entries.find(
+      (entry) =>
+        entry.status === FeedbackStatusEnum.ADOPTED &&
+        !entry.isRewardClaimed &&
+        Number(entry.rewardAmount || 0) > 0,
+    )
+    if (!firstClaimable) return
+    await handleClaimReward(firstClaimable.id)
+  }
+
   async function handleOpenDetail(entryId: string) {
     if (!accessToken) return
     setIsLoadingDetail(true)
@@ -365,9 +406,10 @@ export function RewardFeedbackTab() {
             </div>
             <Button
               className="rfb-receive-btn"
-              disabled={unclaimedTotal <= 0}
+              disabled={unclaimedTotal <= 0 || Boolean(claimingId)}
+              onClick={() => void handleReceiveAll()}
             >
-              Receive
+              {claimingId ? 'Claiming...' : 'Receive'}
             </Button>
           </div>
         ) : null}
@@ -641,18 +683,34 @@ export function RewardFeedbackTab() {
                   <p className="rfb-entry-content">{entry.content}</p>
                   <div className="rfb-entry-meta">
                     <span>{formatFeedbackDate(entry.createdAt)}</span>
-                    <button
-                      type="button"
-                      className="rfb-text-action"
-                      disabled={isLoadingDetail}
-                      onClick={() => void handleOpenDetail(entry.id)}
-                    >
-                      {entry.attachments.length}{' '}
-                      {entry.attachments.length === 1
-                        ? 'attachment'
-                        : 'attachments'}{' '}
-                      · View
-                    </button>
+                    <div className="rfb-entry-actions">
+                      {entry.status === FeedbackStatusEnum.ADOPTED &&
+                      !entry.isRewardClaimed &&
+                      Number(entry.rewardAmount || 0) > 0 ? (
+                        <button
+                          type="button"
+                          className="rfb-claim-btn"
+                          disabled={claimingId === entry.id}
+                          onClick={() => void handleClaimReward(entry.id)}
+                        >
+                          {claimingId === entry.id
+                            ? 'Claiming...'
+                            : `Claim ${Number(entry.rewardAmount).toFixed(0)}`}
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="rfb-text-action"
+                        disabled={isLoadingDetail}
+                        onClick={() => void handleOpenDetail(entry.id)}
+                      >
+                        {entry.attachments.length}{' '}
+                        {entry.attachments.length === 1
+                          ? 'attachment'
+                          : 'attachments'}{' '}
+                        · View
+                      </button>
+                    </div>
                   </div>
                 </article>
               ))}
@@ -760,6 +818,21 @@ export function RewardFeedbackTab() {
                 <div className="rfb-admin-note">
                   <strong>Team note:</strong> {selectedDetail.adminNote}
                 </div>
+              ) : null}
+
+              {selectedDetail.status === FeedbackStatusEnum.ADOPTED &&
+              !selectedDetail.isRewardClaimed &&
+              Number(selectedDetail.rewardAmount || 0) > 0 ? (
+                <Button
+                  type="button"
+                  className="rfb-submit"
+                  disabled={claimingId === selectedDetail.id}
+                  onClick={() => void handleClaimReward(selectedDetail.id)}
+                >
+                  {claimingId === selectedDetail.id
+                    ? 'Claiming...'
+                    : `Claim Reward (${Number(selectedDetail.rewardAmount).toFixed(2)})`}
+                </Button>
               ) : null}
             </div>
           </div>

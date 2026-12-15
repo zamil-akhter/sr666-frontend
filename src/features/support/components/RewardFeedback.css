@@ -485,6 +485,28 @@
   cursor: pointer;
 }
 
+.rfb-entry-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rfb-claim-btn {
+  padding: 0.22rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: #059669;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rfb-claim-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .rfb-reward-pill {
   font-size: 0.78rem;
   font-weight: 800;
