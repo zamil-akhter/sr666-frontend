@@ -65,6 +65,8 @@ export function RewardFeedbackTab() {
   )
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
   const [claimingId, setClaimingId] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<FeedbackEntry | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [status, setStatus] = useState<{
     message: string
     isError?: boolean
@@ -281,6 +283,28 @@ export function RewardFeedbackTab() {
     )
     if (!firstClaimable) return
     await handleClaimReward(firstClaimable.id)
+  }
+
+  async function handleConfirmDelete() {
+    if (!accessToken || !deleteTarget || isDeleting) return
+    setIsDeleting(true)
+    try {
+      const res = await feedbackApi.deleteFeedback(accessToken, deleteTarget.id)
+      setEntries((prev) => prev.filter((item) => item.id !== deleteTarget.id))
+      setSelectedDetail((prev) =>
+        prev && prev.id === deleteTarget.id ? null : prev,
+      )
+      setDeleteTarget(null)
+      toast.success(res.message || 'Feedback deleted successfully')
+    } catch (error: unknown) {
+      const message =
+        error && typeof error === 'object' && 'message' in error
+          ? String(error.message)
+          : 'Failed to delete feedback.'
+      toast.error(message)
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   async function handleOpenDetail(entryId: string) {
@@ -698,6 +722,15 @@ export function RewardFeedbackTab() {
                             : `Claim ${Number(entry.rewardAmount).toFixed(0)}`}
                         </button>
                       ) : null}
+                      {entry.status === FeedbackStatusEnum.PENDING ? (
+                        <button
+                          type="button"
+                          className="rfb-delete-btn"
+                          onClick={() => setDeleteTarget(entry)}
+                        >
+                          Delete
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         className="rfb-text-action"
@@ -834,6 +867,59 @@ export function RewardFeedbackTab() {
                     : `Claim Reward (${Number(selectedDetail.rewardAmount).toFixed(2)})`}
                 </Button>
               ) : null}
+
+              {selectedDetail.status === FeedbackStatusEnum.PENDING ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="rfb-delete-outline"
+                  onClick={() => setDeleteTarget(selectedDetail)}
+                >
+                  Delete Feedback
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {deleteTarget ? (
+        <div
+          className="rfb-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete feedback confirmation"
+          onClick={() => !isDeleting && setDeleteTarget(null)}
+        >
+          <div
+            className="rfb-modal rfb-confirm-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="rfb-modal-head">
+              <h3 className="rfb-modal-title">Delete feedback?</h3>
+            </div>
+            <div className="rfb-modal-body">
+              <p className="rfb-rules-text">
+                This pending feedback will be permanently removed.
+              </p>
+              <div className="rfb-confirm-actions">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isDeleting}
+                  onClick={() => setDeleteTarget(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  className="rfb-confirm-delete"
+                  disabled={isDeleting}
+                  onClick={() => void handleConfirmDelete()}
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete'}
+                </Button>
+              </div>
             </div>
           </div>
         </div>

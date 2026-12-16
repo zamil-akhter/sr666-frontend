@@ -507,6 +507,38 @@
   cursor: not-allowed;
 }
 
+.rfb-delete-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rfb-delete-outline {
+  width: 100%;
+  min-height: 44px;
+  color: var(--color-danger);
+}
+
+.rfb-confirm-modal {
+  max-width: 340px;
+}
+
+.rfb-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.rfb-confirm-delete {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #ffffff;
+}
+
 .rfb-reward-pill {
   font-size: 0.78rem;
   font-weight: 800;
