@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { formatPhone } from '@/utils'
 import { authApi } from '../api/auth.api'
 import { AuthContext } from './AuthContext'
 import { DISPLAY_NAME_PREFERENCE } from '../types/auth.types'
@@ -67,10 +68,10 @@ function resolveDisplayName(
 }
 
 function mapBackendUser(backendUser: BackendUser): User {
-  const phoneDisplay =
-    backendUser.countryCode && backendUser.phoneNumber
-      ? `${backendUser.countryCode}${backendUser.phoneNumber}`
-      : undefined
+  const phoneDisplay = formatPhone(
+    backendUser.countryCode,
+    backendUser.phoneNumber,
+  ) || undefined
   const emailName = backendUser.email?.split('@')[0]
   const displayNamePreference =
     backendUser.displayNamePreference ?? DISPLAY_NAME_PREFERENCE.NICKNAME
@@ -108,10 +109,23 @@ function loadStoredUser(): User | null {
       typeof parsed.name === 'string' &&
       typeof parsed.email === 'string'
     ) {
+      const formattedPhone = formatPhone(parsed.countryCode, parsed.phoneNumber)
+      const legacyConcat =
+        parsed.countryCode && parsed.phoneNumber
+          ? `${parsed.countryCode.trim()}${parsed.phoneNumber.trim()}`
+          : ''
+      const normalizedName =
+        formattedPhone && legacyConcat && parsed.name === legacyConcat
+          ? formattedPhone
+          : parsed.name
+      const normalizedEmail =
+        formattedPhone && legacyConcat && parsed.email === legacyConcat
+          ? formattedPhone
+          : parsed.email
       return {
         id: parsed.id,
-        name: parsed.name,
-        email: parsed.email,
+        name: normalizedName,
+        email: normalizedEmail,
         registerAs: parsed.registerAs,
         countryCode: parsed.countryCode,
         phoneNumber: parsed.phoneNumber,

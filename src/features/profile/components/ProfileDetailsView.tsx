@@ -21,7 +21,7 @@ import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { DISPLAY_NAME_PREFERENCE, useAuth } from '@/features/auth'
 import type { DisplayNamePreference, UpdateMePayload } from '@/features/auth'
-import { cn, copyToClipboard } from '@/utils'
+import { cn, copyToClipboard, formatPhone } from '@/utils'
 import './ProfileDetails.css'
 
 interface StoredProfileDetails {
@@ -219,10 +219,10 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
         if (isCancelled || !backendUser) return
 
         const formattedDob = formatIsoDate(backendUser.dateOfBirth)
-        const formattedPhone =
-          backendUser.countryCode && backendUser.phoneNumber
-            ? `${backendUser.countryCode} ${backendUser.phoneNumber}`
-            : ''
+        const formattedPhone = formatPhone(
+          backendUser.countryCode,
+          backendUser.phoneNumber,
+        )
 
         setDetails((prev) => {
           const nextDetails: StoredProfileDetails = {
@@ -336,10 +336,10 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
       const updatedUser = await updateUser(payload)
       if (updatedUser) {
         const formattedDob = formatIsoDate(updatedUser.dateOfBirth)
-        const formattedPhone =
-          updatedUser.countryCode && updatedUser.phoneNumber
-            ? `${updatedUser.countryCode} ${updatedUser.phoneNumber}`
-            : ''
+        const formattedPhone = formatPhone(
+          updatedUser.countryCode,
+          updatedUser.phoneNumber,
+        )
         const nextDetails: StoredProfileDetails = {
           ...details,
           nickname: updatedUser.nickName ?? details.nickname,
@@ -574,7 +574,7 @@ export function ProfileDetailsView({ onNavigate }: ProfileDetailsViewProps) {
                   id="profile-phone"
                   type="tel"
                   className="pdetails-input"
-                  placeholder="+92 **033"
+                  placeholder="+92-**033"
                   value={details.phone}
                   onChange={(event) => updateField('phone', event.target.value)}
                 />

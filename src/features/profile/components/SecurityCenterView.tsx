@@ -211,7 +211,7 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
         return {
           title: 'Mobile Phone',
           desc: 'Link your mobile number to receive OTP codes and unlock rewards.',
-          placeholder: '+91 9876543210',
+          placeholder: '+91-9876543210',
           inputType: 'tel' as const,
         }
       case 'email':

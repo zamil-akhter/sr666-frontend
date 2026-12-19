@@ -13,7 +13,7 @@ import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { authApi, useAuth } from '@/features/auth'
 import type { UserSessionItem } from '@/features/auth'
-import { cn, copyToClipboard } from '@/utils'
+import { cn, copyToClipboard, formatPhone } from '@/utils'
 import './LoginDevice.css'
 
 function formatClient(session: UserSessionItem): string {
@@ -100,8 +100,9 @@ export interface LoginDeviceViewProps {
 export function LoginDeviceView({ onNavigate }: LoginDeviceViewProps) {
   const { user, accessToken, logout } = useAuth()
   const memberId = user?.id ?? '—'
+  const formattedPhone = formatPhone(user?.countryCode, user?.phoneNumber)
   const accountLabel =
-    user?.accountId || user?.phoneNumber || user?.name || 'Guest'
+    user?.accountId || formattedPhone || user?.name || 'Guest'
 
   const [sessions, setSessions] = useState<UserSessionItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
