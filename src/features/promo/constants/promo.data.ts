@@ -37,8 +37,8 @@ export const PROMO_EVENTS: readonly PromoEventCard[] = [
     title: '12th Cashback',
     subtitle: 'Automatically delivered on December 27',
     highlight: 'Rs 7,777,777',
-    gradient: 'linear-gradient(125deg, #065f46 0%, #0d9488 55%, #042f2e 100%)',
-    accentColor: '#fde047',
+    gradient: 'linear-gradient(125deg, var(--brand-primary) 0%, #0d4a6e 55%, #041926 100%)',
+    accentColor: 'var(--brand-highlight)',
   },
   {
     id: 'event-invite-600-a',

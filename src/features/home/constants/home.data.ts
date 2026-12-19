@@ -26,7 +26,7 @@ export const HOME_BANNERS: readonly HomeBannerSlide[] = [
     highlight: "Rs 600",
     ctaLabel: "Invite Now",
     targetRoute: ROUTES.PROMO,
-    gradient: "linear-gradient(125deg, #063d36 0%, #0b8579 58%, #0f172a 100%)",
+    gradient: "linear-gradient(125deg, var(--brand-primary) 0%, #0d4a6e 58%, #041926 100%)",
     badgeCount: 1,
   },
   {
@@ -36,7 +36,7 @@ export const HOME_BANNERS: readonly HomeBannerSlide[] = [
     highlight: "Rs 6,666",
     ctaLabel: "Claim Now",
     targetRoute: ROUTES.REGISTER,
-    gradient: "linear-gradient(125deg, #0f172a 0%, #115e59 55%, #0d9488 100%)",
+    gradient: "linear-gradient(125deg, #041926 0%, var(--brand-primary) 55%, #125880 100%)",
   },
   {
     id: "deposit-bonus",
@@ -45,7 +45,7 @@ export const HOME_BANNERS: readonly HomeBannerSlide[] = [
     highlight: "+3% Bonus",
     ctaLabel: "Deposit Now",
     targetRoute: ROUTES.DEPOSIT,
-    gradient: "linear-gradient(125deg, #134e4a 0%, #0f766e 50%, #1e293b 100%)",
+    gradient: "linear-gradient(125deg, var(--brand-primary) 0%, #114b6b 52%, #1d3557 100%)",
   },
   {
     id: "vip-rewards",
@@ -99,7 +99,7 @@ export const HOME_BANNERS: readonly HomeBannerSlide[] = [
     highlight: "Message Center",
     ctaLabel: "Contact",
     targetRoute: ROUTES.SUPPORT,
-    gradient: "linear-gradient(125deg, #0c4a6e 0%, #0b8579 58%, #0f172a 100%)",
+    gradient: "linear-gradient(125deg, #082f49 0%, var(--brand-primary) 55%, #0f4c75 100%)",
   },
 ] as const;
 
@@ -114,7 +114,7 @@ export const HOME_PARTNER_TILES: readonly PartnerSiteTile[] = [
     id: "tile-2",
     label: "360win",
     tag: "VIP",
-    gradient: "linear-gradient(135deg, #0f766e, #0d9488)",
+    gradient: "linear-gradient(135deg, var(--brand-primary), #115278)",
   },
   {
     id: "tile-3",

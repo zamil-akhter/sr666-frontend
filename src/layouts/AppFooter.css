@@ -94,7 +94,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .site-footer-link:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     text-decoration: underline;
   }
 }

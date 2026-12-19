@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background-color: rgba(10, 22, 20, 0.56);
+  background-color: var(--color-overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -23,7 +23,7 @@
   border-radius: 1rem;
   border: 1px solid var(--color-border);
   background-color: var(--color-surface);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-modal);
   animation: logout-modal-in 0.16s ease-out;
 }
 
@@ -44,7 +44,7 @@
   width: 48px;
   height: 48px;
   border-radius: var(--radius-full);
-  background-color: rgba(220, 38, 38, 0.14);
+  background-color: var(--color-danger-soft-strong);
   color: var(--color-danger);
 }
 

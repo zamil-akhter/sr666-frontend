@@ -6,7 +6,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: var(--space-3) var(--space-4);
-  background-color: rgba(10, 22, 20, 0.56);
+  background-color: var(--color-overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow-y: auto;
@@ -33,7 +33,7 @@
   border-radius: 1rem;
   border: 1px solid var(--color-border);
   background-color: var(--color-surface);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-modal);
   animation: findus-in 0.16s ease-out;
 }
 
@@ -60,7 +60,7 @@
 }
 
 .findus-title-icon {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 /* Info alert box */
@@ -137,7 +137,7 @@
 @media (hover: hover) and (pointer: fine) {
   .findus-copy-all:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
 }
 
@@ -158,7 +158,7 @@
 .findus-official-domain {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .findus-mirror-list {
@@ -214,13 +214,13 @@
 }
 
 .findus-copy-btn--copied {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   background-color: var(--color-primary-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .findus-copy-btn:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     background-color: var(--color-primary-soft);
   }
 }
@@ -323,7 +323,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.78rem;
   font-weight: 600;
   text-align: center;
@@ -337,17 +337,17 @@
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--color-on-media-border-strong);
   border-radius: var(--radius-full);
-  background-color: rgba(10, 22, 20, 0.35);
-  color: #ffffff;
+  background-color: var(--color-overlay-soft);
+  color: var(--color-on-media);
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .findus-close:hover {
-    background-color: rgba(10, 22, 20, 0.65);
+    background-color: var(--color-overlay-strong);
     transform: scale(1.05);
   }
 }

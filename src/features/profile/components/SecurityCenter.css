@@ -88,18 +88,18 @@
 }
 
 .security-score-badge--low {
-  background-color: rgba(220, 38, 38, 0.14);
+  background-color: var(--color-danger-soft-strong);
   color: var(--color-danger);
 }
 
 .security-score-badge--medium {
-  background-color: rgba(217, 119, 6, 0.16);
-  color: #d97706;
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 
 .security-score-badge--high {
-  background-color: rgba(22, 163, 74, 0.16);
-  color: #16a34a;
+  background-color: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .security-score-track {
@@ -130,7 +130,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -206,7 +206,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .security-row-label-wrap {
@@ -246,7 +246,7 @@
 }
 
 .security-status--ok {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -288,13 +288,13 @@
 }
 
 .security-copy-btn--copied {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   background-color: var(--color-primary-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .security-copy-btn:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     background-color: var(--color-primary-soft);
   }
 }
@@ -313,7 +313,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background-color: rgba(10, 22, 20, 0.56);
+  background-color: var(--color-overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -328,7 +328,7 @@
   border-radius: 1rem;
   border: 1px solid var(--color-border);
   background-color: var(--color-surface);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-modal);
 }
 
 .security-modal-head {
@@ -409,7 +409,7 @@
   padding: 0 0.45rem;
   border-radius: var(--radius-full);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -465,7 +465,7 @@
   padding: 0.1rem 0.48rem;
   border-radius: var(--radius-full);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.68rem;
   font-weight: 700;
 }

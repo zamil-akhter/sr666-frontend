@@ -96,7 +96,7 @@ export function InviteView({ onNavigate }: InviteViewProps) {
                         width={13}
                         height={13}
                         filled
-                        style={{ color: 'var(--color-primary)' }}
+                        style={{ color: 'var(--color-primary-text)' }}
                       />
                       <span>
                         Agent ID: <strong>{item.agentId}</strong>
@@ -122,7 +122,7 @@ export function InviteView({ onNavigate }: InviteViewProps) {
                         width={13}
                         height={13}
                         filled
-                        style={{ color: 'var(--color-primary)' }}
+                        style={{ color: 'var(--color-primary-text)' }}
                       />
                       <span>
                         Agent ID: <strong>{item.agentId}</strong>

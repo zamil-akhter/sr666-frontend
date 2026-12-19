@@ -228,7 +228,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
             <section key={section.id} className="home-section" aria-label={section.label}>
               <div className="home-section-head">
                 <h2 className="home-section-title">
-                  <SectionIcon width={20} height={20} filled style={{ color: "var(--color-primary)" }} />
+                  <SectionIcon width={20} height={20} filled style={{ color: "var(--color-primary-text)" }} />
                   <span>{section.label}</span>
                 </h2>
 

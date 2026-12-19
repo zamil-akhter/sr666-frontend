@@ -138,7 +138,7 @@
 
 .squest-chevron--open {
   transform: rotate(-90deg);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 /* Custom dropdown options panel */
@@ -183,7 +183,7 @@
 
 .squest-option--selected {
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -208,7 +208,7 @@
 .squest-icon {
   flex-shrink: 0;
   display: inline-flex;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .squest-input {
@@ -233,7 +233,7 @@
 }
 
 .squest-match-hint--ok {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .squest-match-hint--err {
@@ -246,13 +246,13 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .squest-status--error {
-  background-color: rgba(220, 38, 38, 0.12);
+  background-color: var(--color-danger-soft);
   color: var(--color-danger);
 }
 

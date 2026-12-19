@@ -60,8 +60,8 @@
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-lg);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, transparent 45%),
-    linear-gradient(315deg, rgba(0, 0, 0, 0.18) 0%, transparent 55%),
+    linear-gradient(135deg, var(--color-on-media-surface) 0%, transparent 45%),
+    linear-gradient(315deg, color-mix(in srgb, var(--pure-black) 18%, transparent) 0%, transparent 55%),
     linear-gradient(120deg, var(--color-primary-hover), var(--color-primary));
   color: var(--color-primary-foreground);
   box-shadow: var(--shadow-sm);
@@ -72,7 +72,7 @@
   align-items: center;
   gap: var(--space-2);
   padding-right: var(--space-4);
-  border-right: 1px solid rgba(255, 255, 255, 0.35);
+  border-right: 1px solid var(--color-hero-divider);
   flex-shrink: 0;
 }
 
@@ -82,7 +82,7 @@
   width: 34px;
   height: 34px;
   border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: var(--color-hero-badge-bg);
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -131,14 +131,14 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--color-hero-badge-bg);
   color: inherit;
   cursor: pointer;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ldev-copy-btn:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: color-mix(in srgb, var(--color-primary-foreground) 28%, transparent);
   }
 }
 
@@ -174,7 +174,7 @@
   gap: 0.2rem;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   white-space: nowrap;
 }
 
@@ -210,7 +210,7 @@
 }
 
 .ldev-device-icon {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   flex-shrink: 0;
 }
 
@@ -230,8 +230,8 @@
   width: 20px;
   height: 20px;
   border-radius: var(--radius-full);
-  background-color: #16a34a;
-  color: #ffffff;
+  background-color: var(--color-success);
+  color: var(--color-success-foreground);
 }
 
 .ldev-logout-btn {

@@ -6,7 +6,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: var(--space-3) var(--space-4);
-  background-color: rgba(10, 22, 20, 0.56);
+  background-color: var(--color-overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow-y: auto;
@@ -29,7 +29,7 @@
   border-radius: 1rem;
   border: 1px solid var(--color-border);
   background-color: var(--color-surface);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-modal);
   overflow: hidden;
   animation: auth-modal-in 0.18s ease-out;
 }
@@ -54,8 +54,8 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
-    linear-gradient(315deg, rgba(0, 0, 0, 0.16) 0%, transparent 50%),
+    linear-gradient(135deg, var(--color-on-media-surface) 0%, transparent 45%),
+    linear-gradient(315deg, color-mix(in srgb, var(--pure-black) 16%, transparent) 0%, transparent 50%),
     linear-gradient(120deg, var(--color-primary-hover), var(--color-primary));
   color: var(--color-primary-foreground);
 }
@@ -66,7 +66,7 @@
   width: 30px;
   height: 30px;
   border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: var(--color-hero-badge-bg);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -96,7 +96,7 @@
 }
 
 .auth-modal-highlight {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -195,7 +195,7 @@
 
 .auth-modal-field--error:focus-within {
   border-color: var(--color-danger);
-  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16);
+  box-shadow: var(--shadow-focus-danger);
 }
 
 .auth-modal-country-prefix {
@@ -213,7 +213,7 @@
 
 .auth-modal-flag {
   border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-ring-subtle);
   flex-shrink: 0;
 }
 
@@ -227,7 +227,7 @@
   border: 0;
   border-radius: var(--radius-full);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   cursor: pointer;
   flex-shrink: 0;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -344,7 +344,7 @@
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -450,7 +450,7 @@
 }
 
 .auth-modal-agreement-link {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -490,7 +490,7 @@
 }
 
 .auth-modal-strength-bar--2 {
-  background-color: #d97706;
+  background-color: var(--color-warning);
 }
 
 .auth-modal-strength-bar--3 {
@@ -498,7 +498,7 @@
 }
 
 .auth-modal-strength-bar--4 {
-  background-color: #16a34a;
+  background-color: var(--color-success);
 }
 
 .auth-modal-strength-label {
@@ -513,15 +513,15 @@
 }
 
 .auth-modal-strength-label--2 {
-  color: #d97706;
+  color: var(--color-warning-text);
 }
 
 .auth-modal-strength-label--3 {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .auth-modal-strength-label--4 {
-  color: #16a34a;
+  color: var(--color-success-text);
 }
 
 .auth-modal-submit-wrap {
@@ -562,7 +562,7 @@
 .auth-modal-notice {
   margin: -0.25rem 0 var(--space-3);
   font-size: 0.8125rem;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .auth-modal-submit {
@@ -659,7 +659,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .auth-modal-link:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     text-decoration: underline;
   }
 }
@@ -735,17 +735,17 @@
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--color-on-media-border-strong);
   border-radius: var(--radius-full);
-  background-color: rgba(10, 22, 20, 0.35);
-  color: #ffffff;
+  background-color: var(--color-overlay-soft);
+  color: var(--color-on-media);
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .auth-modal-close:hover {
-    background-color: rgba(10, 22, 20, 0.65);
+    background-color: var(--color-overlay-strong);
     transform: scale(1.05);
   }
 }

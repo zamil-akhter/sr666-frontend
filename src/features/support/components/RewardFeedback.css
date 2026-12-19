@@ -69,11 +69,11 @@
 .rfb-unclaimed-val {
   font-size: 0.92rem;
   font-weight: 800;
-  color: #d97706;
+  color: var(--color-warning-text);
 }
 
 :root[data-theme='dark'] .rfb-unclaimed-val {
-  color: #fbbf24;
+  color: var(--color-warning-text);
 }
 
 .rfb-receive-btn {
@@ -162,7 +162,7 @@
 
 .rfb-chevron--open {
   transform: rotate(-90deg);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .rfb-dropdown {
@@ -196,14 +196,14 @@
 
 .rfb-option--selected {
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .rfb-option:hover {
     background-color: var(--color-primary-soft);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: 700;
   }
 }
@@ -264,7 +264,7 @@
 @media (hover: hover) and (pointer: fine) {
   .rfb-upload-tile:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
 }
 
@@ -284,7 +284,7 @@
   padding: 0 0.4rem;
   font-size: 0.65rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-align: center;
   word-break: break-all;
 }
@@ -300,8 +300,8 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background-color: rgba(0, 0, 0, 0.65);
-  color: #ffffff;
+  background-color: var(--color-scrim-strong);
+  color: var(--color-on-media);
   cursor: pointer;
 }
 
@@ -340,13 +340,13 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.84rem;
   font-weight: 600;
 }
 
 .rfb-status--error {
-  background-color: rgba(220, 38, 38, 0.12);
+  background-color: var(--color-danger-soft);
   color: var(--color-danger);
 }
 
@@ -405,14 +405,14 @@
 .rfb-entry-type {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .rfb-entry-status {
   padding: 0.12rem 0.5rem;
   border-radius: var(--radius-full);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -453,20 +453,20 @@
 .rfb-filter-chip--active {
   border-color: var(--color-primary);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .rfb-entry-status--adopted {
-  background-color: rgba(16, 185, 129, 0.14);
-  color: #059669;
+  background-color: var(--color-success-soft);
+  color: var(--color-success-alt-text);
 }
 
 :root[data-theme='dark'] .rfb-entry-status--adopted {
-  color: #34d399;
+  color: var(--color-success-alt-text);
 }
 
 .rfb-entry-status--rejected {
-  background-color: rgba(220, 38, 38, 0.14);
+  background-color: var(--color-danger-soft-strong);
   color: var(--color-danger);
 }
 
@@ -479,7 +479,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
@@ -495,8 +495,8 @@
   padding: 0.22rem 0.6rem;
   border: 0;
   border-radius: var(--radius-full);
-  background-color: #059669;
-  color: #ffffff;
+  background-color: var(--color-success-alt);
+  color: var(--color-success-foreground);
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
@@ -536,17 +536,17 @@
 .rfb-confirm-delete {
   background-color: var(--color-danger);
   border-color: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-danger-foreground);
 }
 
 .rfb-reward-pill {
   font-size: 0.78rem;
   font-weight: 800;
-  color: #059669;
+  color: var(--color-success-alt-text);
 }
 
 :root[data-theme='dark'] .rfb-reward-pill {
-  color: #34d399;
+  color: var(--color-success-alt-text);
 }
 
 .rfb-modal-overlay {
@@ -557,7 +557,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background-color: rgba(0, 0, 0, 0.56);
+  background-color: var(--color-overlay-dark);
 }
 
 .rfb-modal {
@@ -638,7 +638,7 @@
   border: 1px solid var(--color-border);
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .rfb-admin-note {

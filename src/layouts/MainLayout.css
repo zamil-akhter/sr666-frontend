@@ -34,7 +34,7 @@
 @media (hover: hover) and (pointer: fine) {
   .app-brand:hover {
     text-decoration: none;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
 }
 
@@ -66,7 +66,7 @@
 }
 
 .app-desktop-link--active {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   background-color: var(--color-primary-soft);
   font-weight: 600;
 }
@@ -116,7 +116,7 @@
   padding: var(--space-1) var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-border);
   background-color: var(--color-surface);
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-nav);
 }
 
 .app-bottom-link {
@@ -142,7 +142,7 @@
 }
 
 .app-bottom-link--active {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 }
 

@@ -42,14 +42,14 @@ export const INVITE_BONUS_CARDS: readonly InviteBonusCard[] = [
     label: 'Invitation Bonus 1',
     description: 'First verified friend registration & deposit reward',
     reward: 'Rs 600',
-    gradient: 'linear-gradient(130deg, #065f46 0%, #0d9488 60%, #042f2e 100%)',
+    gradient: 'linear-gradient(130deg, var(--brand-primary) 0%, #0d4a6e 60%, #041926 100%)',
   },
   {
     id: 'bonus-2',
     label: 'Invitation Bonus 2',
     description: 'Cards / Fishing / Live / Sports special invitation reward',
     reward: 'Rs 1,000',
-    gradient: 'linear-gradient(130deg, #0c4a6e 0%, #0b8579 58%, #0f172a 100%)',
+    gradient: 'linear-gradient(130deg, #041926 0%, var(--brand-primary) 55%, #125880 100%)',
   },
   {
     id: 'bonus-3',

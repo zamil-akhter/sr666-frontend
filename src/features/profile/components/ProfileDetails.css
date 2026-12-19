@@ -82,7 +82,7 @@
   height: 68px;
   border-radius: var(--radius-full);
   border: 2px solid var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-media);
   font-size: 1.55rem;
   font-weight: 800;
   box-shadow: var(--shadow-sm);
@@ -125,8 +125,8 @@
   gap: 0.25rem;
   padding: 0.14rem 0.5rem;
   border-radius: var(--radius-sm);
-  background: linear-gradient(120deg, #facc15, #f59e0b);
-  color: #1f2937;
+  background: var(--color-vip-bg);
+  color: var(--color-vip-text);
   font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: 0.02em;
@@ -152,13 +152,13 @@
 }
 
 .pdetails-inline-copy--copied {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   background-color: var(--color-primary-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pdetails-inline-copy:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     background-color: var(--color-primary-soft);
   }
 }
@@ -286,7 +286,7 @@
 
 .pdetails-select-chevron--open {
   transform: rotate(-90deg);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .pdetails-dropdown {
@@ -327,7 +327,7 @@
 
 .pdetails-option--selected {
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -360,7 +360,7 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .pdetails-input {
@@ -413,12 +413,12 @@
   margin: 0.4rem 0 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #d97706;
+  color: var(--color-warning-text);
   line-height: 1.35;
 }
 
 :root[data-theme='dark'] .pdetails-dob-note {
-  color: #fbbf24;
+  color: var(--color-warning-text);
 }
 
 .pdetails-status {
@@ -427,13 +427,13 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .pdetails-status--error {
-  background-color: rgba(220, 38, 38, 0.12);
+  background-color: var(--color-danger-soft);
   color: var(--color-danger);
 }
 

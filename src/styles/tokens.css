@@ -1,21 +1,138 @@
-/* Design tokens: colors, typography, spacing, and radii. */
-:root {
-  color-scheme: light;
-  --color-bg: #c6e9e0;
-  --color-surface: #d7f1ea;
-  --color-border: #97cfc2;
-  --color-text: #0a2623;
-  --color-text-muted: #2f5751;
-  --color-primary: #0b8579;
-  --color-primary-hover: #096b62;
-  --color-primary-foreground: #ffffff;
-  --color-primary-soft: rgba(11, 133, 121, 0.16);
-  --color-danger: #dc2626;
-  --color-danger-foreground: #ffffff;
+/* ==========================================================================
+   CENTRALIZED THEME PALETTE (Single Source of Truth)
+   Change ONLY the 3 variables inside the marked block below to re-theme
+   the entire frontend app (light mode, dark mode, headers, bottom nav,
+   cards, buttons, modals, badges, switches, banners, and focus rings).
+   ========================================================================== */
 
+:root {
+  /* >>> EDIT ONLY THESE 3 COLORS <<< */
+  --brand-primary: #083048;   /* Deep Midnight Teal */
+  --brand-surface: #f2f0e9;   /* Soft Pearl */
+  --brand-highlight: #b9f12f; /* Vibrant Neon Lime */
+  /* >>> END MASTER PALETTE <<< */
+
+  /* Optional semantic status & helper colors */
+  --status-success: #16a34a;
+  --status-success-bright: #22c55e;
+  --status-success-deep: #059669;
+  --status-success-light: #34d399;
+  --status-success-core: #4ade80;
+  --status-warning: #d97706;
+  --status-warning-bright: #f59e0b;
+  --status-warning-light: #fbbf24;
+  --status-gold: #facc15;
+  --status-gold-soft: #fde047;
+  --status-danger: #dc2626;
+  --status-danger-dark: #f87171;
+  --status-danger-ink-dark: #1f0a0a;
+  --status-rose: #fb7185;
+  --status-info: #2563eb;
+  --pure-white: #ffffff;
+  --pure-black: #000000;
+  --neutral-ink: #1f2937;
+
+  color-scheme: light;
+
+  /* Derived Brand Helpers */
+  --brand-primary-hover: color-mix(in srgb, var(--brand-primary) 88%, var(--pure-white));
+  --brand-primary-deep: color-mix(in srgb, var(--brand-primary) 72%, var(--pure-black));
+  --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  --brand-primary-border: color-mix(in srgb, var(--brand-primary) 18%, transparent);
+  --brand-highlight-hover: color-mix(in srgb, var(--brand-highlight) 88%, var(--brand-primary));
+  --brand-highlight-soft: color-mix(in srgb, var(--brand-highlight) 26%, transparent);
+  --brand-highlight-border: color-mix(in srgb, var(--brand-highlight) 48%, transparent);
+
+  /* Core Surfaces & Typography (Light Mode) */
+  --color-bg: var(--brand-surface);
+  --color-surface: var(--pure-white);
+  --color-surface-subtle: color-mix(in srgb, var(--brand-surface) 45%, var(--pure-white));
+  --color-surface-hover: color-mix(in srgb, var(--brand-surface) 88%, var(--brand-primary));
+  --color-border: color-mix(in srgb, var(--brand-surface) 84%, var(--brand-primary));
+  --color-border-strong: color-mix(in srgb, var(--brand-surface) 72%, var(--brand-primary));
+  --color-text: var(--brand-primary);
+  --color-text-muted: color-mix(in srgb, var(--brand-primary) 62%, var(--brand-surface));
+
+  /* Primary Interactive Accent (Light Mode — Vibrant Neon Lime with Midnight Teal ink) */
+  --color-primary: var(--brand-highlight);
+  --color-primary-hover: var(--brand-highlight-hover);
+  --color-primary-foreground: var(--brand-primary);
+  --color-primary-soft: var(--brand-highlight-soft);
+  --color-primary-text: var(--brand-primary);
+
+  /* Signature Highlight Accent */
+  --color-accent: var(--brand-highlight);
+  --color-accent-hover: var(--brand-highlight-hover);
+  --color-accent-foreground: var(--brand-primary);
+  --color-accent-soft: var(--brand-highlight-soft);
+  --color-accent-border: var(--brand-highlight-border);
+
+  /* Semantic Status Colors */
+  --color-danger: var(--status-danger);
+  --color-danger-foreground: var(--pure-white);
+  --color-danger-soft: color-mix(in srgb, var(--status-danger) 12%, transparent);
+  --color-danger-soft-subtle: color-mix(in srgb, var(--status-danger) 8%, transparent);
+  --color-danger-soft-strong: color-mix(in srgb, var(--status-danger) 14%, transparent);
+  --color-danger-border: color-mix(in srgb, var(--status-danger) 30%, transparent);
+
+  --color-success: var(--status-success);
+  --color-success-alt: var(--status-success-deep);
+  --color-success-bright: var(--status-success-bright);
+  --color-success-soft: color-mix(in srgb, var(--status-success) 14%, transparent);
+  --color-success-text: var(--status-success);
+  --color-success-alt-text: var(--status-success-deep);
+  --color-success-foreground: var(--pure-white);
+
+  --color-warning: var(--status-warning);
+  --color-warning-soft: color-mix(in srgb, var(--status-warning) 16%, transparent);
+  --color-warning-text: var(--status-warning);
+
+  --color-info: var(--status-info);
+  --color-info-foreground: var(--pure-white);
+
+  /* Live Online Indicator */
+  --color-online-core-start: var(--status-success-core);
+  --color-online-core-end: var(--status-success);
+  --color-online-ring: color-mix(in srgb, var(--status-success-bright) 28%, transparent);
+  --color-online-ring-border: color-mix(in srgb, var(--status-success-bright) 70%, transparent);
+  --color-online-glow-sm: color-mix(in srgb, var(--status-success-bright) 55%, transparent);
+  --color-online-glow-md: color-mix(in srgb, var(--status-success-bright) 65%, transparent);
+  --color-online-glow-lg: color-mix(in srgb, var(--status-success-bright) 85%, transparent);
+
+  /* Special UI Accents */
+  --color-vip-bg: linear-gradient(120deg, var(--status-gold), var(--status-warning-bright));
+  --color-vip-text: var(--neutral-ink);
+  --color-banner-highlight: var(--status-gold-soft);
+  --color-favorite: var(--status-rose);
+  --color-qr-bg: var(--pure-white);
+  --color-hero-badge-bg: color-mix(in srgb, var(--color-primary-foreground) 20%, transparent);
+  --color-hero-divider: color-mix(in srgb, var(--color-primary-foreground) 35%, transparent);
+
+  /* Overlays, Scrims & On-Image Helpers */
+  --color-overlay: color-mix(in srgb, var(--brand-primary) 58%, transparent);
+  --color-overlay-soft: color-mix(in srgb, var(--brand-primary) 35%, transparent);
+  --color-overlay-strong: color-mix(in srgb, var(--brand-primary) 72%, transparent);
+  --color-overlay-dark: color-mix(in srgb, var(--pure-black) 56%, transparent);
+  --color-scrim: color-mix(in srgb, var(--pure-black) 42%, transparent);
+  --color-scrim-soft: color-mix(in srgb, var(--pure-black) 35%, transparent);
+  --color-scrim-strong: color-mix(in srgb, var(--pure-black) 65%, transparent);
+  --color-scrim-subtle: color-mix(in srgb, var(--pure-black) 4%, transparent);
+  --color-on-media: var(--pure-white);
+  --color-on-media-muted: color-mix(in srgb, var(--pure-white) 90%, transparent);
+  --color-on-media-faint: color-mix(in srgb, var(--pure-white) 28%, transparent);
+  --color-on-media-dot: color-mix(in srgb, var(--pure-white) 45%, transparent);
+  --color-on-media-border: color-mix(in srgb, var(--pure-white) 16%, transparent);
+  --color-on-media-border-strong: color-mix(in srgb, var(--pure-white) 85%, transparent);
+  --color-on-media-surface: color-mix(in srgb, var(--pure-white) 12%, transparent);
+  --color-on-media-surface-strong: color-mix(in srgb, var(--pure-white) 22%, transparent);
+  --color-on-media-surface-hover: color-mix(in srgb, var(--pure-white) 28%, transparent);
+  --color-tap-overlay: color-mix(in srgb, var(--brand-primary) 6%, transparent);
+
+  /* Typography */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 
+  /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -24,50 +141,83 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
+  /* Radii */
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 2px rgba(15, 41, 38, 0.06);
-  --shadow-md: 0 10px 25px -5px rgba(13, 148, 136, 0.12);
+  /* Shadows */
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--brand-primary) 6%, transparent);
+  --shadow-md: 0 10px 25px -5px color-mix(in srgb, var(--brand-primary) 12%, transparent);
+  --shadow-modal: 0 24px 60px color-mix(in srgb, var(--pure-black) 35%, transparent);
+  --shadow-nav: 0 -4px 16px color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  --shadow-ring-subtle: 0 0 0 1px color-mix(in srgb, var(--pure-black) 12%, transparent);
+  --shadow-focus-danger: 0 0 0 2px color-mix(in srgb, var(--status-danger) 16%, transparent);
+  --shadow-text: 0 2px 8px color-mix(in srgb, var(--pure-black) 40%, transparent);
+  --shadow-text-strong: 0 2px 6px color-mix(in srgb, var(--pure-black) 65%, transparent);
 
   --bottom-nav-height: 68px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #040b0a;
-    --color-surface: #081614;
-    --color-border: #13302c;
-    --color-text: #e2f5f2;
-    --color-text-muted: #78a8a0;
-    --color-primary: #14b8a6;
-    --color-primary-hover: #2dd4bf;
-    --color-primary-foreground: #031513;
-    --color-primary-soft: rgba(20, 184, 166, 0.16);
-    --color-danger: #f87171;
-    --color-danger-foreground: #1f0a0a;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+    --color-bg: color-mix(in srgb, var(--brand-primary) 54%, var(--pure-black));
+    --color-surface: var(--brand-primary);
+    --color-surface-subtle: color-mix(in srgb, var(--brand-primary) 80%, var(--pure-black));
+    --color-surface-hover: color-mix(in srgb, var(--brand-primary) 88%, var(--pure-white));
+    --color-border: color-mix(in srgb, var(--brand-primary) 80%, var(--pure-white));
+    --color-border-strong: color-mix(in srgb, var(--brand-primary) 68%, var(--pure-white));
+    --color-text: var(--brand-surface);
+    --color-text-muted: color-mix(in srgb, var(--brand-surface) 60%, var(--brand-primary));
+
+    --color-primary: var(--brand-highlight);
+    --color-primary-hover: color-mix(in srgb, var(--brand-highlight) 88%, var(--pure-white));
+    --color-primary-foreground: var(--brand-primary);
+    --color-primary-soft: color-mix(in srgb, var(--brand-highlight) 15%, transparent);
+    --color-primary-text: var(--brand-highlight);
+
+    --color-danger: var(--status-danger-dark);
+    --color-danger-foreground: var(--status-danger-ink-dark);
+    --color-success-text: var(--status-success-light);
+    --color-success-alt-text: var(--status-success-light);
+    --color-warning-text: var(--status-warning-light);
+    --color-tap-overlay: color-mix(in srgb, var(--brand-highlight) 8%, transparent);
+
+    --shadow-sm: 0 1px 2px color-mix(in srgb, var(--pure-black) 45%, transparent);
+    --shadow-md: 0 10px 25px -5px color-mix(in srgb, var(--pure-black) 60%, transparent);
+    --shadow-nav: 0 -4px 18px color-mix(in srgb, var(--pure-black) 45%, transparent);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #040b0a;
-  --color-surface: #081614;
-  --color-border: #13302c;
-  --color-text: #e2f5f2;
-  --color-text-muted: #78a8a0;
-  --color-primary: #14b8a6;
-  --color-primary-hover: #2dd4bf;
-  --color-primary-foreground: #031513;
-  --color-primary-soft: rgba(20, 184, 166, 0.16);
-  --color-danger: #f87171;
-  --color-danger-foreground: #1f0a0a;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+  --color-bg: color-mix(in srgb, var(--brand-primary) 54%, var(--pure-black));
+  --color-surface: var(--brand-primary);
+  --color-surface-subtle: color-mix(in srgb, var(--brand-primary) 80%, var(--pure-black));
+  --color-surface-hover: color-mix(in srgb, var(--brand-primary) 88%, var(--pure-white));
+  --color-border: color-mix(in srgb, var(--brand-primary) 80%, var(--pure-white));
+  --color-border-strong: color-mix(in srgb, var(--brand-primary) 68%, var(--pure-white));
+  --color-text: var(--brand-surface);
+  --color-text-muted: color-mix(in srgb, var(--brand-surface) 60%, var(--brand-primary));
+
+  --color-primary: var(--brand-highlight);
+  --color-primary-hover: color-mix(in srgb, var(--brand-highlight) 88%, var(--pure-white));
+  --color-primary-foreground: var(--brand-primary);
+  --color-primary-soft: color-mix(in srgb, var(--brand-highlight) 15%, transparent);
+  --color-primary-text: var(--brand-highlight);
+
+  --color-danger: var(--status-danger-dark);
+  --color-danger-foreground: var(--status-danger-ink-dark);
+  --color-success-text: var(--status-success-light);
+  --color-success-alt-text: var(--status-success-light);
+  --color-warning-text: var(--status-warning-light);
+  --color-tap-overlay: color-mix(in srgb, var(--brand-highlight) 8%, transparent);
+
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--pure-black) 45%, transparent);
+  --shadow-md: 0 10px 25px -5px color-mix(in srgb, var(--pure-black) 60%, transparent);
+  --shadow-nav: 0 -4px 18px color-mix(in srgb, var(--pure-black) 45%, transparent);
 }
 
 :root[data-theme='light'] {

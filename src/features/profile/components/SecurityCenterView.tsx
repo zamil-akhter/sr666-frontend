@@ -279,7 +279,7 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
             <ShieldCheckIcon
               width={20}
               height={20}
-              style={{ color: 'var(--color-primary)' }}
+              style={{ color: 'var(--color-primary-text)' }}
             />
             <span>Account Protection</span>
           </span>
