@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { toast } from 'react-toastify'
 import { ChevronLeftIcon, GiftIcon, GoogleIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
@@ -14,8 +14,6 @@ export interface ThirdPartyAccountsViewProps {
 export function ThirdPartyAccountsView({
   onNavigate,
 }: ThirdPartyAccountsViewProps) {
-  const [notice, setNotice] = useState<string | null>(null)
-
   return (
     <div className="thirdparty-page">
       <div className="thirdparty-mobile-bar">
@@ -45,7 +43,7 @@ export function ThirdPartyAccountsView({
               type="button"
               className="thirdparty-item"
               onClick={() =>
-                setNotice('Not Only Wallet linking is coming soon.')
+                toast.info('Not Only Wallet linking is coming soon.')
               }
             >
               <span className="thirdparty-item-left">
@@ -63,7 +61,7 @@ export function ThirdPartyAccountsView({
               type="button"
               className="thirdparty-item"
               onClick={() =>
-                setNotice('Google account linking is coming soon.')
+                toast.info('Google account linking is coming soon.')
               }
             >
               <span className="thirdparty-item-left">
@@ -77,11 +75,6 @@ export function ThirdPartyAccountsView({
           </div>
         </div>
 
-        {notice ? (
-          <p className="thirdparty-notice" role="status">
-            {notice}
-          </p>
-        ) : null}
       </section>
     </div>
   )

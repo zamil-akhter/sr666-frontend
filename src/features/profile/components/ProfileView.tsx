@@ -72,9 +72,9 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
     updateUser,
     logout,
     sessionNotice,
+    clearSessionNotice,
   } = useAuth()
   const { preference, schedule, setPreference } = useTheme()
-  const [notice, setNotice] = useState<string | null>(null)
   const [isNightModalOpen, setIsNightModalOpen] = useState(false)
   const [isFindUsModalOpen, setIsFindUsModalOpen] = useState(false)
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
@@ -95,6 +95,12 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       })
   }, [accessToken, refreshUser, setPreference])
 
+  useEffect(() => {
+    if (!sessionNotice) return
+    toast.error(sessionNotice)
+    clearSessionNotice()
+  }, [sessionNotice, clearSessionNotice])
+
   const visibleSessionItems = isAuthenticated
     ? PROFILE_SESSION_ITEMS
     : PROFILE_SESSION_ITEMS.filter((item) => item.id !== 'logout')
@@ -104,22 +110,19 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       onNavigate(action.targetRoute)
       return
     }
-    setNotice(`${action.label} module is coming soon.`)
+    toast.info(`${action.label} module is coming soon.`)
   }
 
   function handleMenuSelect(item: ProfileMenuItem) {
     if (item.id === 'night-mode') {
-      setNotice(null)
       setIsNightModalOpen(true)
       return
     }
     if (item.id === 'find-us') {
-      setNotice(null)
       setIsFindUsModalOpen(true)
       return
     }
     if (item.id === 'logout') {
-      setNotice(null)
       setIsLogoutModalOpen(true)
       return
     }
@@ -127,7 +130,7 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       onNavigate(item.targetRoute)
       return
     }
-    setNotice(`${item.label} section is coming soon.`)
+    toast.info(`${item.label} section is coming soon.`)
   }
 
   async function handleConfirmNightMode(
@@ -166,12 +169,6 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       </div>
 
       <ProfileHeader onNavigate={onNavigate} />
-
-      {notice || sessionNotice ? (
-        <div className="profile-feedback-banner" role="status">
-          {notice ?? sessionNotice}
-        </div>
-      ) : null}
 
       <div className="profile-grid">
         <div className="profile-primary-col">

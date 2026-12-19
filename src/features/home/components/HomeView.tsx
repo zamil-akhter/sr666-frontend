@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ComponentType } from "react";
+import { toast } from "react-toastify";
 import { BlockchainIcon, Button, CardsIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CrownIcon, DownloadIcon, FishIcon, FlameIcon, GiftIcon, InviteIcon, LiveIcon, MailIcon, MegaphoneIcon, SlotIcon, TrophyIcon, WalletIcon, WheelIcon } from "@/components/ui";
 import type { IconProps } from "@/components/ui";
 import { env } from "@/config/env";
@@ -44,7 +45,6 @@ export function HomeView({ onNavigate }: HomeViewProps) {
   const [activeCategory, setActiveCategory] = useState<GameCategoryId>("hot");
   const [showAllGames, setShowAllGames] = useState(false);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
-  const [notice, setNotice] = useState<string | null>(null);
   const [hoveredQuickId, setHoveredQuickId] = useState<HomeQuickLinkId | null>(null);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<GameCategoryId | null>(null);
   const [isMailHovered, setIsMailHovered] = useState(false);
@@ -90,7 +90,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
   }
 
   function handleGameSelect(game: GameItem) {
-    setNotice(`Launching ${game.title} (${game.provider}) — demo mode.`);
+    toast.info(`Launching ${game.title} (${game.provider}) — demo mode.`);
   }
 
   return (
@@ -103,7 +103,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           <p className="home-download-text">
             Download the app to earn <strong>RS 6,666</strong>
           </p>
-          <Button className="home-download-btn" onClick={() => setNotice("App download link will be available soon.")}>
+          <Button className="home-download-btn" onClick={() => toast.info("App download link will be available soon.")}>
             <DownloadIcon width={13} height={13} />
             Download
           </Button>
@@ -165,7 +165,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
 
       <div className="home-partner-strip" aria-label="Featured channels">
         {HOME_PARTNER_TILES.map((tile) => (
-          <button key={tile.id} type="button" className="home-partner-tile" style={{ background: tile.gradient }} onClick={() => setNotice(`Opening ${tile.label} (demo mode).`)}>
+          <button key={tile.id} type="button" className="home-partner-tile" style={{ background: tile.gradient }} onClick={() => toast.info(`Opening ${tile.label} (demo mode).`)}>
             <span className="home-partner-tag">{tile.tag}</span>
             <span>{tile.label}</span>
           </button>
@@ -220,12 +220,6 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           );
         })}
       </div>
-
-      {notice ? (
-        <div className="home-notice" role="status">
-          {notice}
-        </div>
-      ) : null}
 
       <div className="home-sections">
         {visibleSections.map((section) => {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import {
   Button,
   CheckIcon,
@@ -28,10 +29,6 @@ export function ChangePasswordView({ onNavigate }: ChangePasswordViewProps) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showNew, setShowNew] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
-  const [status, setStatus] = useState<{
-    message: string
-    isError?: boolean
-  } | null>(null)
 
   const strength = useMemo(
     () => getPasswordStrength(newPassword),
@@ -66,25 +63,17 @@ export function ChangePasswordView({ onNavigate }: ChangePasswordViewProps) {
     event.preventDefault()
 
     if (newPassword.length < 6) {
-      setStatus({
-        message: 'New password must be at least 6 characters long.',
-        isError: true,
-      })
+      toast.error('New password must be at least 6 characters long.')
       return
     }
     if (newPassword !== confirmPassword) {
-      setStatus({
-        message: 'Passwords do not match. Please re-enter carefully.',
-        isError: true,
-      })
+      toast.error('Passwords do not match. Please re-enter carefully.')
       return
     }
 
     setNewPassword('')
     setConfirmPassword('')
-    setStatus({
-      message: 'Login password updated successfully (demo mode).',
-    })
+    toast.success('Login password updated successfully (demo mode).')
   }
 
   return (
@@ -121,7 +110,6 @@ export function ChangePasswordView({ onNavigate }: ChangePasswordViewProps) {
               value={newPassword}
               onChange={(event) => {
                 setNewPassword(event.target.value)
-                setStatus(null)
               }}
               required
             />
@@ -206,7 +194,6 @@ export function ChangePasswordView({ onNavigate }: ChangePasswordViewProps) {
               value={confirmPassword}
               onChange={(event) => {
                 setConfirmPassword(event.target.value)
-                setStatus(null)
               }}
               required
             />
@@ -243,18 +230,6 @@ export function ChangePasswordView({ onNavigate }: ChangePasswordViewProps) {
             </p>
           ) : null}
         </div>
-
-        {status ? (
-          <p
-            className={cn(
-              'chgpass-status',
-              status.isError && 'chgpass-status--error',
-            )}
-            role={status.isError ? 'alert' : 'status'}
-          >
-            {status.message}
-          </p>
-        ) : null}
 
         <Button type="submit" className="chgpass-submit">
           Confirm

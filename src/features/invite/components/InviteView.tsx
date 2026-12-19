@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'react-toastify'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -30,15 +31,18 @@ export interface InviteViewProps {
  */
 export function InviteView({ onNavigate }: InviteViewProps) {
   const [activeTab, setActiveTab] = useState<InviteTabId>('home')
-  const [notice, setNotice] = useState<string | null>(null)
+
+  function notify(message: string) {
+    toast.info(message)
+  }
 
   async function handleCopyCode() {
     const success = await copyToClipboard(REFERRAL_CODE)
-    setNotice(
-      success
-        ? `Referral code "${REFERRAL_CODE}" copied.`
-        : 'Could not copy referral code. Please try again.',
-    )
+    if (success) {
+      toast.success(`Referral code "${REFERRAL_CODE}" copied.`)
+    } else {
+      toast.error('Could not copy referral code. Please try again.')
+    }
   }
 
   return (
@@ -72,7 +76,6 @@ export function InviteView({ onNavigate }: InviteViewProps) {
               )}
               onClick={() => {
                 setActiveTab(tab.id)
-                setNotice(null)
               }}
             >
               {tab.label}
@@ -80,12 +83,6 @@ export function InviteView({ onNavigate }: InviteViewProps) {
           )
         })}
       </div>
-
-      {notice ? (
-        <div className="invite-notice" role="status">
-          {notice}
-        </div>
-      ) : null}
 
       {activeTab === 'home' ? (
         <>
@@ -176,14 +173,13 @@ export function InviteView({ onNavigate }: InviteViewProps) {
             </div>
           </section>
 
-          <InviteShareCard onNotify={setNotice} />
+          <InviteShareCard onNotify={notify} />
 
           <button
             type="button"
             className="invite-rate-cta"
             onClick={() => {
               setActiveTab('commission-rate')
-              setNotice(null)
             }}
           >
             <span className="invite-rate-left">
@@ -194,7 +190,7 @@ export function InviteView({ onNavigate }: InviteViewProps) {
           </button>
         </>
       ) : (
-        <InviteSubTabs activeTab={activeTab} onNotify={setNotice} />
+        <InviteSubTabs activeTab={activeTab} onNotify={notify} />
       )}
     </div>
   )

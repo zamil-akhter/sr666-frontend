@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'react-toastify'
 import { ChevronLeftIcon, SupportIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
@@ -28,19 +29,18 @@ export interface SupportViewProps {
  */
 export function SupportView({ onNavigate }: SupportViewProps) {
   const [activeTab, setActiveTab] = useState<MessageCenterTabId>('support')
-  const [notice, setNotice] = useState<string | null>(null)
 
   function handleContact(channel: SupportChannel) {
     window.open(channel.url, '_blank', 'noopener,noreferrer')
-    setNotice(`Opening ${channel.nickname} in a new tab.`)
+    toast.info(`Opening ${channel.nickname} in a new tab.`)
   }
 
   function handleCopy(channel: SupportChannel, success: boolean) {
-    setNotice(
-      success
-        ? `Copied "${channel.handle}" to clipboard.`
-        : `Could not copy "${channel.handle}". Please try again.`,
-    )
+    if (success) {
+      toast.success(`Copied "${channel.handle}" to clipboard.`)
+    } else {
+      toast.error(`Could not copy "${channel.handle}". Please try again.`)
+    }
   }
 
   return (
@@ -74,7 +74,6 @@ export function SupportView({ onNavigate }: SupportViewProps) {
               )}
               onClick={() => {
                 setActiveTab(tab.id)
-                setNotice(null)
               }}
             >
               <span>{tab.label}</span>
@@ -85,12 +84,6 @@ export function SupportView({ onNavigate }: SupportViewProps) {
           )
         })}
       </div>
-
-      {notice ? (
-        <div className="support-notice" role="status">
-          {notice}
-        </div>
-      ) : null}
 
       {activeTab === 'support' ? (
         <div className="support-grid">
@@ -118,7 +111,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
         className="support-floating-btn"
         aria-label="Open Online Support"
         onClick={() =>
-          setNotice('Online Support live chat will be connected soon.')
+          toast.info('Online Support live chat will be connected soon.')
         }
       >
         <span className="support-floating-circle">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import { Button } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { useAuth } from '../hooks/useAuth'
@@ -31,14 +32,12 @@ export function LoginCard({ onSuccess, onNavigateRegister }: LoginCardProps) {
   const { login, isLoading } = useAuth()
   const [identifierInput, setIdentifierInput] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
 
     if (!identifierInput.trim() || !password.trim()) {
-      setError('Please enter both your account/phone and password.')
+      toast.error('Please enter both your account/phone and password.')
       return
     }
 
@@ -60,7 +59,7 @@ export function LoginCard({ onSuccess, onNavigateRegister }: LoginCardProps) {
       await login(payload)
       onSuccess?.()
     } catch (err) {
-      setError(extractErrorMessage(err, 'Unable to sign in.'))
+      toast.error(extractErrorMessage(err, 'Unable to sign in.'))
     }
   }
 
@@ -98,12 +97,6 @@ export function LoginCard({ onSuccess, onNavigateRegister }: LoginCardProps) {
           required
         />
       </div>
-
-      {error ? (
-        <p className="text-danger" role="alert" style={{ marginTop: 0 }}>
-          {error}
-        </p>
-      ) : null}
 
       <Button type="submit" fullWidth disabled={isLoading}>
         {isLoading ? 'Signing in...' : 'Sign in'}

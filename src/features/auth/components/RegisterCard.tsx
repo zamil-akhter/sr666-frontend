@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import { Button } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { useAuth } from '../hooks/useAuth'
@@ -31,18 +32,16 @@ export function RegisterCard({ onSuccess, onNavigateLogin }: RegisterCardProps) 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError(null)
 
     if (!email.trim() || !password.trim()) {
-      setError('Please enter your email and password.')
+      toast.error('Please enter your email and password.')
       return
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.')
+      toast.error('Passwords do not match.')
       return
     }
 
@@ -58,7 +57,7 @@ export function RegisterCard({ onSuccess, onNavigateLogin }: RegisterCardProps) 
       })
       onSuccess?.()
     } catch (err) {
-      setError(extractErrorMessage(err, 'Unable to create account.'))
+      toast.error(extractErrorMessage(err, 'Unable to create account.'))
     }
   }
 
@@ -110,12 +109,6 @@ export function RegisterCard({ onSuccess, onNavigateLogin }: RegisterCardProps) 
           required
         />
       </div>
-
-      {error ? (
-        <p className="text-danger" role="alert" style={{ marginTop: 0 }}>
-          {error}
-        </p>
-      ) : null}
 
       <Button type="submit" fullWidth disabled={isLoading}>
         {isLoading ? 'Creating account...' : 'Register'}

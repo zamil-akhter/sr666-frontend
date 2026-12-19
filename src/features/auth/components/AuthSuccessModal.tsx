@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { toast } from 'react-toastify'
 import {
   Button,
   CheckIcon,
@@ -23,7 +24,6 @@ export function AuthSuccessModal({
   onClose,
   onDeposit,
 }: AuthSuccessModalProps) {
-  const [notice, setNotice] = useState<string | null>(null)
   const isRegister = mode === 'register'
 
   useEffect(() => {
@@ -94,12 +94,6 @@ export function AuthSuccessModal({
           </p>
         </div>
 
-        {notice ? (
-          <p className="auth-success-notice" role="status">
-            {notice}
-          </p>
-        ) : null}
-
         <div className="auth-success-actions">
           <span className="auth-success-btn-wrap">
             <span className="auth-success-badge">
@@ -110,7 +104,7 @@ export function AuthSuccessModal({
               variant="secondary"
               className="auth-success-btn"
               onClick={() =>
-                setNotice('App download package will be available soon.')
+                toast.info('App download package will be available soon.')
               }
             >
               <GiftIcon width={16} height={16} filled />

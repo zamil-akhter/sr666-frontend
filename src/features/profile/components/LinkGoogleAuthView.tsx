@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import {
   Button,
   CheckIcon,
@@ -10,7 +11,7 @@ import {
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
 import { useAuth } from '@/features/auth'
-import { cn, copyToClipboard } from '@/utils'
+import { copyToClipboard } from '@/utils'
 import './LinkGoogleAuth.css'
 
 const PLAY_STORE_URL =
@@ -46,27 +47,19 @@ export function LinkGoogleAuthView({ onNavigate }: LinkGoogleAuthViewProps) {
   const [showKey, setShowKey] = useState(false)
   const [copiedKey, setCopiedKey] = useState(false)
   const [code, setCode] = useState('')
-  const [status, setStatus] = useState<{
-    message: string
-    isError?: boolean
-  } | null>(null)
 
   async function handleCopySecret() {
     const success = await copyToClipboard(MANUAL_SECRET_KEY.replace(/\s+/g, ''))
     if (success) {
       setCopiedKey(true)
-      setStatus({ message: 'Secret key copied to clipboard.' })
+      toast.success('Secret key copied to clipboard.')
       window.setTimeout(() => setCopiedKey(false), 1800)
     } else {
-      setStatus({
-        message: 'Could not copy secret key. Please copy it manually.',
-        isError: true,
-      })
+      toast.error('Could not copy secret key. Please copy it manually.')
     }
   }
 
   async function handlePasteCode() {
-    setStatus(null)
     if (navigator.clipboard?.readText) {
       try {
         const text = await navigator.clipboard.readText()
@@ -79,28 +72,20 @@ export function LinkGoogleAuthView({ onNavigate }: LinkGoogleAuthViewProps) {
         // Permission denied or unavailable; show helpful fallback message below.
       }
     }
-    setStatus({
-      message: 'Clipboard access unavailable. Please type the 6-digit code.',
-      isError: true,
-    })
+    toast.error('Clipboard access unavailable. Please type the 6-digit code.')
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (code.length !== 6) {
-      setStatus({
-        message: 'Please enter the 6-digit Google Authenticator code.',
-        isError: true,
-      })
+      toast.error('Please enter the 6-digit Google Authenticator code.')
       return
     }
 
     markTotpLinked(storageKey)
     setCode('')
-    setStatus({
-      message: 'Google Authenticator linked successfully (demo mode).',
-    })
+    toast.success('Google Authenticator linked successfully (demo mode).')
   }
 
   return (
@@ -222,7 +207,6 @@ export function LinkGoogleAuthView({ onNavigate }: LinkGoogleAuthViewProps) {
               value={code}
               onChange={(event) => {
                 setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
-                setStatus(null)
               }}
               required
             />
@@ -235,18 +219,6 @@ export function LinkGoogleAuthView({ onNavigate }: LinkGoogleAuthViewProps) {
             </button>
           </div>
         </section>
-
-        {status ? (
-          <p
-            className={cn(
-              'gauth-status',
-              status.isError && 'gauth-status--error',
-            )}
-            role={status.isError ? 'alert' : 'status'}
-          >
-            {status.message}
-          </p>
-        ) : null}
 
         <Button type="submit" className="gauth-submit">
           Confirm

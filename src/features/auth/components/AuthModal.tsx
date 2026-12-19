@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import { toast } from "react-toastify";
 import { Button, CheckIcon, CloseIcon, CodeBadgeIcon, EyeIcon, EyeOffIcon, GiftIcon, GoogleIcon, LockIcon, UserIcon } from "@/components/ui";
 import { env } from "@/config/env";
 import { ROUTES } from "@/constants";
@@ -62,8 +63,6 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [agreedTerms, setAgreedTerms] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const trimmedAccount = account.trim();
   const isDigitsOnly = trimmedAccount.length > 0 && /^\d+$/.test(trimmedAccount);
@@ -96,16 +95,18 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     };
   }, [onClose, clearSessionNotice]);
 
+  useEffect(() => {
+    if (!sessionNotice) return;
+    toast.error(sessionNotice);
+    clearSessionNotice();
+  }, [sessionNotice, clearSessionNotice]);
+
   function handleTabChange(nextTab: AuthModalTab) {
     setActiveTab(nextTab);
-    setError(null);
-    setNotice(null);
   }
 
   function handleAccountChange(value: string) {
     setAccount(value);
-    setError(null);
-    setNotice(null);
   }
 
   function handleIdentifierModeChange(nextMode: IdentifierMode) {
@@ -113,78 +114,70 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
     if (nextMode === "account") {
       setAuthMethod("password");
     }
-    setError(null);
-    setNotice(null);
   }
 
   function handleSendCode() {
-    setError(null);
     if (!trimmedAccount) {
-      setError("Please enter your phone number first.");
+      toast.error("Please enter your phone number first.");
       return;
     }
     if (trimmedAccount.length !== REQUIRED_PHONE_DIGITS) {
-      setError(`Area code ${COUNTRY_CODE} supports ${REQUIRED_PHONE_DIGITS}-digit phone numbers.`);
+      toast.error(`Area code ${COUNTRY_CODE} supports ${REQUIRED_PHONE_DIGITS}-digit phone numbers.`);
       return;
     }
-    setNotice("Verification code sent (demo mode).");
+    toast.info("Verification code sent (demo mode).");
   }
 
   function handleDemoLogin() {
-    setError(null);
-    setNotice(null);
     demoLogin();
     onSuccess?.(activeTab);
   }
 
   function handleQuickLogin(provider: string) {
-    setError(null);
     const actionLabel = isRegister ? "binding registration" : "login";
-    setNotice(`${provider} ${actionLabel} is coming soon.`);
+    toast.info(`${provider} ${actionLabel} is coming soon.`);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-    setNotice(null);
 
     if (!trimmedAccount) {
-      setError("Please enter your phone number or account.");
+      toast.error("Please enter your phone number or account.");
       return;
     }
 
     if (showPhoneLengthError) {
-      setError(`Area code ${COUNTRY_CODE} supports ${REQUIRED_PHONE_DIGITS}-digit phone numbers.`);
+      toast.error(`Area code ${COUNTRY_CODE} supports ${REQUIRED_PHONE_DIGITS}-digit phone numbers.`);
       return;
     }
 
     if (showAccountAtError) {
-      setError('Account ID cannot contain "@". Please use an account ID instead of an email.');
+      toast.error('Account ID cannot contain "@". Please use an account ID instead of an email.');
       return;
     }
 
     if (effectiveAuthMethod === "code") {
       if (!code.trim()) {
-        setError("Please enter your verification code.");
+        toast.error("Please enter your verification code.");
         return;
       }
     } else {
       if (!password.trim()) {
-        setError(activeTab === "login" ? "Please enter your password." : "Please create a password.");
+        toast.error(activeTab === "login" ? "Please enter your password." : "Please create a password.");
         return;
       }
       if (isRegister && password.length < 6) {
-        setError("Password must be at least 6 characters long.");
+        toast.error("Password must be at least 6 characters long.");
         return;
       }
       if (showConfirmPasswordField && password !== confirmPassword) {
-        setError("Passwords do not match.");
+        toast.error("Passwords do not match.");
         return;
       }
     }
 
     if (activeTab === "register" && !agreedTerms) {
-      setError("Please agree to the User Agreement to continue.");
+      toast.error("Please agree to the User Agreement to continue.");
       return;
     }
 
@@ -210,7 +203,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
         await register(payload);
       } else {
         if (effectiveAuthMethod === "code") {
-          setError("Code login is coming soon. Please use password login.");
+          toast.error("Code login is coming soon. Please use password login.");
           return;
         }
 
@@ -231,7 +224,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
       }
       onSuccess?.(activeTab);
     } catch (err) {
-      setError(extractErrorMessage(err, isRegister ? "Registration failed." : "Authentication failed."));
+      toast.error(extractErrorMessage(err, isRegister ? "Registration failed." : "Authentication failed."));
     }
   }
 
@@ -381,8 +374,6 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
                     className={cn("auth-modal-mode-btn", effectiveAuthMethod === "password" && "auth-modal-mode-btn--active")}
                     onClick={() => {
                       setAuthMethod("password");
-                      setError(null);
-                      setNotice(null);
                     }}
                   >
                     <LockIcon width={15} height={15} />
@@ -394,8 +385,6 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
                     className={cn("auth-modal-mode-btn", effectiveAuthMethod === "code" && "auth-modal-mode-btn--active")}
                     onClick={() => {
                       setAuthMethod("code");
-                      setError(null);
-                      setNotice(null);
                     }}
                   >
                     <CodeBadgeIcon width={15} height={15} />
@@ -472,7 +461,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
                       className="auth-modal-agreement-link"
                       onClick={(event) => {
                         event.stopPropagation();
-                        setNotice("User Agreement details will be linked here.");
+                        toast.info("User Agreement details will be linked here.");
                       }}
                     >
                       &#12298;User Agreement&#12299;
@@ -487,22 +476,6 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
                   <span>Remember account password</span>
                 </button>
               )}
-
-              {error ? (
-                <p className="auth-modal-error" role="alert">
-                  {error}
-                </p>
-              ) : sessionNotice ? (
-                <p className="auth-modal-error" role="alert">
-                  {sessionNotice}
-                </p>
-              ) : null}
-
-              {notice ? (
-                <p className="auth-modal-notice" role="status">
-                  {notice}
-                </p>
-              ) : null}
 
               <span className="auth-modal-submit-wrap">
                 {isRegister ? (
@@ -534,7 +507,7 @@ export function AuthModal({ initialTab = "login", onClose, onSuccess, onNavigate
               </button>
 
               {!isRegister ? (
-                <button type="button" className="auth-modal-link" onClick={() => setNotice("Password recovery is available via Customer Service.")}>
+                <button type="button" className="auth-modal-link" onClick={() => toast.info("Password recovery is available via Customer Service.")}>
                   Forgot Password
                 </button>
               ) : null}

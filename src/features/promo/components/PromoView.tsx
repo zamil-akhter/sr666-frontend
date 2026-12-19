@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'react-toastify'
 import { ChevronLeftIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
@@ -18,10 +19,13 @@ export interface PromoViewProps {
  */
 export function PromoView({ onNavigate }: PromoViewProps) {
   const [activeTab, setActiveTab] = useState<PromoTabId>('event')
-  const [notice, setNotice] = useState<string | null>(null)
+
+  function notify(message: string) {
+    toast.info(message)
+  }
 
   function handleSelectEvent(event: PromoEventCard) {
-    setNotice(`${event.title} (${event.highlight}) — details coming soon.`)
+    toast.info(`${event.title} (${event.highlight}) — details coming soon.`)
   }
 
   return (
@@ -51,7 +55,6 @@ export function PromoView({ onNavigate }: PromoViewProps) {
                 )}
                 onClick={() => {
                   setActiveTab(tab.id)
-                  setNotice(null)
                 }}
               >
                 {tab.label}
@@ -61,26 +64,19 @@ export function PromoView({ onNavigate }: PromoViewProps) {
         </div>
       </div>
 
-      {notice ? (
-        <div className="promo-notice" role="status">
-          {notice}
-        </div>
-      ) : null}
-
       {activeTab === 'event' ? (
         <PromoEventsTab
           onSelectEvent={handleSelectEvent}
           onOpenHistory={() => {
             setActiveTab('history')
-            setNotice(null)
           }}
-          onRefresh={() => setNotice('Rewards refreshed (demo mode).')}
+          onRefresh={() => toast.info('Rewards refreshed (demo mode).')}
         />
       ) : (
         <PromoSubTabs
           activeTab={activeTab}
           onNavigate={onNavigate}
-          onNotify={setNotice}
+          onNotify={notify}
         />
       )}
     </div>

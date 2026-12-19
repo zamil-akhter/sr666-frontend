@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ClipboardEvent, FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import {
   Button,
   ChevronLeftIcon,
@@ -57,10 +58,6 @@ export function SecurityQuestionView({
   const [isOpen, setIsOpen] = useState(false)
   const [answer, setAnswer] = useState('')
   const [confirmAnswer, setConfirmAnswer] = useState('')
-  const [status, setStatus] = useState<{
-    message: string
-    isError?: boolean
-  } | null>(null)
 
   const dropdownRef = useRef<HTMLDivElement | null>(null)
 
@@ -97,36 +94,25 @@ export function SecurityQuestionView({
 
   function handleBlockPaste(event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault()
-    setStatus({
-      message: 'Pasting is disabled. Please type your security answer manually.',
-      isError: true,
-    })
+    toast.error('Pasting is disabled. Please type your security answer manually.')
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!trimmedAnswer) {
-      setStatus({
-        message: 'Please enter your security answer.',
-        isError: true,
-      })
+      toast.error('Please enter your security answer.')
       return
     }
     if (trimmedAnswer !== trimmedConfirm) {
-      setStatus({
-        message: 'Security answers do not match.',
-        isError: true,
-      })
+      toast.error('Security answers do not match.')
       return
     }
 
     saveSecurityQuestion(storageKey, selectedQuestion)
     setAnswer('')
     setConfirmAnswer('')
-    setStatus({
-      message: 'Security question saved successfully (demo mode).',
-    })
+    toast.success('Security question saved successfully (demo mode).')
   }
 
   return (
@@ -194,7 +180,6 @@ export function SecurityQuestionView({
                         onClick={() => {
                           setSelectedQuestion(question)
                           setIsOpen(false)
-                          setStatus(null)
                         }}
                       >
                         {index + 1}. {question}
@@ -225,7 +210,6 @@ export function SecurityQuestionView({
               onDrop={(event) => event.preventDefault()}
               onChange={(event) => {
                 setAnswer(event.target.value)
-                setStatus(null)
               }}
               required
             />
@@ -250,7 +234,6 @@ export function SecurityQuestionView({
               onDrop={(event) => event.preventDefault()}
               onChange={(event) => {
                 setConfirmAnswer(event.target.value)
-                setStatus(null)
               }}
               required
             />
@@ -270,18 +253,6 @@ export function SecurityQuestionView({
             </p>
           ) : null}
         </div>
-
-        {status ? (
-          <p
-            className={cn(
-              'squest-status',
-              status.isError && 'squest-status--error',
-            )}
-            role={status.isError ? 'alert' : 'status'}
-          >
-            {status.message}
-          </p>
-        ) : null}
 
         <Button type="submit" className="squest-submit">
           Confirm

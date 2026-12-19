@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { toast } from 'react-toastify'
 import {
   Button,
   CheckIcon,
@@ -79,13 +80,11 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
     loadSecurityState(storageKey),
   )
   const [copiedAccount, setCopiedAccount] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
   const [activeAction, setActiveAction] = useState<SecurityActionId | null>(
     null,
   )
   const [fieldValue, setFieldValue] = useState('')
   const [confirmValue, setConfirmValue] = useState('')
-  const [modalError, setModalError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!activeAction) return
@@ -130,8 +129,6 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
   }
 
   function openAction(id: SecurityActionId) {
-    setModalError(null)
-    setNotice(null)
     setConfirmValue('')
     if (id === 'phone') {
       setFieldValue(state.phone)
@@ -149,61 +146,60 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
     const success = await copyToClipboard(memberName)
     if (success) {
       setCopiedAccount(true)
-      setNotice(`Copied "${memberName}" to clipboard.`)
+      toast.success(`Copied "${memberName}" to clipboard.`)
       window.setTimeout(() => setCopiedAccount(false), 1800)
     } else {
-      setNotice('Could not copy member account.')
+      toast.error('Could not copy member account.')
     }
   }
 
   function handleSaveAction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!activeAction) return
-    setModalError(null)
 
     if (activeAction === 'phone') {
       if (!fieldValue.trim()) {
-        setModalError('Please enter a valid mobile number.')
+        toast.error('Please enter a valid mobile number.')
         return
       }
       persist({ ...state, phone: fieldValue.trim(), phoneVerified: true })
-      setNotice('Mobile phone verified (demo mode).')
+      toast.success('Mobile phone verified (demo mode).')
     } else if (activeAction === 'email') {
       if (!fieldValue.includes('@')) {
-        setModalError('Please enter a valid email address.')
+        toast.error('Please enter a valid email address.')
         return
       }
       persist({ ...state, email: fieldValue.trim() })
-      setNotice('Email address updated.')
+      toast.success('Email address updated.')
     } else if (activeAction === 'totp') {
       if (fieldValue.trim().length < 6) {
-        setModalError('Enter the 6-digit code from your authenticator app.')
+        toast.error('Enter the 6-digit code from your authenticator app.')
         return
       }
       persist({ ...state, totpLinked: true })
-      setNotice('Google Authenticator linked (demo mode).')
+      toast.success('Google Authenticator linked (demo mode).')
     } else if (activeAction === 'login-password') {
       if (fieldValue.length < 6 || fieldValue !== confirmValue) {
-        setModalError('Passwords must match and be at least 6 characters.')
+        toast.error('Passwords must match and be at least 6 characters.')
         return
       }
-      setNotice('Login password updated (demo mode).')
+      toast.success('Login password updated (demo mode).')
     } else if (activeAction === 'withdrawal-password') {
       if (fieldValue.length < 6 || fieldValue !== confirmValue) {
-        setModalError(
+        toast.error(
           'Withdrawal PIN/password must match and be at least 6 characters.',
         )
         return
       }
       persist({ ...state, withdrawalPasswordSet: true })
-      setNotice('Withdrawal password configured (demo mode).')
+      toast.success('Withdrawal password configured (demo mode).')
     } else if (activeAction === 'security-question') {
       if (!fieldValue.trim() || !confirmValue.trim()) {
-        setModalError('Please enter both a security question and answer.')
+        toast.error('Please enter both a security question and answer.')
         return
       }
       persist({ ...state, securityQuestion: fieldValue.trim() })
-      setNotice('Security question saved.')
+      toast.success('Security question saved.')
     }
 
     setActiveAction(null)
@@ -309,12 +305,6 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
           completed.
         </p>
       </section>
-
-      {notice ? (
-        <p className="security-notice" role="status">
-          {notice}
-        </p>
-      ) : null}
 
       <div className="security-grid">
         <section className="security-card" aria-label="Verification settings">
@@ -588,12 +578,6 @@ export function SecurityCenterView({ onNavigate }: SecurityCenterViewProps) {
                 value={confirmValue}
                 onChange={(event) => setConfirmValue(event.target.value)}
               />
-            ) : null}
-
-            {modalError ? (
-              <p className="security-modal-error" role="alert">
-                {modalError}
-              </p>
             ) : null}
 
             <div className="security-modal-actions">

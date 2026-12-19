@@ -67,10 +67,6 @@ export function RewardFeedbackTab() {
   const [claimingId, setClaimingId] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<FeedbackEntry | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
-  const [status, setStatus] = useState<{
-    message: string
-    isError?: boolean
-  } | null>(null)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const dropdownRef = useRef<HTMLDivElement | null>(null)
@@ -123,7 +119,7 @@ export function RewardFeedbackTab() {
           error && typeof error === 'object' && 'message' in error
             ? String(error.message)
             : 'Failed to load feedbacks.'
-        setStatus({ message, isError: true })
+        toast.error(message)
         setIsLoadingList(false)
       })
 
@@ -207,7 +203,6 @@ export function RewardFeedbackTab() {
     }
 
     setIsUploading(true)
-    setStatus(null)
     try {
       const uploadedItems: FeedbackAttachment[] = []
       for (const file of selectedFiles) {
@@ -235,7 +230,6 @@ export function RewardFeedbackTab() {
           ? String(error.message)
           : 'Failed to upload attachment.'
       toast.error(message)
-      setStatus({ message, isError: true })
     } finally {
       setIsUploading(false)
     }
@@ -331,25 +325,20 @@ export function RewardFeedbackTab() {
 
     if (!isAuthenticated || !accessToken) {
       toast.info('Please log in to submit feedback.')
-      setStatus({
-        message: 'Please log in to submit feedback.',
-        isError: true,
-      })
       return
     }
 
     if (!feedbackType) {
-      setStatus({ message: 'Please select a feedback type.', isError: true })
+      toast.error('Please select a feedback type.')
       return
     }
 
     if (!content.trim()) {
-      setStatus({ message: 'Please enter your feedback content.', isError: true })
+      toast.error('Please enter your feedback content.')
       return
     }
 
     setIsSubmitting(true)
-    setStatus(null)
     try {
       const res = await feedbackApi.createFeedback(accessToken, {
         type: feedbackType,
@@ -369,16 +358,12 @@ export function RewardFeedbackTab() {
       setContent('')
       setAttachments([])
       toast.success(res.message || 'Feedback submitted successfully!')
-      setStatus({
-        message: 'Feedback submitted! Check My Feedback for updates.',
-      })
     } catch (error: unknown) {
       const message =
         error && typeof error === 'object' && 'message' in error
           ? String(error.message)
           : 'Failed to submit feedback.'
       toast.error(message)
-      setStatus({ message, isError: true })
     } finally {
       setIsSubmitting(false)
     }
@@ -398,7 +383,6 @@ export function RewardFeedbackTab() {
             )}
             onClick={() => {
               setSubTab('create')
-              setStatus(null)
             }}
           >
             Create Feedback
@@ -410,7 +394,6 @@ export function RewardFeedbackTab() {
             className={cn('rfb-pill', subTab === 'mine' && 'rfb-pill--active')}
             onClick={() => {
               setSubTab('mine')
-              setStatus(null)
               if (isAuthenticated && accessToken) {
                 setIsLoadingList(true)
               }
@@ -438,15 +421,6 @@ export function RewardFeedbackTab() {
           </div>
         ) : null}
       </div>
-
-      {status ? (
-        <p
-          className={cn('rfb-status', status.isError && 'rfb-status--error')}
-          role={status.isError ? 'alert' : 'status'}
-        >
-          {status.message}
-        </p>
-      ) : null}
 
       {subTab === 'create' ? (
         <form className="rfb-card" onSubmit={handleSubmit} noValidate>
@@ -506,7 +480,6 @@ export function RewardFeedbackTab() {
                         onClick={() => {
                           setFeedbackType(option.value)
                           setIsDropdownOpen(false)
-                          setStatus(null)
                         }}
                       >
                         {option.label}
@@ -534,7 +507,6 @@ export function RewardFeedbackTab() {
               value={content}
               onChange={(event) => {
                 setContent(event.target.value)
-                setStatus(null)
               }}
               required
             />
@@ -652,7 +624,6 @@ export function RewardFeedbackTab() {
                   if (statusFilter === item.value) return
                   setStatusFilter(item.value)
                   setIsLoadingList(true)
-                  setStatus(null)
                 }}
               >
                 {item.label}

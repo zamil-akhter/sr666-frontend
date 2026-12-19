@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
 import {
   CheckIcon,
   CloseIcon,
@@ -29,7 +30,6 @@ export interface FindUsModalProps {
  */
 export function FindUsModal({ onClose }: FindUsModalProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
@@ -52,12 +52,12 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
     const success = await copyToClipboard(text)
     if (success) {
       setCopiedKey(key)
-      setStatus(message)
+      toast.success(message)
       window.setTimeout(() => {
         setCopiedKey((prev) => (prev === key ? null : prev))
       }, 1800)
     } else {
-      setStatus('Could not copy to clipboard. Please try again.')
+      toast.error('Could not copy to clipboard. Please try again.')
     }
   }
 
@@ -204,7 +204,7 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
                   type="button"
                   className="findus-app-btn findus-app-btn--primary"
                   onClick={() =>
-                    setStatus('Quick APP download will be available soon.')
+                    toast.info('Quick APP download will be available soon.')
                   }
                 >
                   <span>Quick APP(10Kb)</span>
@@ -224,7 +224,7 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
                   type="button"
                   className="findus-app-btn"
                   onClick={() =>
-                    setStatus('Speed APP download will be available soon.')
+                    toast.info('Speed APP download will be available soon.')
                   }
                 >
                   <span>Speed APP(6.5M)</span>
@@ -234,11 +234,6 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
             </div>
           </section>
 
-          {status ? (
-            <p className="findus-status" role="status">
-              {status}
-            </p>
-          ) : null}
         </div>
 
         <button

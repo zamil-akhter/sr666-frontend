@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ClipboardEvent, FormEvent, KeyboardEvent } from 'react'
+import { toast } from 'react-toastify'
 import {
   Button,
   ChevronLeftIcon,
@@ -149,10 +150,6 @@ export function WithdrawalPasswordView({
   )
   const [showPin, setShowPin] = useState(false)
   const [showConfirmPin, setShowConfirmPin] = useState(false)
-  const [status, setStatus] = useState<{
-    message: string
-    isError?: boolean
-  } | null>(null)
 
   const pinValue = pin.join('')
   const confirmValue = confirmPin.join('')
@@ -163,27 +160,19 @@ export function WithdrawalPasswordView({
     event.preventDefault()
 
     if (pinValue.length < PIN_LENGTH) {
-      setStatus({
-        message: 'Please enter all 6 digits for your withdrawal password.',
-        isError: true,
-      })
+      toast.error('Please enter all 6 digits for your withdrawal password.')
       return
     }
 
     if (confirmValue.length < PIN_LENGTH || pinValue !== confirmValue) {
-      setStatus({
-        message: 'Withdrawal passwords do not match.',
-        isError: true,
-      })
+      toast.error('Withdrawal passwords do not match.')
       return
     }
 
     markWithdrawalPasswordSet(storageKey)
     setPin(Array.from({ length: PIN_LENGTH }, () => ''))
     setConfirmPin(Array.from({ length: PIN_LENGTH }, () => ''))
-    setStatus({
-      message: 'Withdrawal password saved successfully (demo mode).',
-    })
+    toast.success('Withdrawal password saved successfully (demo mode).')
   }
 
   return (
@@ -216,7 +205,6 @@ export function WithdrawalPasswordView({
           onToggleVisible={() => setShowPin((prev) => !prev)}
           onChange={(next) => {
             setPin(next)
-            setStatus(null)
           }}
         />
 
@@ -228,7 +216,6 @@ export function WithdrawalPasswordView({
           onToggleVisible={() => setShowConfirmPin((prev) => !prev)}
           onChange={(next) => {
             setConfirmPin(next)
-            setStatus(null)
           }}
         />
 
@@ -253,18 +240,6 @@ export function WithdrawalPasswordView({
             loss.
           </span>
         </div>
-
-        {status ? (
-          <p
-            className={cn(
-              'wpass-status',
-              status.isError && 'wpass-status--error',
-            )}
-            role={status.isError ? 'alert' : 'status'}
-          >
-            {status.message}
-          </p>
-        ) : null}
 
         <Button type="submit" className="wpass-submit">
           Confirm
