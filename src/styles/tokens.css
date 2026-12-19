@@ -52,6 +52,7 @@
   --color-border-strong: color-mix(in srgb, var(--brand-surface) 72%, var(--brand-primary));
   --color-text: var(--brand-primary);
   --color-text-muted: color-mix(in srgb, var(--brand-primary) 62%, var(--brand-surface));
+  --color-placeholder: color-mix(in srgb, var(--brand-primary) 38%, var(--brand-surface));
 
   /* Primary Interactive Accent (Light Mode — Vibrant Neon Lime with Midnight Teal ink) */
   --color-primary: var(--brand-highlight);
@@ -171,6 +172,7 @@
     --color-border-strong: color-mix(in srgb, var(--brand-primary) 68%, var(--pure-white));
     --color-text: var(--brand-surface);
     --color-text-muted: color-mix(in srgb, var(--brand-surface) 60%, var(--brand-primary));
+    --color-placeholder: color-mix(in srgb, var(--brand-surface) 38%, var(--brand-primary));
 
     --color-primary: var(--brand-highlight);
     --color-primary-hover: color-mix(in srgb, var(--brand-highlight) 88%, var(--pure-white));
@@ -201,6 +203,7 @@
   --color-border-strong: color-mix(in srgb, var(--brand-primary) 68%, var(--pure-white));
   --color-text: var(--brand-surface);
   --color-text-muted: color-mix(in srgb, var(--brand-surface) 60%, var(--brand-primary));
+  --color-placeholder: color-mix(in srgb, var(--brand-surface) 38%, var(--brand-primary));
 
   --color-primary: var(--brand-highlight);
   --color-primary-hover: color-mix(in srgb, var(--brand-highlight) 88%, var(--pure-white));
