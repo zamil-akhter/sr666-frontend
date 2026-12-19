@@ -243,6 +243,7 @@ export function AppRoutes() {
         hideMobileHeader={
           effectiveBackgroundPath === ROUTES.HOME ||
           effectiveBackgroundPath === ROUTES.PROMO ||
+          effectiveBackgroundPath === ROUTES.DEPOSIT ||
           effectiveBackgroundPath === ROUTES.PROFILE ||
           effectiveBackgroundPath === ROUTES.PROFILE_EDIT ||
           effectiveBackgroundPath === ROUTES.SECURITY ||
