@@ -351,3 +351,10 @@
     transform: scale(1.05);
   }
 }
+
+.findus-empty-text {
+  margin: var(--space-2) 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
