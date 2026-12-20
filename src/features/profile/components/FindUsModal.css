@@ -18,7 +18,7 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   margin: auto 0;
   flex-shrink: 0;
 }
@@ -30,17 +30,17 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: 1rem;
+  border-radius: 1.125rem;
   border: 1px solid var(--color-border);
   background-color: var(--color-surface);
   box-shadow: var(--shadow-modal);
-  animation: findus-in 0.16s ease-out;
+  animation: findus-in 0.18s ease-out;
 }
 
 @keyframes findus-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(10px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -48,15 +48,49 @@
   }
 }
 
+/* Branded hero header */
+.findus-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(125deg, var(--brand-primary), var(--brand-primary-deep));
+  color: var(--brand-surface);
+  border: 1px solid var(--color-accent-border);
+}
+
+.findus-hero-icon {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+.findus-hero-copy {
+  min-width: 0;
+}
+
 .findus-title {
   margin: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--brand-surface);
+  line-height: 1.2;
+}
+
+.findus-subtitle {
+  margin: 0.18rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--color-on-media-muted);
+  opacity: 0.86;
 }
 
 .findus-title-icon {
@@ -68,11 +102,11 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  padding: 0.65rem var(--space-3);
+  border: 1px solid var(--color-accent-border);
   border-radius: var(--radius-md);
-  background-color: var(--color-bg);
-  font-size: 0.82rem;
+  background-color: var(--color-accent-soft);
+  font-size: 0.79rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-text);
@@ -90,11 +124,11 @@
   color: var(--color-primary-foreground);
 }
 
-/* Inner boxed sections (Save URL & Download APP) */
+/* Inner boxed sections */
 .findus-box {
   padding: var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background-color: var(--color-bg);
   display: flex;
   flex-direction: column;
@@ -115,7 +149,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-text);
 }
 
@@ -123,106 +157,277 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.25rem 0.55rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 0.74rem;
+  font-weight: 800;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.findus-copy-all:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.findus-copy-all--copied {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-success-foreground);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .findus-copy-all:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary-text);
+  .findus-copy-all:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-color: var(--color-primary-hover);
   }
 }
 
-.findus-official-heading {
-  margin: 0;
-  font-size: 1.05rem;
+/* Grouped link sections */
+.findus-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.findus-group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
   font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.findus-group-pill {
+  padding: 0.1rem 0.48rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.findus-group-pill--mirror {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   color: var(--color-text);
 }
 
+/* Official clickable chips */
 .findus-official-list {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  margin-top: -0.35rem;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-.findus-official-domain {
-  font-size: 0.95rem;
-  font-weight: 700;
+.findus-official-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
   color: var(--color-primary-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
+.findus-official-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.findus-chip-action {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  flex-shrink: 0;
+}
+
+.findus-official-chip--copied {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .findus-official-chip:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+    transform: translateY(-1px);
+  }
+}
+
+/* Elevated numbered mirror URL cards */
 .findus-mirror-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.findus-mirror-row {
+.findus-mirror-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.35rem 0.5rem;
-  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background-color: var(--color-surface);
-  font-size: 0.82rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.findus-mirror-text {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+@media (hover: hover) and (pointer: fine) {
+  .findus-mirror-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.findus-mirror-index {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.findus-mirror-body {
+  flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
 }
 
 .findus-mirror-label {
+  font-size: 0.68rem;
+  font-weight: 700;
   color: var(--color-text-muted);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.findus-mirror-url {
-  color: var(--color-text);
-  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.findus-mirror-url {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.findus-mirror-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.findus-open-btn,
 .findus-copy-btn {
   flex-shrink: 0;
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background-color: var(--color-bg);
   color: var(--color-text-muted);
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .findus-copy-btn--copied {
-  color: var(--color-primary-text);
-  background-color: var(--color-primary-soft);
+  color: var(--color-primary-foreground);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .findus-open-btn:hover,
   .findus-copy-btn:hover {
     color: var(--color-primary-text);
+    border-color: var(--color-primary);
     background-color: var(--color-primary-soft);
   }
+}
+
+/* Loading skeletons */
+.findus-skeleton-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.findus-skeleton {
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--color-surface), var(--color-surface-hover), var(--color-surface));
+  background-size: 200% 100%;
+  animation: findus-shimmer 1.2s ease infinite;
+}
+
+.findus-skeleton--chips {
+  height: 34px;
+  width: 72%;
+  border-radius: var(--radius-full);
+}
+
+@keyframes findus-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Empty state */
+.findus-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+}
+
+.findus-empty-icon {
+  color: var(--color-text-muted);
+  opacity: 0.55;
+}
+
+.findus-empty-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
 }
 
 /* Download APP buttons */
@@ -318,17 +523,6 @@
   pointer-events: none;
 }
 
-.findus-status {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary-text);
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-align: center;
-}
-
 /* Circular close button below modal */
 .findus-close {
   flex-shrink: 0;
@@ -350,11 +544,4 @@
     background-color: var(--color-overlay-strong);
     transform: scale(1.05);
   }
-}
-
-.findus-empty-text {
-  margin: var(--space-2) 0;
-  font-size: 0.84rem;
-  color: var(--color-text-muted);
-  text-align: center;
 }

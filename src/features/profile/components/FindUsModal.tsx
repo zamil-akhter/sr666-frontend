@@ -18,6 +18,11 @@ export interface FindUsModalProps {
   onClose: () => void
 }
 
+function normalizeHref(raw: string): string {
+  const trimmed = raw.trim()
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
+
 /**
  * Displays official website domains, copyable mirror URLs loaded from GET /find-us,
  * and app download shortcuts.
@@ -132,22 +137,27 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
         }}
       >
         <div className="findus-card">
-          <h2 id="findus-modal-title" className="findus-title">
-            <FindUsIcon
-              width={22}
-              height={22}
-              className="findus-title-icon"
-            />
-            <span>Find us</span>
-          </h2>
+          <div className="findus-hero">
+            <span className="findus-hero-icon" aria-hidden="true">
+              <FindUsIcon width={22} height={22} />
+            </span>
+            <div className="findus-hero-copy">
+              <h2 id="findus-modal-title" className="findus-title">
+                Find us
+              </h2>
+              <p className="findus-subtitle">
+                Save our official &amp; backup links for uninterrupted access
+              </p>
+            </div>
+          </div>
 
           <div className="findus-alert">
             <span className="findus-alert-check" aria-hidden="true">
               <CheckIcon width={11} height={11} />
             </span>
             <span>
-              In case the website cannot be opened, please save our URL or email
-              address to avoid losing your way home!
+              In case a link cannot be opened on your network, switch to any
+              verified backup mirror below!
             </span>
           </div>
 
@@ -159,12 +169,15 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
                   height={18}
                   className="findus-title-icon"
                 />
-                <span>Save URL</span>
+                <span>Verified Links</span>
               </span>
 
               <button
                 type="button"
-                className="findus-copy-all"
+                className={cn(
+                  'findus-copy-all',
+                  copiedKey === 'all' && 'findus-copy-all--copied',
+                )}
                 disabled={isLoading || !hasAnyLinks}
                 onClick={handleCopyAll}
               >
@@ -178,47 +191,38 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
             </div>
 
             {isLoading ? (
-              <p className="findus-empty-text">Loading official URLs...</p>
+              <div className="findus-skeleton-group" aria-label="Loading official URLs">
+                <div className="findus-skeleton findus-skeleton--chips" />
+                <div className="findus-skeleton" />
+                <div className="findus-skeleton" />
+              </div>
             ) : !hasAnyLinks ? (
-              <p className="findus-empty-text">
-                No official URLs have been added yet.
-              </p>
+              <div className="findus-empty">
+                <GlobeIcon width={28} height={28} className="findus-empty-icon" />
+                <p className="findus-empty-text">
+                  No official URLs have been added yet.
+                </p>
+              </div>
             ) : (
               <>
                 {officialDomains.length > 0 ? (
-                  <>
-                    <p className="findus-official-heading">Official website</p>
-                    <div className="findus-official-list">
-                      {officialDomains.map((item) => (
-                        <span key={item.id} className="findus-official-domain">
-                          {item.url}
-                        </span>
-                      ))}
+                  <div className="findus-group">
+                    <div className="findus-group-label">
+                      <span>Official website</span>
+                      <span className="findus-group-pill">Primary</span>
                     </div>
-                  </>
-                ) : null}
-
-                {mirrors.length > 0 ? (
-                  <div className="findus-mirror-list">
-                    {mirrors.map((item, index) => {
-                      const isCopied = copiedKey === item.id
-                      return (
-                        <div key={item.id} className="findus-mirror-row">
-                          <span className="findus-mirror-text">
-                            <span className="findus-mirror-label">
-                              {item.label || `Home URL${index + 1}`}
-                            </span>
-                            <span className="findus-mirror-url">{item.url}</span>
-                          </span>
+                    <div className="findus-official-list">
+                      {officialDomains.map((item) => {
+                        const isCopied = copiedKey === item.id
+                        return (
                           <button
+                            key={item.id}
                             type="button"
                             className={cn(
-                              'findus-copy-btn',
-                              isCopied && 'findus-copy-btn--copied',
+                              'findus-official-chip',
+                              isCopied && 'findus-official-chip--copied',
                             )}
-                            aria-label={
-                              isCopied ? 'Copied' : `Copy ${item.url}`
-                            }
+                            title={item.label || `Copy ${item.url}`}
                             onClick={() =>
                               void copyText(
                                 item.id,
@@ -227,15 +231,98 @@ export function FindUsModal({ onClose }: FindUsModalProps) {
                               )
                             }
                           >
-                            {isCopied ? (
-                              <CheckIcon width={14} height={14} />
-                            ) : (
-                              <CopyIcon width={14} height={14} />
-                            )}
+                            <GlobeIcon width={14} height={14} />
+                            <span className="findus-official-url">{item.url}</span>
+                            <span className="findus-chip-action" aria-hidden="true">
+                              {isCopied ? (
+                                <CheckIcon width={12} height={12} />
+                              ) : (
+                                <CopyIcon width={12} height={12} />
+                              )}
+                            </span>
                           </button>
-                        </div>
-                      )
-                    })}
+                        )
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+
+                {mirrors.length > 0 ? (
+                  <div className="findus-group">
+                    <div className="findus-group-label">
+                      <span>Backup mirrors</span>
+                      <span className="findus-group-pill findus-group-pill--mirror">
+                        {mirrors.length}
+                      </span>
+                    </div>
+                    <div className="findus-mirror-list">
+                      {mirrors.map((item, index) => {
+                        const isCopied = copiedKey === item.id
+                        return (
+                          <div key={item.id} className="findus-mirror-card">
+                            <span className="findus-mirror-index" aria-hidden="true">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
+
+                            <div className="findus-mirror-body">
+                              <span className="findus-mirror-label">
+                                {item.label || `Home URL${index + 1}`}
+                              </span>
+                              <span className="findus-mirror-url">{item.url}</span>
+                            </div>
+
+                            <div className="findus-mirror-actions">
+                              <a
+                                href={normalizeHref(item.url)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="findus-open-btn"
+                                aria-label={`Open ${item.url}`}
+                              >
+                                <svg
+                                  width={13}
+                                  height={13}
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth={2}
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M15 3h6v6" />
+                                  <path d="M10 14L21 3" />
+                                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                </svg>
+                              </a>
+                              <button
+                                type="button"
+                                className={cn(
+                                  'findus-copy-btn',
+                                  isCopied && 'findus-copy-btn--copied',
+                                )}
+                                aria-label={
+                                  isCopied ? 'Copied' : `Copy ${item.url}`
+                                }
+                                onClick={() =>
+                                  void copyText(
+                                    item.id,
+                                    item.url,
+                                    `Copied "${item.url}" to clipboard.`,
+                                  )
+                                }
+                              >
+                                {isCopied ? (
+                                  <CheckIcon width={14} height={14} />
+                                ) : (
+                                  <CopyIcon width={14} height={14} />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
                   </div>
                 ) : null}
               </>
