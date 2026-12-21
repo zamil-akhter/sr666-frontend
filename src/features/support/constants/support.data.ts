@@ -3,8 +3,8 @@ import type { FaqCategory, FaqItem, FeedbackTypeOption, MessageCenterTab, Messag
 
 export const MESSAGE_CENTER_TABS: readonly MessageCenterTab[] = [
   { id: "support", label: "Support" },
-  { id: "news", label: "News", badge: 2 },
-  { id: "notice", label: "Notice", badge: 18 },
+  { id: "news", label: "News" },
+  { id: "notice", label: "Notice" },
   { id: "marquee", label: "Marquee" },
   { id: "feedback", label: "Reward Feedback" },
 ] as const;

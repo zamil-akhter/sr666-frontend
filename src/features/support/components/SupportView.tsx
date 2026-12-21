@@ -1,17 +1,16 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import { ChevronLeftIcon, SupportIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
+import { useAuth } from '@/features/auth'
 import { cn } from '@/utils'
-import {
-  MARQUEE_ITEMS,
-  MESSAGE_CENTER_TABS,
-  NEWS_ITEMS,
-  NOTICE_ITEMS,
-} from '../constants/support.data'
+import { messageCenterApi } from '../api/messageCenter.api'
+import { MESSAGE_CENTER_TABS } from '../constants/support.data'
+import { MessageCenterTypeEnum } from '../types/support.types'
 import type {
   MessageCenterTabId,
+  MessageCenterUnreadCounts,
   SupportChannel,
 } from '../types/support.types'
 import { HelpCenterCard } from './HelpCenterCard'
@@ -24,6 +23,21 @@ export interface SupportViewProps {
   onNavigate: (path: AppRoutePath) => void
 }
 
+const EMPTY_UNREAD: MessageCenterUnreadCounts = {
+  total: 0,
+  byType: {
+    [MessageCenterTypeEnum.NEWS]: 0,
+    [MessageCenterTypeEnum.NOTICE]: 0,
+    [MessageCenterTypeEnum.MARQUEE]: 0,
+  },
+}
+
+const TAB_TO_MESSAGE_TYPE: Partial<Record<MessageCenterTabId, MessageCenterTypeEnum>> = {
+  news: MessageCenterTypeEnum.NEWS,
+  notice: MessageCenterTypeEnum.NOTICE,
+  marquee: MessageCenterTypeEnum.MARQUEE,
+}
+
 function getInitialSupportTab(): MessageCenterTabId {
   if (typeof window === 'undefined') return 'support'
   const requested = new URLSearchParams(window.location.search).get('tab')
@@ -32,10 +46,78 @@ function getInitialSupportTab(): MessageCenterTabId {
 }
 
 /**
- * Responsive Message Center screen matching the mobile screenshot and adapting to desktop.
+ * Responsive Message Center screen with live unread counts, read tracking, and Support/Feedback views.
  */
 export function SupportView({ onNavigate }: SupportViewProps) {
+  const { accessToken, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<MessageCenterTabId>(getInitialSupportTab)
+  const [unreadCounts, setUnreadCounts] = useState<MessageCenterUnreadCounts>(EMPTY_UNREAD)
+
+  const refreshUnreadCounts = useCallback(() => {
+    if (!isAuthenticated || !accessToken) return
+    messageCenterApi
+      .getUnreadCount(accessToken)
+      .then((res) => {
+        if (res.data) setUnreadCounts(res.data)
+      })
+      .catch(() => {
+        // Leave badge counts untouched on transient error.
+      })
+  }, [isAuthenticated, accessToken])
+
+  useEffect(() => {
+    if (!isAuthenticated || !accessToken) {
+      return
+    }
+    let cancelled = false
+    messageCenterApi
+      .getUnreadCount(accessToken)
+      .then((res) => {
+        if (cancelled || !res.data) return
+        setUnreadCounts(res.data)
+      })
+      .catch(() => {
+        // Leave badge counts untouched if transient error occurs.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAuthenticated, accessToken])
+
+  const effectiveUnreadCounts = isAuthenticated ? unreadCounts : EMPTY_UNREAD
+
+  const handleMessageMarkedRead = useCallback((type: MessageCenterTypeEnum) => {
+    setUnreadCounts((prev) => {
+      const nextByType = {
+        ...prev.byType,
+        [type]: Math.max(0, (prev.byType[type] ?? 0) - 1),
+      }
+      return {
+        total: Math.max(0, prev.total - 1),
+        byType: nextByType,
+      }
+    })
+  }, [])
+
+  const handleAllMarkedRead = useCallback((type: MessageCenterTypeEnum) => {
+    setUnreadCounts((prev) => {
+      const cleared = prev.byType[type] ?? 0
+      return {
+        total: Math.max(0, prev.total - cleared),
+        byType: {
+          ...prev.byType,
+          [type]: 0,
+        },
+      }
+    })
+  }, [])
+
+  function getTabBadge(tabId: MessageCenterTabId): number | undefined {
+    const mapped = TAB_TO_MESSAGE_TYPE[tabId]
+    if (!mapped) return undefined
+    const count = effectiveUnreadCounts.byType[mapped] ?? 0
+    return count > 0 ? count : undefined
+  }
 
   function handleContact(channel: SupportChannel) {
     window.open(channel.url, '_blank', 'noopener,noreferrer')
@@ -61,14 +143,29 @@ export function SupportView({ onNavigate }: SupportViewProps) {
         >
           <ChevronLeftIcon width={20} height={20} />
         </button>
-        <h1 className="support-mobile-title">Message Center</h1>
+        <h1 className="support-mobile-title">
+          Message Center
+          {effectiveUnreadCounts.total > 0 ? (
+            <span className="support-total-badge" aria-label={`${effectiveUnreadCounts.total} unread`}>
+              {effectiveUnreadCounts.total}
+            </span>
+          ) : null}
+        </h1>
       </div>
 
-      <h1 className="support-desktop-title">Message Center</h1>
+      <h1 className="support-desktop-title">
+        Message Center
+        {effectiveUnreadCounts.total > 0 ? (
+          <span className="support-total-badge" aria-label={`${effectiveUnreadCounts.total} unread`}>
+            {effectiveUnreadCounts.total}
+          </span>
+        ) : null}
+      </h1>
 
       <div className="support-tabs" role="tablist" aria-label="Message Center tabs">
         {MESSAGE_CENTER_TABS.map((tab) => {
           const isActive = activeTab === tab.id
+          const badge = getTabBadge(tab.id)
           return (
             <button
               key={tab.id}
@@ -89,8 +186,8 @@ export function SupportView({ onNavigate }: SupportViewProps) {
               }}
             >
               <span>{tab.label}</span>
-              {tab.badge ? (
-                <span className="support-tab-badge">{tab.badge}</span>
+              {badge ? (
+                <span className="support-tab-badge">{badge}</span>
               ) : null}
             </button>
           )
@@ -105,15 +202,39 @@ export function SupportView({ onNavigate }: SupportViewProps) {
       ) : null}
 
       {activeTab === 'news' ? (
-        <MessageListCard title="News" items={NEWS_ITEMS} />
+        <MessageListCard
+          key="news"
+          title="News"
+          type={MessageCenterTypeEnum.NEWS}
+          unreadCount={effectiveUnreadCounts.byType[MessageCenterTypeEnum.NEWS]}
+          onMessageMarkedRead={handleMessageMarkedRead}
+          onAllMarkedRead={handleAllMarkedRead}
+          onUnreadRefresh={refreshUnreadCounts}
+        />
       ) : null}
 
       {activeTab === 'notice' ? (
-        <MessageListCard title="Notice" items={NOTICE_ITEMS} />
+        <MessageListCard
+          key="notice"
+          title="Notice"
+          type={MessageCenterTypeEnum.NOTICE}
+          unreadCount={effectiveUnreadCounts.byType[MessageCenterTypeEnum.NOTICE]}
+          onMessageMarkedRead={handleMessageMarkedRead}
+          onAllMarkedRead={handleAllMarkedRead}
+          onUnreadRefresh={refreshUnreadCounts}
+        />
       ) : null}
 
       {activeTab === 'marquee' ? (
-        <MessageListCard title="Marquee" items={MARQUEE_ITEMS} />
+        <MessageListCard
+          key="marquee"
+          title="Marquee"
+          type={MessageCenterTypeEnum.MARQUEE}
+          unreadCount={effectiveUnreadCounts.byType[MessageCenterTypeEnum.MARQUEE]}
+          onMessageMarkedRead={handleMessageMarkedRead}
+          onAllMarkedRead={handleAllMarkedRead}
+          onUnreadRefresh={refreshUnreadCounts}
+        />
       ) : null}
 
       {activeTab === 'feedback' ? <RewardFeedbackTab /> : null}

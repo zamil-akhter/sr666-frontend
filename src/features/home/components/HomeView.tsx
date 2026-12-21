@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ComponentType } from "react";
 import { toast } from "react-toastify";
 import { BlockchainIcon, Button, CardsIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CrownIcon, DownloadIcon, FishIcon, FlameIcon, GiftIcon, InviteIcon, LiveIcon, MailIcon, MegaphoneIcon, SlotIcon, TrophyIcon, WalletIcon, WheelIcon } from "@/components/ui";
@@ -7,6 +7,7 @@ import { env } from "@/config/env";
 import { ROUTES } from "@/constants";
 import type { AppRoutePath } from "@/constants";
 import { useAuth } from "@/features/auth";
+import { messageCenterApi, MessageCenterTypeEnum } from "@/features/support";
 import { cn } from "@/utils";
 import { HOME_ANNOUNCEMENT, HOME_CATEGORIES, HOME_GAMES, HOME_PARTNER_TILES, HOME_QUICK_LINKS } from "../constants/home.data";
 import type { GameCategoryId, GameItem, HomeQuickLinkId } from "../types/home.types";
@@ -40,7 +41,7 @@ export interface HomeViewProps {
  * Responsive Home screen powered by static placeholder data ready for backend API integration.
  */
 export function HomeView({ onNavigate }: HomeViewProps) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, accessToken, isAuthenticated } = useAuth();
   const [showDownloadBar, setShowDownloadBar] = useState(true);
   const [activeCategory, setActiveCategory] = useState<GameCategoryId>("hot");
   const [showAllGames, setShowAllGames] = useState(false);
@@ -48,6 +49,48 @@ export function HomeView({ onNavigate }: HomeViewProps) {
   const [hoveredQuickId, setHoveredQuickId] = useState<HomeQuickLinkId | null>(null);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<GameCategoryId | null>(null);
   const [isMailHovered, setIsMailHovered] = useState(false);
+  const [marqueeText, setMarqueeText] = useState<string>(HOME_ANNOUNCEMENT);
+  const [unreadTotal, setUnreadTotal] = useState<number>(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    messageCenterApi
+      .listMessages({ type: MessageCenterTypeEnum.MARQUEE, limit: 5 }, accessToken ?? undefined)
+      .then((res) => {
+        if (cancelled) return;
+        const items = res.data?.items ?? [];
+        if (items.length > 0) {
+          setMarqueeText(items.map((item) => item.body || item.title).join("   •   "));
+        }
+      })
+      .catch(() => {
+        // Keep static fallback announcement when backend is unavailable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !accessToken) {
+      return;
+    }
+    let cancelled = false;
+    messageCenterApi
+      .getUnreadCount(accessToken)
+      .then((res) => {
+        if (cancelled || !res.data) return;
+        setUnreadTotal(res.data.total ?? 0);
+      })
+      .catch(() => {
+        // Ignore transient unread-count fetch errors on home.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, accessToken]);
+
+  const displayedUnreadCount = isAuthenticated ? unreadTotal : 0;
 
   const visibleSections = useMemo(() => {
     if (showAllGames) {
@@ -175,7 +218,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       <div className="home-ticker">
         <MegaphoneIcon width={18} height={18} filled className="home-ticker-icon" />
         <div className="home-ticker-viewport">
-          <span className="home-ticker-track">{HOME_ANNOUNCEMENT}</span>
+          <span className="home-ticker-track">{marqueeText}</span>
         </div>
         <button
           type="button"
@@ -188,7 +231,9 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           onClick={() => onNavigate(ROUTES.SUPPORT)}
         >
           <MailIcon width={19} height={19} filled={isMailHovered} />
-          <span className="home-ticker-badge">20</span>
+          {displayedUnreadCount > 0 ? (
+            <span className="home-ticker-badge">{displayedUnreadCount}</span>
+          ) : null}
         </button>
       </div>
 
