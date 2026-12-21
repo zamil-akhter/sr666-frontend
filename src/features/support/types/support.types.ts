@@ -43,6 +43,48 @@ export interface MessageItem {
   unread?: boolean
 }
 
+export const MessageCenterTypeEnum = {
+  NEWS: 'NEWS',
+  NOTICE: 'NOTICE',
+  MARQUEE: 'MARQUEE',
+} as const
+export type MessageCenterTypeEnum =
+  (typeof MessageCenterTypeEnum)[keyof typeof MessageCenterTypeEnum]
+
+export interface MessageCenterItem {
+  id: string
+  type: MessageCenterTypeEnum
+  title: string
+  body: string
+  isPinned: boolean
+  startsAt: string | null
+  endsAt: string | null
+  isRead: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface PaginatedMessagesData {
+  items: MessageCenterItem[]
+  pagination: {
+    limit: number
+    nextCursor: string | null
+    hasNextPage: boolean
+  }
+}
+
+export interface GetMessagesParams {
+  cursor?: string | null
+  limit?: number
+  type?: MessageCenterTypeEnum
+  search?: string
+}
+
+export interface MessageCenterUnreadCounts {
+  total: number
+  byType: Record<MessageCenterTypeEnum, number>
+}
+
 export const FeedbackTypeEnum = {
   FEATURE_SUGGESTION: 'FEATURE_SUGGESTION',
   UI_UX: 'UI_UX',
