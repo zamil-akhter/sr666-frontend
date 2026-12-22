@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { toast } from 'react-toastify'
-import { Button, CheckIcon, CloseIcon } from '@/components/ui'
+import { Button, CheckIcon, CloseIcon, CopyIcon, MailIcon, MegaphoneIcon } from '@/components/ui'
 import { useAuth } from '@/features/auth'
-import { cn } from '@/utils'
+import { cn, copyToClipboard } from '@/utils'
 import { messageCenterApi } from '../api/messageCenter.api'
-import type {
-  MessageCenterItem,
-  MessageCenterTypeEnum,
-} from '../types/support.types'
+import { MessageCenterTypeEnum } from '../types/support.types'
+import type { MessageCenterItem } from '../types/support.types'
 
 export interface MessageListCardProps {
   title: string
@@ -17,6 +16,10 @@ export interface MessageListCardProps {
   onAllMarkedRead: (type: MessageCenterTypeEnum) => void
   onUnreadRefresh: () => void
 }
+
+const ACTION_TRAY_WIDTH = 148
+const OPEN_THRESHOLD = 54
+const FULL_SWIPE_READ_THRESHOLD = 132
 
 function formatMessageDate(iso?: string): string {
   if (!iso) return 'Just now'
@@ -44,9 +47,252 @@ function extractErrorMessage(err: unknown, fallback: string): string {
   return fallback
 }
 
+function MessageTypeIcon({ type }: { type: MessageCenterTypeEnum }) {
+  if (type === MessageCenterTypeEnum.MARQUEE) {
+    return <MegaphoneIcon width={18} height={18} filled />
+  }
+  return <MailIcon width={18} height={18} filled />
+}
+
+interface SwipeableMessageRowProps {
+  item: MessageCenterItem
+  type: MessageCenterTypeEnum
+  isAuthenticated: boolean
+  isOpen: boolean
+  onOpenChange: (id: string | null) => void
+  onOpenDetail: (item: MessageCenterItem) => void
+  onQuickMarkRead: (item: MessageCenterItem) => void
+  onCopy: (item: MessageCenterItem) => void
+}
+
+function SwipeableMessageRow({
+  item,
+  type,
+  isAuthenticated,
+  isOpen,
+  onOpenChange,
+  onOpenDetail,
+  onQuickMarkRead,
+  onCopy,
+}: SwipeableMessageRowProps) {
+  const [dragOffset, setDragOffset] = useState<number | null>(null)
+  const justDraggedRef = useRef(false)
+  const gestureRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    baseOffset: number
+    axis: 'undecided' | 'x' | 'y'
+    moved: boolean
+  } | null>(null)
+
+  const showUnread = Boolean(isAuthenticated && !item.isRead)
+  const translateX = dragOffset !== null ? dragOffset : isOpen ? ACTION_TRAY_WIDTH : 0
+  const isDragging = dragOffset !== null
+  const isFullSwipeReady = dragOffset !== null && dragOffset >= FULL_SWIPE_READ_THRESHOLD && showUnread
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      baseOffset: isOpen ? ACTION_TRAY_WIDTH : 0,
+      axis: 'undecided',
+      moved: false,
+    }
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const g = gestureRef.current
+    if (!g || g.pointerId !== event.pointerId) return
+
+    const dx = event.clientX - g.startX
+    const dy = event.clientY - g.startY
+
+    if (g.axis === 'undecided') {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+      g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+      if (g.axis === 'x') {
+        g.moved = true
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }
+    }
+
+    if (g.axis !== 'x') return
+
+    const raw = g.baseOffset + dx
+    const clamped = Math.max(0, Math.min(raw, ACTION_TRAY_WIDTH + 32))
+    setDragOffset(clamped)
+  }
+
+  function finishGesture(event: ReactPointerEvent<HTMLDivElement>) {
+    const g = gestureRef.current
+    if (!g || g.pointerId !== event.pointerId) return
+    gestureRef.current = null
+
+    if (g.axis !== 'x') {
+      setDragOffset(null)
+      return
+    }
+
+    justDraggedRef.current = true
+    window.setTimeout(() => {
+      justDraggedRef.current = false
+    }, 80)
+
+    const dx = event.clientX - g.startX
+    const finalOffset = Math.max(0, g.baseOffset + dx)
+    setDragOffset(null)
+
+    if (finalOffset >= FULL_SWIPE_READ_THRESHOLD && showUnread) {
+      onOpenChange(null)
+      onQuickMarkRead(item)
+      return
+    }
+
+    if (finalOffset >= OPEN_THRESHOLD) {
+      onOpenChange(item.id)
+    } else {
+      onOpenChange(null)
+    }
+  }
+
+  function handleCardClick() {
+    if (dragOffset !== null || justDraggedRef.current) return
+    if (isOpen) {
+      onOpenChange(null)
+      return
+    }
+    onOpenDetail(item)
+  }
+
+  return (
+    <div
+      className={cn(
+        'msg-swipe-container',
+        isFullSwipeReady && 'msg-swipe-container--ready',
+      )}
+    >
+      {/* Revealed action buttons on right-swipe */}
+      <div className="msg-swipe-actions" aria-hidden={translateX === 0}>
+        {showUnread ? (
+          <button
+            type="button"
+            className="msg-swipe-btn msg-swipe-btn--read"
+            onClick={(event) => {
+              event.stopPropagation()
+              onOpenChange(null)
+              onQuickMarkRead(item)
+            }}
+          >
+            <CheckIcon width={16} height={16} />
+            <span>Read</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="msg-swipe-btn msg-swipe-btn--view"
+            onClick={(event) => {
+              event.stopPropagation()
+              onOpenChange(null)
+              onOpenDetail(item)
+            }}
+          >
+            <MailIcon width={15} height={15} />
+            <span>Open</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="msg-swipe-btn msg-swipe-btn--copy"
+          onClick={(event) => {
+            event.stopPropagation()
+            onOpenChange(null)
+            onCopy(item)
+          }}
+        >
+          <CopyIcon width={15} height={15} />
+          <span>Copy</span>
+        </button>
+      </div>
+
+      {/* Foreground notification card */}
+      <div
+        role="button"
+        tabIndex={0}
+        className={cn(
+          'msg-card',
+          showUnread && 'msg-card--unread',
+          isDragging && 'msg-card--dragging',
+        )}
+        style={{ transform: `translate3d(${translateX}px, 0, 0)` }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishGesture}
+        onPointerCancel={finishGesture}
+        onClick={handleCardClick}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            onOpenDetail(item)
+          }
+        }}
+      >
+        <div className={cn('msg-card-icon', item.isPinned && 'msg-card-icon--pinned', showUnread && 'msg-card-icon--unread')}>
+          <MessageTypeIcon type={type} />
+        </div>
+
+        <div className="msg-card-content">
+          <div className="msg-card-head">
+            <div className="msg-card-title-row">
+              {showUnread ? <span className="message-dot" aria-label="Unread" /> : null}
+              {item.isPinned ? <span className="message-pin-pill">Pinned</span> : null}
+              <h3 className="message-title-text">{item.title}</h3>
+            </div>
+            <span className="message-time">{formatMessageDate(item.createdAt)}</span>
+          </div>
+
+          <p className="message-summary">{item.body}</p>
+
+          <div className="msg-card-foot">
+            <span className="msg-card-status">
+              {isAuthenticated ? (showUnread ? 'Unread · Swipe right' : 'Read') : 'Tap to view'}
+            </span>
+
+            <div className="msg-quick-actions" onClick={(event) => event.stopPropagation()}>
+              {showUnread ? (
+                <button
+                  type="button"
+                  className="msg-mini-btn msg-mini-btn--read"
+                  title="Mark as read"
+                  onClick={() => onQuickMarkRead(item)}
+                >
+                  <CheckIcon width={12} height={12} />
+                  <span>Read</span>
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="msg-mini-btn"
+                title="Copy message"
+                onClick={() => onCopy(item)}
+              >
+                <CopyIcon width={12} height={12} />
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
- * Live announcement feed for News, Notice, and Marquee tabs wired to /messages APIs.
- * Clicking any unread message opens its detail modal, marks it read, and decrements unread counts.
+ * Live announcement feed for News, Notice, and Marquee tabs with swipe-right actions,
+ * detail modal, optimistic read tracking, and cursor pagination.
  */
 export function MessageListCard({
   title,
@@ -63,6 +309,7 @@ export function MessageListCard({
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [hasNextPage, setHasNextPage] = useState(false)
   const [isMarkingAll, setIsMarkingAll] = useState(false)
+  const [openSwipeId, setOpenSwipeId] = useState<string | null>(null)
 
   const [selected, setSelected] = useState<MessageCenterItem | null>(null)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
@@ -103,6 +350,44 @@ export function MessageListCard({
     }
   }, [selected])
 
+  async function markItemRead(item: MessageCenterItem) {
+    if (!isAuthenticated || !accessToken || item.isRead) return
+
+    // Optimistically mark item read and decrement badge immediately.
+    setItems((prev) =>
+      prev.map((row) => (row.id === item.id ? { ...row, isRead: true } : row)),
+    )
+    setSelected((prev) =>
+      prev && prev.id === item.id ? { ...prev, isRead: true } : prev,
+    )
+    onMessageMarkedRead(type)
+
+    try {
+      await messageCenterApi.markAsRead(item.id, accessToken)
+    } catch (err) {
+      setItems((prev) =>
+        prev.map((row) => (row.id === item.id ? { ...row, isRead: false } : row)),
+      )
+      setSelected((prev) =>
+        prev && prev.id === item.id ? { ...prev, isRead: false } : prev,
+      )
+      onUnreadRefresh()
+      toast.error(extractErrorMessage(err, 'Could not mark message as read.'))
+    }
+  }
+
+  async function handleQuickMarkRead(item: MessageCenterItem) {
+    if (!isAuthenticated || !accessToken || item.isRead) return
+    await markItemRead(item)
+    toast.success('Marked as read')
+  }
+
+  async function handleCopyMessage(item: MessageCenterItem) {
+    const ok = await copyToClipboard(`${item.title}\n${item.body}`)
+    if (ok) toast.success('Announcement copied to clipboard')
+    else toast.error('Could not copy announcement.')
+  }
+
   async function handleLoadMore() {
     if (!nextCursor || isLoadingMore) return
     setIsLoadingMore(true)
@@ -122,37 +407,12 @@ export function MessageListCard({
   }
 
   async function handleOpenMessage(item: MessageCenterItem) {
+    setOpenSwipeId(null)
     setSelected(item)
     setIsLoadingDetail(true)
 
-    const shouldMarkRead = Boolean(isAuthenticated && accessToken && !item.isRead)
-    if (shouldMarkRead && accessToken) {
-      // Optimistically mark item read and decrement badge immediately.
-      setItems((prev) =>
-        prev.map((row) =>
-          row.id === item.id ? { ...row, isRead: true } : row,
-        ),
-      )
-      setSelected((prev) =>
-        prev && prev.id === item.id ? { ...prev, isRead: true } : prev,
-      )
-      onMessageMarkedRead(type)
-
-      try {
-        await messageCenterApi.markAsRead(item.id, accessToken)
-      } catch (err) {
-        // Revert optimistic update if the server rejected it.
-        setItems((prev) =>
-          prev.map((row) =>
-            row.id === item.id ? { ...row, isRead: false } : row,
-          ),
-        )
-        setSelected((prev) =>
-          prev && prev.id === item.id ? { ...prev, isRead: false } : prev,
-        )
-        onUnreadRefresh()
-        toast.error(extractErrorMessage(err, 'Could not mark message as read.'))
-      }
+    if (isAuthenticated && accessToken && !item.isRead) {
+      void markItemRead(item)
     }
 
     try {
@@ -176,6 +436,7 @@ export function MessageListCard({
     try {
       await messageCenterApi.markAllAsRead(accessToken, type)
       setItems((prev) => prev.map((row) => ({ ...row, isRead: true })))
+      setOpenSwipeId(null)
       onAllMarkedRead(type)
       toast.success(`All ${title.toLowerCase()} marked as read.`)
     } catch (err) {
@@ -229,36 +490,19 @@ export function MessageListCard({
           </div>
         ) : (
           <div className="message-list">
-            {items.map((item) => {
-              const showUnreadDot = Boolean(isAuthenticated && !item.isRead)
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={cn(
-                    'message-row message-row--interactive',
-                    showUnreadDot && 'message-row--unread',
-                  )}
-                  onClick={() => void handleOpenMessage(item)}
-                >
-                  <div className="message-row-head">
-                    <h3 className="message-title">
-                      {showUnreadDot ? (
-                        <span className="message-dot" aria-label="Unread" />
-                      ) : null}
-                      {item.isPinned ? (
-                        <span className="message-pin-pill">Pinned</span>
-                      ) : null}
-                      <span className="message-title-text">{item.title}</span>
-                    </h3>
-                    <span className="message-time">
-                      {formatMessageDate(item.createdAt)}
-                    </span>
-                  </div>
-                  <p className="message-summary">{item.body}</p>
-                </button>
-              )
-            })}
+            {items.map((item) => (
+              <SwipeableMessageRow
+                key={item.id}
+                item={item}
+                type={type}
+                isAuthenticated={isAuthenticated}
+                isOpen={openSwipeId === item.id}
+                onOpenChange={setOpenSwipeId}
+                onOpenDetail={(target) => void handleOpenMessage(target)}
+                onQuickMarkRead={(target) => void handleQuickMarkRead(target)}
+                onCopy={(target) => void handleCopyMessage(target)}
+              />
+            ))}
 
             {hasNextPage ? (
               <Button
@@ -314,9 +558,7 @@ export function MessageListCard({
             </div>
 
             <div className="message-modal-body">
-              <p className="message-detail-text">
-                {selected.body}
-              </p>
+              <p className="message-detail-text">{selected.body}</p>
               {isLoadingDetail ? (
                 <p className="message-detail-sync">Syncing latest details...</p>
               ) : null}
@@ -327,7 +569,14 @@ export function MessageListCard({
               ) : null}
             </div>
 
-            <div className="message-modal-foot">
+            <div className="message-modal-foot message-modal-foot--split">
+              <Button
+                variant="secondary"
+                onClick={() => void handleCopyMessage(selected)}
+              >
+                <CopyIcon width={14} height={14} />
+                Copy
+              </Button>
               <Button onClick={() => setSelected(null)}>Close</Button>
             </div>
           </div>

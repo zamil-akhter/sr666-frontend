@@ -990,9 +990,212 @@
 .message-modal-foot {
   display: flex;
   justify-content: flex-end;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--color-border);
   background-color: var(--color-surface-subtle);
+}
+
+.message-modal-foot--split {
+  justify-content: space-between;
+}
+
+/* Swipeable notification cards */
+.msg-swipe-container {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.msg-swipe-container--ready {
+  border-color: var(--color-primary);
+}
+
+.msg-swipe-actions {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 148px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+
+.msg-swipe-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 0.35rem;
+  transition: filter 0.15s ease;
+}
+
+.msg-swipe-btn--read {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.msg-swipe-btn--view {
+  background-color: var(--color-info);
+  color: var(--color-info-foreground);
+}
+
+.msg-swipe-btn--copy {
+  background-color: var(--brand-primary);
+  color: var(--brand-surface);
+}
+
+:root[data-theme='dark'] .msg-swipe-btn--copy {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.msg-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background-color: var(--color-surface);
+  cursor: pointer;
+  touch-action: pan-y;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+
+.msg-card--dragging {
+  transition: none;
+}
+
+.msg-card--unread {
+  background-color: var(--color-surface-subtle);
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .msg-card:hover {
+    background-color: var(--color-surface-hover);
+  }
+}
+
+.msg-card-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.msg-card-icon--unread {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-accent-border);
+  color: var(--color-primary-text);
+}
+
+.msg-card-icon--pinned {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.msg-card-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.msg-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.msg-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.msg-card-title-row .message-title-text {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.msg-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: 0.15rem;
+}
+
+.msg-card-status {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.msg-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.msg-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.msg-mini-btn--read {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-accent-border);
+  color: var(--color-primary-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .msg-mini-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+}
+
+@media (max-width: 520px) {
+  .msg-card-head {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .msg-quick-actions {
+    display: none;
+  }
 }
 
 /* Floating Online Support button */
