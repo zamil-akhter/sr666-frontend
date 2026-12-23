@@ -72,12 +72,12 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2) 0.1rem 0.65rem;
+  gap: 0.4rem;
+  padding: var(--space-2) 0.1rem 0.7rem;
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -92,6 +92,7 @@
 
 .support-tab--active {
   color: var(--color-text);
+  font-weight: 700;
 }
 
 .support-tab--active::after {
@@ -106,21 +107,20 @@
 }
 
 .support-tab-badge {
-  position: absolute;
-  top: -4px;
-  right: -14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 0.32rem;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.38rem;
   border-radius: var(--radius-full);
   background-color: var(--color-danger);
   color: var(--color-danger-foreground);
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 0.66rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
+  box-shadow: 0 0 0 2px var(--color-bg);
 }
 
 /* Status feedback banner */
@@ -686,6 +686,8 @@
 .message-list {
   display: flex;
   flex-direction: column;
+  gap: 0.65rem;
+  padding: var(--space-3);
 }
 
 .message-row {
@@ -740,20 +742,23 @@
   overflow: hidden;
 }
 
-.support-total-badge {
+.message-head-left {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 20px;
-  margin-left: var(--space-2);
-  padding: 0 0.45rem;
+  gap: var(--space-3);
+}
+
+.message-unread-meta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
   border-radius: var(--radius-full);
-  background-color: var(--color-danger);
-  color: var(--color-danger-foreground);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
   font-size: 0.72rem;
-  font-weight: 800;
-  vertical-align: middle;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.55rem;
 }
 
 .message-card-head {
@@ -764,16 +769,13 @@
   flex-wrap: wrap;
 }
 
-.message-head-badge {
-  margin-left: var(--space-2);
-}
-
 .message-mark-all-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.32rem 0.7rem;
-  border: 1px solid var(--color-border);
+  margin-bottom: 0.55rem;
+  padding: 0.32rem 0.72rem;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   background-color: var(--color-bg);
   color: var(--color-primary-text);
@@ -860,8 +862,23 @@
 }
 
 .message-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-8) var(--space-4);
   text-align: center;
+}
+
+.message-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
 }
 
 .message-empty-title {
@@ -892,21 +909,40 @@
   justify-content: center;
   padding: var(--space-4);
   background-color: var(--color-overlay);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .message-modal-card {
   width: 100%;
-  max-width: 520px;
-  max-height: calc(100dvh - 32px);
+  max-width: 540px;
+  max-height: calc(100dvh - 36px);
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 1.125rem;
   background-color: var(--color-surface);
   box-shadow: var(--shadow-modal);
   overflow: hidden;
+  animation: msg-modal-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes msg-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.message-modal-accent {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-highlight));
+  flex-shrink: 0;
 }
 
 .message-modal-head {
@@ -914,28 +950,65 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--color-border);
+}
+
+.message-modal-hero-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.message-modal-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-primary-text);
 }
 
 .message-modal-meta {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
 }
 
 .message-modal-badges {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0.35rem;
   flex-wrap: wrap;
+}
+
+.message-read-pill {
+  padding: 0.1rem 0.48rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.message-read-pill--unread {
+  background-color: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
 }
 
 .message-modal-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   font-weight: 800;
+  letter-spacing: -0.015em;
   color: var(--color-text);
   line-height: 1.3;
 }
@@ -944,28 +1017,43 @@
   flex-shrink: 0;
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background-color: var(--color-bg);
   color: var(--color-text);
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .message-modal-close:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
 }
 
 .message-modal-body {
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
+.message-detail-surface {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
 .message-detail-text {
   margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.6;
+  font-size: 0.94rem;
+  line-height: 1.7;
   color: var(--color-text);
   white-space: pre-wrap;
   word-break: break-word;
@@ -978,26 +1066,42 @@
 }
 
 .message-detail-schedule {
-  margin: 0;
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
-  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+
+.message-detail-schedule strong {
+  color: var(--color-text);
 }
 
 .message-modal-foot {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5);
   border-top: 1px solid var(--color-border);
   background-color: var(--color-surface-subtle);
 }
 
 .message-modal-foot--split {
   justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.message-modal-foot-left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* Swipeable notification cards */
@@ -1039,6 +1143,11 @@
 .msg-swipe-btn--read {
   background-color: var(--color-primary);
   color: var(--color-primary-foreground);
+}
+
+.msg-swipe-btn--unread {
+  background-color: var(--color-warning);
+  color: var(--pure-white);
 }
 
 .msg-swipe-btn--view {
@@ -1153,6 +1262,10 @@
   color: var(--color-text-muted);
 }
 
+.msg-card-status--unread {
+  color: var(--color-primary-text);
+}
+
 .msg-quick-actions {
   display: inline-flex;
   align-items: center;
@@ -1195,6 +1308,25 @@
 
   .msg-quick-actions {
     display: none;
+  }
+
+  .message-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .message-modal-card {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    border-bottom: 0;
+  }
+
+  .message-modal-head,
+  .message-modal-body,
+  .message-modal-foot {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
   }
 }
 

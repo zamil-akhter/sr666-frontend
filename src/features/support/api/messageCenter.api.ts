@@ -49,6 +49,12 @@ export const messageCenterApi = {
       { token },
     ),
 
+  markAsUnread: (id: string, token: string) =>
+    apiClient.delete<ApiEnvelope<{ id: string; isRead: boolean }>>(
+      `/messages/${encodeURIComponent(id)}/read`,
+      { token },
+    ),
+
   markAllAsRead: (token: string, type?: MessageCenterTypeEnum) =>
     apiClient.post<ApiEnvelope<{ markedCount: number; type?: MessageCenterTypeEnum }>>(
       '/messages/read-all',

@@ -46,7 +46,8 @@ function getInitialSupportTab(): MessageCenterTabId {
 }
 
 /**
- * Responsive Message Center screen with live unread counts, read tracking, and Support/Feedback views.
+ * Responsive Message Center screen with clean single-source unread tab badges,
+ * swipeable read/unread announcements, and Support/Feedback views.
  */
 export function SupportView({ onNavigate }: SupportViewProps) {
   const { accessToken, isAuthenticated } = useAuth()
@@ -87,16 +88,23 @@ export function SupportView({ onNavigate }: SupportViewProps) {
   const effectiveUnreadCounts = isAuthenticated ? unreadCounts : EMPTY_UNREAD
 
   const handleMessageMarkedRead = useCallback((type: MessageCenterTypeEnum) => {
-    setUnreadCounts((prev) => {
-      const nextByType = {
+    setUnreadCounts((prev) => ({
+      total: Math.max(0, prev.total - 1),
+      byType: {
         ...prev.byType,
         [type]: Math.max(0, (prev.byType[type] ?? 0) - 1),
-      }
-      return {
-        total: Math.max(0, prev.total - 1),
-        byType: nextByType,
-      }
-    })
+      },
+    }))
+  }, [])
+
+  const handleMessageMarkedUnread = useCallback((type: MessageCenterTypeEnum) => {
+    setUnreadCounts((prev) => ({
+      total: prev.total + 1,
+      byType: {
+        ...prev.byType,
+        [type]: (prev.byType[type] ?? 0) + 1,
+      },
+    }))
   }, [])
 
   const handleAllMarkedRead = useCallback((type: MessageCenterTypeEnum) => {
@@ -143,24 +151,10 @@ export function SupportView({ onNavigate }: SupportViewProps) {
         >
           <ChevronLeftIcon width={20} height={20} />
         </button>
-        <h1 className="support-mobile-title">
-          Message Center
-          {effectiveUnreadCounts.total > 0 ? (
-            <span className="support-total-badge" aria-label={`${effectiveUnreadCounts.total} unread`}>
-              {effectiveUnreadCounts.total}
-            </span>
-          ) : null}
-        </h1>
+        <h1 className="support-mobile-title">Message Center</h1>
       </div>
 
-      <h1 className="support-desktop-title">
-        Message Center
-        {effectiveUnreadCounts.total > 0 ? (
-          <span className="support-total-badge" aria-label={`${effectiveUnreadCounts.total} unread`}>
-            {effectiveUnreadCounts.total}
-          </span>
-        ) : null}
-      </h1>
+      <h1 className="support-desktop-title">Message Center</h1>
 
       <div className="support-tabs" role="tablist" aria-label="Message Center tabs">
         {MESSAGE_CENTER_TABS.map((tab) => {
@@ -187,7 +181,9 @@ export function SupportView({ onNavigate }: SupportViewProps) {
             >
               <span>{tab.label}</span>
               {badge ? (
-                <span className="support-tab-badge">{badge}</span>
+                <span className="support-tab-badge" aria-label={`${badge} unread`}>
+                  {badge > 99 ? '99+' : badge}
+                </span>
               ) : null}
             </button>
           )
@@ -208,6 +204,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
           type={MessageCenterTypeEnum.NEWS}
           unreadCount={effectiveUnreadCounts.byType[MessageCenterTypeEnum.NEWS]}
           onMessageMarkedRead={handleMessageMarkedRead}
+          onMessageMarkedUnread={handleMessageMarkedUnread}
           onAllMarkedRead={handleAllMarkedRead}
           onUnreadRefresh={refreshUnreadCounts}
         />
@@ -220,6 +217,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
           type={MessageCenterTypeEnum.NOTICE}
           unreadCount={effectiveUnreadCounts.byType[MessageCenterTypeEnum.NOTICE]}
           onMessageMarkedRead={handleMessageMarkedRead}
+          onMessageMarkedUnread={handleMessageMarkedUnread}
           onAllMarkedRead={handleAllMarkedRead}
           onUnreadRefresh={refreshUnreadCounts}
         />
@@ -232,6 +230,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
           type={MessageCenterTypeEnum.MARQUEE}
           unreadCount={effectiveUnreadCounts.byType[MessageCenterTypeEnum.MARQUEE]}
           onMessageMarkedRead={handleMessageMarkedRead}
+          onMessageMarkedUnread={handleMessageMarkedUnread}
           onAllMarkedRead={handleAllMarkedRead}
           onUnreadRefresh={refreshUnreadCounts}
         />
