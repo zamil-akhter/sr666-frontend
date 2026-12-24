@@ -18,8 +18,15 @@ export interface MessageListCardProps {
 }
 
 const ACTION_TRAY_WIDTH = 152
-const OPEN_THRESHOLD = 52
-const FULL_SWIPE_THRESHOLD = 128
+const OPEN_THRESHOLD = 44
+const MAX_OVERDRAG = 18
+
+function applyRubberBand(value: number, max: number): number {
+  if (value <= 0) return 0
+  if (value <= max) return value
+  const excess = value - max
+  return max + Math.min(MAX_OVERDRAG, excess * 0.25)
+}
 
 function formatMessageDate(iso?: string): string {
   if (!iso) return 'Just now'
@@ -109,13 +116,11 @@ function SwipeableMessageRow({
   // Keep latest callbacks in refs so native non-passive touch listeners never go stale.
   const latestRef = useRef({
     item,
-    isAuthenticated,
     isOpen,
     onOpenChange,
-    onToggleRead,
   })
   useEffect(() => {
-    latestRef.current = { item, isAuthenticated, isOpen, onOpenChange, onToggleRead }
+    latestRef.current = { item, isOpen, onOpenChange }
   })
 
   useEffect(() => {
@@ -156,7 +161,7 @@ function SwipeableMessageRow({
       // Block vertical scroll only while actively swiping horizontally.
       if (event.cancelable) event.preventDefault()
 
-      const next = Math.max(0, Math.min(g.baseOffset + dx, ACTION_TRAY_WIDTH + 32))
+      const next = applyRubberBand(g.baseOffset + dx, ACTION_TRAY_WIDTH)
       g.currentOffset = next
       setDragOffset(next)
     }
@@ -179,15 +184,7 @@ function SwipeableMessageRow({
       const finalOffset = g.currentOffset
       setDragOffset(null)
 
-      const { item: currItem, isAuthenticated: auth, onOpenChange: setOpen, onToggleRead: toggle } =
-        latestRef.current
-
-      if (finalOffset >= FULL_SWIPE_THRESHOLD && auth) {
-        setOpen(null)
-        toggle(currItem)
-        return
-      }
-
+      const { item: currItem, onOpenChange: setOpen } = latestRef.current
       if (finalOffset >= OPEN_THRESHOLD) {
         setOpen(currItem.id)
       } else {
@@ -226,7 +223,7 @@ function SwipeableMessageRow({
       }
 
       if (axis !== 'x') return
-      currentOffset = Math.max(0, Math.min(baseOffset + dx, ACTION_TRAY_WIDTH + 32))
+      currentOffset = applyRubberBand(baseOffset + dx, ACTION_TRAY_WIDTH)
       setDragOffset(currentOffset)
     }
 
@@ -245,10 +242,7 @@ function SwipeableMessageRow({
       }, 120)
 
       setDragOffset(null)
-      if (currentOffset >= FULL_SWIPE_THRESHOLD && isAuthenticated) {
-        onOpenChange(null)
-        onToggleRead(item)
-      } else if (currentOffset >= OPEN_THRESHOLD) {
+      if (currentOffset >= OPEN_THRESHOLD) {
         onOpenChange(item.id)
       } else {
         onOpenChange(null)
@@ -262,7 +256,6 @@ function SwipeableMessageRow({
   const showUnread = Boolean(isAuthenticated && !item.isRead)
   const translateX = dragOffset !== null ? dragOffset : isOpen ? ACTION_TRAY_WIDTH : 0
   const isDragging = dragOffset !== null
-  const isFullSwipeReady = Boolean(isAuthenticated && dragOffset !== null && dragOffset >= FULL_SWIPE_THRESHOLD)
 
   function handleCardClick() {
     if (dragOffset !== null || justDraggedRef.current) return
@@ -274,12 +267,7 @@ function SwipeableMessageRow({
   }
 
   return (
-    <div
-      className={cn(
-        'msg-swipe-container',
-        isFullSwipeReady && 'msg-swipe-container--ready',
-      )}
-    >
+    <div className="msg-swipe-container">
       {/* Revealed action tray on right-swipe */}
       <div className="msg-swipe-actions" aria-hidden={translateX === 0}>
         {isAuthenticated ? (
@@ -373,8 +361,8 @@ function SwipeableMessageRow({
             <span className={cn('msg-card-status', showUnread && 'msg-card-status--unread')}>
               {isAuthenticated
                 ? showUnread
-                  ? 'New · Swipe right to read'
-                  : 'Read · Swipe right to unread'
+                  ? 'Unread · Swipe right for actions'
+                  : 'Read · Swipe right for actions'
                 : 'Tap to view details'}
             </span>
 
