@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import { ChevronLeftIcon, SupportIcon } from '@/components/ui'
 import { ROUTES } from '@/constants'
@@ -53,13 +53,17 @@ export function SupportView({ onNavigate }: SupportViewProps) {
   const { accessToken, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<MessageCenterTabId>(getInitialSupportTab)
   const [unreadCounts, setUnreadCounts] = useState<MessageCenterUnreadCounts>(EMPTY_UNREAD)
+  const hasLoadedUnreadRef = useRef(false)
 
   const refreshUnreadCounts = useCallback(() => {
     if (!isAuthenticated || !accessToken) return
     messageCenterApi
       .getUnreadCount(accessToken)
       .then((res) => {
-        if (res.data) setUnreadCounts(res.data)
+        if (res.data) {
+          hasLoadedUnreadRef.current = true
+          setUnreadCounts(res.data)
+        }
       })
       .catch(() => {
         // Leave badge counts untouched on transient error.
@@ -75,6 +79,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
       .getUnreadCount(accessToken)
       .then((res) => {
         if (cancelled || !res.data) return
+        hasLoadedUnreadRef.current = true
         setUnreadCounts(res.data)
       })
       .catch(() => {
@@ -87,7 +92,17 @@ export function SupportView({ onNavigate }: SupportViewProps) {
 
   const effectiveUnreadCounts = isAuthenticated ? unreadCounts : EMPTY_UNREAD
 
+  useEffect(() => {
+    if (!hasLoadedUnreadRef.current) return
+    window.dispatchEvent(
+      new CustomEvent('sr666:unread-count-change', {
+        detail: { total: effectiveUnreadCounts.total },
+      }),
+    )
+  }, [effectiveUnreadCounts.total])
+
   const handleMessageMarkedRead = useCallback((type: MessageCenterTypeEnum) => {
+    hasLoadedUnreadRef.current = true
     setUnreadCounts((prev) => ({
       total: Math.max(0, prev.total - 1),
       byType: {
@@ -98,6 +113,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
   }, [])
 
   const handleMessageMarkedUnread = useCallback((type: MessageCenterTypeEnum) => {
+    hasLoadedUnreadRef.current = true
     setUnreadCounts((prev) => ({
       total: prev.total + 1,
       byType: {
@@ -108,6 +124,7 @@ export function SupportView({ onNavigate }: SupportViewProps) {
   }, [])
 
   const handleAllMarkedRead = useCallback((type: MessageCenterTypeEnum) => {
+    hasLoadedUnreadRef.current = true
     setUnreadCounts((prev) => {
       const cleared = prev.byType[type] ?? 0
       return {

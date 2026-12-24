@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { ComponentType, MouseEvent, ReactNode } from 'react'
 import {
   GiftIcon,
@@ -10,6 +11,8 @@ import type { IconProps } from '@/components/ui'
 import { env } from '@/config/env'
 import { ROUTES } from '@/constants'
 import type { AppRoutePath } from '@/constants'
+import { useAuth } from '@/features/auth'
+import { messageCenterApi } from '@/features/support'
 import { cn } from '@/utils'
 import { AppFooter } from './AppFooter'
 import './MainLayout.css'
@@ -47,6 +50,43 @@ export function MainLayout({
   onNavigate,
   hideMobileHeader = false,
 }: MainLayoutProps) {
+  const { accessToken, isAuthenticated } = useAuth()
+  const [unreadTotal, setUnreadTotal] = useState(0)
+
+  useEffect(() => {
+    if (!isAuthenticated || !accessToken) {
+      return
+    }
+    let cancelled = false
+    messageCenterApi
+      .getUnreadCount(accessToken)
+      .then((res) => {
+        if (cancelled || !res.data) return
+        setUnreadTotal(res.data.total ?? 0)
+      })
+      .catch(() => {
+        // Keep current dot state on transient network errors.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAuthenticated, accessToken, currentPath])
+
+  useEffect(() => {
+    function handleUnreadEvent(event: Event) {
+      const detail = (event as CustomEvent<{ total: number }>).detail
+      if (typeof detail?.total === 'number') {
+        setUnreadTotal(Math.max(0, detail.total))
+      }
+    }
+    window.addEventListener('sr666:unread-count-change', handleUnreadEvent)
+    return () => {
+      window.removeEventListener('sr666:unread-count-change', handleUnreadEvent)
+    }
+  }, [])
+
+  const hasUnreadMessages = isAuthenticated && unreadTotal > 0
+
   function handleNavClick(path: AppRoutePath) {
     return (event: MouseEvent<HTMLAnchorElement>) => {
       event.preventDefault()
@@ -70,6 +110,7 @@ export function MainLayout({
         <nav className="app-desktop-nav" aria-label="Primary">
           {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
             const isActive = currentPath === path
+            const showDot = path === ROUTES.SUPPORT && hasUnreadMessages
             return (
               <a
                 key={path}
@@ -81,7 +122,20 @@ export function MainLayout({
                 aria-current={isActive ? 'page' : undefined}
                 onClick={handleNavClick(path)}
               >
-                <Icon width={18} height={18} filled={isActive} />
+                <span className="app-desktop-icon-wrap">
+                  <Icon
+                    width={18}
+                    height={18}
+                    filled={isActive}
+                    className="app-nav-icon"
+                  />
+                  {showDot ? (
+                    <span
+                      className="app-nav-dot"
+                      aria-label="Unread notifications"
+                    />
+                  ) : null}
+                </span>
                 <span>{label}</span>
                 {badge ? <span className="app-nav-badge">{badge}</span> : null}
               </a>
@@ -105,6 +159,7 @@ export function MainLayout({
       <nav className="app-bottom-nav" aria-label="Mobile navigation">
         {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
           const isActive = currentPath === path
+          const showDot = path === ROUTES.SUPPORT && hasUnreadMessages
           return (
             <a
               key={path}
@@ -117,7 +172,18 @@ export function MainLayout({
               onClick={handleNavClick(path)}
             >
               <span className="app-bottom-icon-wrap">
-                <Icon width={22} height={22} filled={isActive} />
+                <Icon
+                  width={22}
+                  height={22}
+                  filled={isActive}
+                  className="app-nav-icon"
+                />
+                {showDot ? (
+                  <span
+                    className="app-nav-dot"
+                    aria-label="Unread notifications"
+                  />
+                ) : null}
                 {badge ? (
                   <span className="app-nav-badge app-bottom-badge">{badge}</span>
                 ) : null}

@@ -66,9 +66,17 @@
 }
 
 .app-desktop-link--active {
-  color: var(--color-primary-foreground);
-  background-color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
+}
+
+.app-desktop-link--active .app-nav-icon {
+  color: var(--color-primary);
+  filter: drop-shadow(0 0 0.65px var(--brand-primary)) drop-shadow(0 0 0.45px var(--brand-primary));
+}
+
+:root[data-theme='dark'] .app-desktop-link--active .app-nav-icon {
+  filter: none;
 }
 
 .app-nav-badge {
@@ -126,14 +134,12 @@
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  margin: 0 2px;
   padding: var(--space-1) 0;
-  border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: 0.72rem;
   font-weight: 500;
   line-height: 1.1;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -144,9 +150,17 @@
 }
 
 .app-bottom-link--active {
-  color: var(--color-primary-foreground);
-  background-color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
+}
+
+.app-bottom-link--active .app-nav-icon {
+  color: var(--color-primary);
+  filter: drop-shadow(0 0 0.65px var(--brand-primary)) drop-shadow(0 0 0.45px var(--brand-primary));
+}
+
+:root[data-theme='dark'] .app-bottom-link--active .app-nav-icon {
+  filter: none;
 }
 
 .app-bottom-icon-wrap {
@@ -156,6 +170,53 @@
   justify-content: center;
   width: 28px;
   height: 26px;
+}
+
+.app-desktop-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-nav-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-danger);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  pointer-events: none;
+}
+
+.app-nav-dot::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-danger);
+  opacity: 0;
+  animation: app-nav-dot-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes app-nav-dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-nav-dot::after {
+    animation: none;
+  }
 }
 
 .app-bottom-badge {
