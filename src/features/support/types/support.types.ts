@@ -11,6 +11,29 @@ export interface MessageCenterTab {
   badge?: number
 }
 
+export const SupportPlatformEnum = {
+  WHATSAPP: 'WHATSAPP',
+  TELEGRAM: 'TELEGRAM',
+  FACEBOOK: 'FACEBOOK',
+  INSTAGRAM: 'INSTAGRAM',
+} as const
+export type SupportPlatformEnum =
+  (typeof SupportPlatformEnum)[keyof typeof SupportPlatformEnum]
+
+export interface SupportChannelItem {
+  id: string
+  platform: SupportPlatformEnum
+  nickname: string
+  handle: string
+  url: string
+  isOnline: boolean
+  sortOrder: number
+}
+
+export interface SupportChannelListData {
+  items: SupportChannelItem[]
+}
+
 export type SupportChannelId = 'whatsapp' | 'facebook' | 'telegram' | 'instagram'
 
 export interface SupportChannel {

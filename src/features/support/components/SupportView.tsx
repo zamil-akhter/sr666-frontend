@@ -11,7 +11,7 @@ import { MessageCenterTypeEnum } from '../types/support.types'
 import type {
   MessageCenterTabId,
   MessageCenterUnreadCounts,
-  SupportChannel,
+  SupportChannelItem,
 } from '../types/support.types'
 import { HelpCenterCard } from './HelpCenterCard'
 import { MessageListCard } from './MessageListCard'
@@ -144,12 +144,14 @@ export function SupportView({ onNavigate }: SupportViewProps) {
     return count > 0 ? count : undefined
   }
 
-  function handleContact(channel: SupportChannel) {
-    window.open(channel.url, '_blank', 'noopener,noreferrer')
+  function handleContact(channel: SupportChannelItem) {
+    const trimmed = channel.url.trim()
+    const href = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+    window.open(href, '_blank', 'noopener,noreferrer')
     toast.info(`Opening ${channel.nickname} in a new tab.`)
   }
 
-  function handleCopy(channel: SupportChannel, success: boolean) {
+  function handleCopy(channel: SupportChannelItem, success: boolean) {
     if (success) {
       toast.success(`Copied "${channel.handle}" to clipboard.`)
     } else {
