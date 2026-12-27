@@ -577,7 +577,9 @@ export function MessageListCard({
           <div className="message-head-left">
             <span className="support-section-tab">{title}</span>
             {isAuthenticated && unreadCount > 0 ? (
-              <span className="message-unread-meta">{unreadCount} unread</span>
+              <span className="message-unread-meta message-unread-meta--animate">
+                {unreadCount} unread
+              </span>
             ) : null}
           </div>
 

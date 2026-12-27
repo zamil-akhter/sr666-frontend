@@ -86,6 +86,7 @@ export function MainLayout({
   }, [])
 
   const hasUnreadMessages = isAuthenticated && unreadTotal > 0
+  const isOnSupportPage = currentPath === ROUTES.SUPPORT
 
   function handleNavClick(path: AppRoutePath) {
     return (event: MouseEvent<HTMLAnchorElement>) => {
@@ -110,7 +111,8 @@ export function MainLayout({
         <nav className="app-desktop-nav" aria-label="Primary">
           {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
             const isActive = currentPath === path
-            const showDot = path === ROUTES.SUPPORT && hasUnreadMessages
+            const showDot =
+              path === ROUTES.SUPPORT && hasUnreadMessages && !isOnSupportPage
             return (
               <a
                 key={path}
@@ -159,7 +161,8 @@ export function MainLayout({
       <nav className="app-bottom-nav" aria-label="Mobile navigation">
         {NAV_ITEMS.map(({ path, label, Icon, badge }) => {
           const isActive = currentPath === path
-          const showDot = path === ROUTES.SUPPORT && hasUnreadMessages
+          const showDot =
+            path === ROUTES.SUPPORT && hasUnreadMessages && !isOnSupportPage
           return (
             <a
               key={path}

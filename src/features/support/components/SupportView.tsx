@@ -200,7 +200,13 @@ export function SupportView({ onNavigate }: SupportViewProps) {
             >
               <span>{tab.label}</span>
               {badge ? (
-                <span className="support-tab-badge" aria-label={`${badge} unread`}>
+                <span
+                  className={cn(
+                    'support-tab-badge',
+                    !isActive && 'support-tab-badge--pulse',
+                  )}
+                  aria-label={`${badge} unread`}
+                >
                   {badge > 99 ? '99+' : badge}
                 </span>
               ) : null}
