@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ComponentType } from 'react'
 import {
   ChevronRightIcon,
@@ -12,8 +12,17 @@ import {
 import type { IconProps } from '@/components/ui'
 import { useDebounce } from '@/hooks'
 import { cn } from '@/utils'
+import { faqApi } from '../api/faq.api'
 import { FAQ_CATEGORIES, FAQ_ITEMS } from '../constants/support.data'
-import type { FaqCategoryId } from '../types/support.types'
+import { FaqCategoryEnum } from '../types/support.types'
+import type { ApiFaqItem, FaqCategoryId, FaqItem } from '../types/support.types'
+
+const API_CATEGORY_TO_TAB: Record<FaqCategoryEnum, FaqCategoryId> = {
+  [FaqCategoryEnum.OTHER]: 'other',
+  [FaqCategoryEnum.CASHOUT]: 'cashout',
+  [FaqCategoryEnum.RELOAD]: 'reload',
+  [FaqCategoryEnum.GAME]: 'game',
+}
 
 const CATEGORY_ICONS: Record<FaqCategoryId, ComponentType<IconProps>> = {
   other: FaqIcon,
@@ -29,10 +38,39 @@ export function HelpCenterCard() {
   const [activeCategory, setActiveCategory] = useState<FaqCategoryId>('other')
   const [query, setQuery] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [adminFaqs, setAdminFaqs] = useState<ApiFaqItem[]>([])
   const debouncedQuery = useDebounce(query.trim().toLowerCase(), 150)
 
+  useEffect(() => {
+    let cancelled = false
+    faqApi
+      .listFaqs()
+      .then((res) => {
+        if (cancelled) return
+        setAdminFaqs(res.data?.items ?? [])
+      })
+      .catch(() => {
+        // Keep built-in frontend FAQs available even if the API is unreachable.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const allFaqs = useMemo<FaqItem[]>(() => {
+    const addedFaqs: FaqItem[] = [...adminFaqs]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((item) => ({
+        id: `api:${item.id}`,
+        categoryId: API_CATEGORY_TO_TAB[item.category] ?? 'other',
+        question: item.question,
+        answer: item.answer,
+      }))
+    return [...FAQ_ITEMS, ...addedFaqs]
+  }, [adminFaqs])
+
   const filteredFaqs = useMemo(() => {
-    return FAQ_ITEMS.filter((item) => {
+    return allFaqs.filter((item) => {
       const matchesCategory = debouncedQuery
         ? true
         : item.categoryId === activeCategory
@@ -43,7 +81,7 @@ export function HelpCenterCard() {
         item.answer.toLowerCase().includes(debouncedQuery)
       )
     })
-  }, [activeCategory, debouncedQuery])
+  }, [activeCategory, allFaqs, debouncedQuery])
 
   return (
     <section className="support-card" aria-label="Help Center">

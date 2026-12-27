@@ -44,6 +44,27 @@ export interface SupportChannel {
   url: string
 }
 
+export const FaqCategoryEnum = {
+  OTHER: 'OTHER',
+  CASHOUT: 'CASHOUT',
+  RELOAD: 'RELOAD',
+  GAME: 'GAME',
+} as const
+export type FaqCategoryEnum =
+  (typeof FaqCategoryEnum)[keyof typeof FaqCategoryEnum]
+
+export interface ApiFaqItem {
+  id: string
+  category: FaqCategoryEnum
+  question: string
+  answer: string
+  sortOrder: number
+}
+
+export interface FaqListData {
+  items: ApiFaqItem[]
+}
+
 export type FaqCategoryId = 'other' | 'cashout' | 'reload' | 'game'
 
 export interface FaqCategory {
