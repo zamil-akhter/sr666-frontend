@@ -126,6 +126,11 @@ export function ProfileView({ onNavigate }: ProfileViewProps) {
       setIsLogoutModalOpen(true)
       return
     }
+    if (item.id === 'feedback') {
+      window.history.pushState(null, '', `${ROUTES.SUPPORT}?tab=feedback`)
+      onNavigate(ROUTES.SUPPORT)
+      return
+    }
     if (item.targetRoute) {
       onNavigate(item.targetRoute)
       return

@@ -24,11 +24,18 @@ export interface SupportViewProps {
   onNavigate: (path: AppRoutePath) => void
 }
 
+function getInitialSupportTab(): MessageCenterTabId {
+  if (typeof window === 'undefined') return 'support'
+  const requested = new URLSearchParams(window.location.search).get('tab')
+  const matched = MESSAGE_CENTER_TABS.find((tab) => tab.id === requested)
+  return matched ? matched.id : 'support'
+}
+
 /**
  * Responsive Message Center screen matching the mobile screenshot and adapting to desktop.
  */
 export function SupportView({ onNavigate }: SupportViewProps) {
-  const [activeTab, setActiveTab] = useState<MessageCenterTabId>('support')
+  const [activeTab, setActiveTab] = useState<MessageCenterTabId>(getInitialSupportTab)
 
   function handleContact(channel: SupportChannel) {
     window.open(channel.url, '_blank', 'noopener,noreferrer')
@@ -74,6 +81,11 @@ export function SupportView({ onNavigate }: SupportViewProps) {
               )}
               onClick={() => {
                 setActiveTab(tab.id)
+                const nextUrl =
+                  tab.id === 'support'
+                    ? ROUTES.SUPPORT
+                    : `${ROUTES.SUPPORT}?tab=${tab.id}`
+                window.history.replaceState(null, '', nextUrl)
               }}
             >
               <span>{tab.label}</span>
